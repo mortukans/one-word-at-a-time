@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#082830;text-decoration:none}a:hover{color:#1C6F76}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3FBFB; font-family: Inter, -apple-system, sans-serif; color: #082830; padding: 64px 24px 0; position: relative; overflow: hidden">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <h1 style="margin: 0; font-family: Fraunces, 'New York', serif; font-weight: 400; font-size: 38px; letter-spacing: -0.02em">Your <em style="font-weight: 500">library</em></h1>
+    <a href="AddText.dc.html" style="height: 44px; padding: 0 18px 0 14px; border-radius: 22px; background: #082830; color: #F3FBFB; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#85CED1" stroke-width="2.4" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg>Add text</a>
+  </div>
+
+  <div role="group" aria-label="Filter" style="margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 26px; background: #DDF1F2">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+      <button aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height: 44px; border-radius: 22px; border: 0; font-size: 14px; font-weight: 600; background: {{t.bg}}; color: #082830">{{t.name}}</button>
+    </sc-for>
+  </div>
+
+  <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
+    <sc-for list="{{items}}" as="it" hint-placeholder-count="3">
+      <a href="Reader.dc.html" style="display: flex; gap: 14px; background: #FFFFFF; border-radius: 24px; padding: 16px; box-shadow: 0 2px 10px rgba(8,40,48,0.06)">
+        <div aria-hidden="true" style="width: 44px; height: 92px; border-radius: 22px; background: #DDF1F2; position: relative; overflow: hidden; flex-shrink: 0"><div style="position: absolute; left: 0; right: 0; bottom: 0; background: #85CED1; height: {{it.pct}}%"></div></div>
+        <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+            <div style="font-size: 17px; font-weight: 600">{{it.title}}</div>
+            <div style="font-size: 12px; font-weight: 700; color: #1C6F76; white-space: nowrap">{{it.state}}</div>
+          </div>
+          <div style="font-family: Fraunces, serif; font-size: 14px; line-height: 20px; color: #3F5F66; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical">{{it.preview}}</div>
+          <div style="margin-top: auto; font-size: 12px; color: #3F5F66">{{it.meta}}</div>
+        </div>
+      </a>
+    </sc-for>
+  </div>
+  <p style="margin: 14px 4px 0; font-size: 12px; line-height: 18px; color: #3F5F66">Swipe a text for Rename, Edit and Delete. Everything here stays on this iPhone.</p>
+
+  <nav aria-label="Tabs" style="position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; border-radius: 34px; background: #082830; box-shadow: 0 12px 28px rgba(8,40,48,0.3)">
+    <a href="Discover.dc.html" aria-label="Discover" style="width: 60px; height: 52px; border-radius: 26px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#F3FBFB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="7"/><path d="M11.5 6.5l-1.5 3.5-3.5 1.5 1.5-3.5z"/></svg></a>
+    <a href="Library.dc.html" style="height: 52px; padding: 0 18px; border-radius: 26px; background: #85CED1; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="#082830" stroke-width="2" stroke-linecap="round"><path d="M3 2v14M8 2v14M12.5 3l4 13"/></svg>My Library</a>
+    <a href="Settings.dc.html" aria-label="Settings" style="width: 60px; height: 52px; border-radius: 26px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="#F3FBFB" stroke-width="2" stroke-linecap="round"><path d="M2 5h8M16 5h2M2 13h2M10 13h8"/><circle cx="13" cy="5" r="2.5"/><circle cx="7" cy="13" r="2.5"/></svg></a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { tab: 'My texts' }; }
+renderVals() {
+  var s = this.state, self = this;
+  var all = {
+    'My texts': [
+      { title: 'My article', preview: 'Attention is the rarest thing we give each other, and the first thing we spend without noticing.', meta: '318 words · 2 min · opened today', state: '60%', pct: 60 },
+      { title: 'Wedding speech', preview: 'I met Anna on a Tuesday, which she will tell you was a Wednesday.', meta: '540 words · 3 min · opened Tuesday', state: 'New', pct: 0 },
+      { title: 'Notes on tides', preview: 'Spring tides have nothing to do with the season; the word is older than that.', meta: '1,204 words · 5 min · opened 28 Nov', state: 'Read', pct: 100 }
+    ],
+    'Saved': [
+      { title: 'The Other Door', preview: 'Short Stories · One Word at a Time Originals', meta: '760 words · 5 min', state: 'Saved', pct: 0 },
+      { title: 'After the Rain', preview: 'Poems · One Word at a Time Originals', meta: '96 words · 1 min', state: 'Saved', pct: 0 }
+    ],
+    'In progress': [
+      { title: 'The Last Train Home', preview: 'Short Stories · One Word at a Time Originals', meta: '612 words · 2 min left', state: '42%', pct: 42 },
+      { title: 'My article', preview: 'Attention is the rarest thing we give each other, and the first thing we spend without noticing.', meta: '318 words · 1 min left', state: '60%', pct: 60 }
+    ]
+  };
+  return {
+    tabs: ['My texts', 'Saved', 'In progress'].map(function (n) { return { name: n, on: s.tab === n, bg: s.tab === n ? '#FFFFFF' : 'transparent', pick: function () { self.setState({ tab: n }); } }; }),
+    items: all[s.tab]
+  };
+}
+}
+</script>
+</body>
+</html>

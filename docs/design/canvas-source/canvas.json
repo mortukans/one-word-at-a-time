@@ -1,0 +1,231 @@
+{
+"v": 3,
+"createdOnFiles": {
+"v": 1,
+"at": "2026-12-04T19:45:00Z"
+},
+"title": "One Word at a Time — App Design",
+"launch": {
+"view": "canvas"
+},
+"pages": [],
+"boards": {
+"Main.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "S00 Welcome",
+"is_interactive": true,
+"radius": 44
+},
+"HowItWorks.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "S00 How it works",
+"is_interactive": true,
+"radius": 44
+},
+"Discover.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 2020,
+"title": "S01 Discover (full scroll)",
+"is_interactive": true,
+"radius": 44
+},
+"Category.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "S02 Category",
+"is_interactive": true,
+"radius": 44
+},
+"Detail.dc.html": {
+"x": 1880,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "S03 Content detail",
+"is_interactive": true,
+"radius": 44
+},
+"Reader.dc.html": {
+"x": 0,
+"y": 2540,
+"w": 390,
+"h": 844,
+"title": "S06 Reader — live (paused controls)",
+"is_interactive": true,
+"radius": 44
+},
+"ReaderSpeed.dc.html": {
+"x": 940,
+"y": 2540,
+"w": 390,
+"h": 844,
+"title": "S06 Swipe ↔ speed",
+"radius": 44
+},
+"ReaderGroup.dc.html": {
+"x": 1410,
+"y": 2540,
+"w": 390,
+"h": 844,
+"title": "S06 Swipe ↕ words",
+"radius": 44
+},
+"Controls.dc.html": {
+"x": 1880,
+"y": 2540,
+"w": 390,
+"h": 844,
+"title": "S06 Make it yours",
+"is_interactive": true,
+"radius": 44
+},
+"Completion.dc.html": {
+"x": 2350,
+"y": 2540,
+"w": 390,
+"h": 844,
+"title": "S06 Completion",
+"is_interactive": true,
+"radius": 44
+},
+"Library.dc.html": {
+"x": 0,
+"y": 3804,
+"w": 390,
+"h": 844,
+"title": "S04 My Library",
+"is_interactive": true,
+"radius": 44
+},
+"LibraryEmpty.dc.html": {
+"x": 470,
+"y": 3804,
+"w": 390,
+"h": 844,
+"title": "S04 Library — empty",
+"radius": 44
+},
+"AddText.dc.html": {
+"x": 940,
+"y": 3804,
+"w": 390,
+"h": 844,
+"title": "S05 Add / edit text",
+"radius": 44,
+"is_interactive": true
+},
+"Settings.dc.html": {
+"x": 1410,
+"y": 3804,
+"w": 390,
+"h": 1260,
+"title": "S07 Settings (full scroll)",
+"radius": 44
+},
+"Foundations.dc.html": {
+"x": 0,
+"y": 5404,
+"w": 1200,
+"h": 900,
+"title": "Foundations — colour, type, shape"
+},
+"Motion.dc.html": {
+"x": 1280,
+"y": 5404,
+"w": 1200,
+"h": 900,
+"title": "Motion — Lottie storyboard"
+},
+"Themes.dc.html": {
+"x": 2560,
+"y": 5404,
+"w": 1250,
+"h": 844,
+"title": "Reader themes"
+},
+"Icon.dc.html": {
+"x": 3890,
+"y": 5404,
+"w": 800,
+"h": 800,
+"title": "App icon"
+},
+"ReaderPlaying.dc.html": {
+"x": 470,
+"y": 2540,
+"w": 390,
+"h": 844,
+"title": "S06 Reader — playing, 42%",
+"radius": 44
+}
+},
+"order": [
+"Main.dc.html",
+"HowItWorks.dc.html",
+"Discover.dc.html",
+"Category.dc.html",
+"Detail.dc.html",
+"Reader.dc.html",
+"ReaderPlaying.dc.html",
+"ReaderSpeed.dc.html",
+"ReaderGroup.dc.html",
+"Controls.dc.html",
+"Completion.dc.html",
+"Library.dc.html",
+"LibraryEmpty.dc.html",
+"AddText.dc.html",
+"Settings.dc.html",
+"Foundations.dc.html",
+"Motion.dc.html",
+"Themes.dc.html",
+"Icon.dc.html"
+],
+"notes": {
+"t1": {
+"x": 0,
+"y": -300,
+"text": "01 · Arrive & discover",
+"kind": "title1",
+"maxW": 2270
+},
+"t2": {
+"x": 0,
+"y": 2240,
+"text": "02 · The reader — the tide rises as you read",
+"kind": "title1",
+"maxW": 2740
+},
+"t3": {
+"x": 0,
+"y": 3504,
+"text": "03 · Your library & settings",
+"kind": "title1",
+"maxW": 1800
+},
+"t4": {
+"x": 0,
+"y": 5104,
+"text": "04 · System — foundations, motion, themes, icon",
+"kind": "title1",
+"maxW": 4690
+},
+"n1": {
+"x": 2360,
+"y": 0,
+"w": 360,
+"text": "TIDE — the design idea\n\nThe screen is water. Aqua Splash (Pantone 14-4812, #85CED1) is the sea; Foam is the page; Abyss is the ink.\n\n• Progress is a tide that rises from the bottom of the reader and reaches the word exactly as the text ends.\n• Every word hangs on a plumb line: one coral pivot letter never moves.\n• Speed is current (horizontal). Words on screen are droplets (vertical).\n\nPress Play on S00 to walk the flow. S06 Reader — live really reads.",
+"fill": "teal"
+}
+},
+"designSystems": []
+}

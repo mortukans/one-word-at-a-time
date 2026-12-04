@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Last Train Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#082830;text-decoration:none}a:hover{color:#1C6F76}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3FBFB; font-family: Inter, -apple-system, sans-serif; color: #082830; padding: 56px 24px 34px; display: flex; flex-direction: column">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <a href="Category.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #DDF1F2; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#082830" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2L2 8l6 6"/></svg></a>
+    <button aria-label="Remove bookmark" aria-pressed="{{saved}}" onClick="{{toggle}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: #DDF1F2; display: flex; align-items: center; justify-content: center">
+      <sc-if value="{{saved}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18"><path d="M2 1h10v15l-5-4-5 4z" fill="#082830" stroke="#082830" stroke-width="2" stroke-linejoin="round"/></svg></sc-if>
+      <sc-if value="{{unsaved}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18"><path d="M2 1h10v15l-5-4-5 4z" fill="none" stroke="#082830" stroke-width="2" stroke-linejoin="round"/></svg></sc-if>
+    </button>
+  </div>
+
+  <div style="margin-top: 20px; align-self: flex-start; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 14px; background: #85CED1">Short Stories</div>
+  <h1 style="margin: 12px 0 0; font-family: Fraunces, 'New York', serif; font-weight: 400; font-size: 48px; line-height: 48px; letter-spacing: -0.03em">The Last <em style="font-weight: 500">Train</em> Home</h1>
+  <div style="margin-top: 10px; font-size: 14px; color: #3F5F66">One Word at a Time Originals</div>
+
+  <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+    <div style="background: #FFFFFF; border-radius: 18px; padding: 12px 14px">
+      <div style="font-family: Fraunces, serif; font-size: 24px">4 min</div>
+      <div style="font-size: 12px; color: #3F5F66">at 250 WPM</div>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 18px; padding: 12px 14px">
+      <div style="font-family: Fraunces, serif; font-size: 24px">612</div>
+      <div style="font-size: 12px; color: #3F5F66">words</div>
+    </div>
+    <div style="background: #85CED1; border-radius: 18px; padding: 12px 14px">
+      <div style="font-family: Fraunces, serif; font-size: 24px">42%</div>
+      <div style="font-size: 12px">read so far</div>
+    </div>
+  </div>
+
+  <div style="margin-top: 20px; position: relative; height: 178px; overflow: hidden">
+    <p style="margin: 0; font-family: Fraunces, 'New York', serif; font-size: 18px; line-height: 28px">The last train had already gone when Mara reached the platform. Its red lamp slid away between the hills, small as a struck match. She set down her case and laughed, once, at nobody. Then a voice behind the shuttered kiosk said, “You’ve missed it too, then.”</p>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(rgba(243,251,251,0), #F3FBFB)"></div>
+  </div>
+
+  <button style="margin-top: 8px; height: 52px; border: 0; border-top: 1px solid #DDF1F2; border-bottom: 1px solid #DDF1F2; background: none; font-family: inherit; font-size: 15px; font-weight: 600; color: #082830; display: flex; align-items: center; justify-content: space-between; padding: 0">About this text <span style="font-weight: 400; font-size: 13px; color: #3F5F66">Original · rights retained</span></button>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 4px">
+    <a href="Reader.dc.html" style="width: 100%; height: 58px; border-radius: 29px; background: #082830; color: #F3FBFB; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px"><svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16"><path d="M2 1.5l11 6.5-11 6.5z" fill="#85CED1"/></svg>Continue reading</a>
+    <a href="Reader.dc.html" style="height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px">Read from beginning</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { saved: true }; }
+renderVals() {
+  var s = this.state.saved, self = this;
+  return { saved: s, unsaved: !s, toggle: function () { self.setState({ saved: !s }); } };
+}
+}
+</script>
+</body>
+</html>

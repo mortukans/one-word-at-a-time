@@ -1,0 +1,90 @@
+# XcodeGen spec. `xcodegen generate` (run in app/) produces OneWordAtATime.xcodeproj on the macOS
+# runner. The project is generated, never committed, so it cannot drift from the sources.
+name: OneWordAtATime
+options:
+  bundleIdPrefix: lv.oneword
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "17.0"
+  minimumXcodeGenVersion: "2.38.0"
+
+packages:
+  Lottie:
+    url: https://github.com/airbnb/lottie-spm
+    from: "4.5.0"
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+
+targets:
+  OneWordAtATime:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: OneWordAtATime
+    dependencies:
+      - package: Lottie
+        product: Lottie
+    info:
+      path: OneWordAtATime/Info.plist
+      properties:
+        CFBundleDisplayName: One Word
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        # The app makes no network calls and uses no cryptography of its own.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: lv.oneword.app
+        PRODUCT_NAME: OneWordAtATime
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Apple Distribution"
+
+  OneWordAtATimeTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: OneWordAtATimeTests
+    dependencies:
+      - target: OneWordAtATime
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: lv.oneword.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/OneWordAtATime.app/OneWordAtATime
+        BUNDLE_LOADER: $(TEST_HOST)
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: ""
+
+schemes:
+  OneWordAtATime:
+    build:
+      targets:
+        OneWordAtATime: all
+        OneWordAtATimeTests: [test]
+    test:
+      config: Debug
+      targets:
+        - OneWordAtATimeTests
+    archive:
+      config: Release
+    run:
+      config: Debug

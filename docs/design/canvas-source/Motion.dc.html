@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion and Lottie storyboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+.pv{height:150px;border-radius:24px;position:relative;overflow:hidden}
+.c{position:absolute;left:50%;top:50%}
+@keyframes drift{to{transform:translateX(-258px)}}
+@keyframes fall{0%{transform:translate(-50%,-110px)}35%,100%{transform:translate(-50%,-10px)}}
+@keyframes ring{0%,30%{transform:translate(-50%,-50%) scale(.2);opacity:0}40%{opacity:.9}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+@keyframes morphA{0%,40%{clip-path:polygon(20% 10%,90% 50%,20% 90%,20% 50%)}60%,100%{clip-path:polygon(20% 10%,42% 10%,42% 90%,20% 90%)}}
+@keyframes morphB{0%,40%{opacity:0}60%,100%{opacity:1}}
+@keyframes sw{0%,10%{transform:translate(20px,0);opacity:0}20%{opacity:1}45%{transform:translate(-50px,0);opacity:1}50%{transform:translate(-50px,0);opacity:0}55%{transform:translate(-15px,30px);opacity:0}65%{opacity:1}90%{transform:translate(-15px,-40px);opacity:1}100%{transform:translate(-15px,-40px);opacity:0}}
+@keyframes pop{0%,20%{transform:scale(.6)}40%{transform:scale(1.25)}60%,100%{transform:scale(1)}}
+@keyframes boat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes sun{0%{transform:translate(-50%,40px)}40%,100%{transform:translate(-50%,-34px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 1200px; height: 900px; box-sizing: border-box; background: #F3FBFB; font-family: Inter, -apple-system, sans-serif; color: #082830; padding: 48px; display: flex; flex-direction: column">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end">
+    <div>
+      <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #1C6F76">Motion · 8 Lottie files in /lottie</div>
+      <h1 style="margin: 6px 0 0; font-family: Fraunces, serif; font-weight: 400; font-size: 48px; letter-spacing: -0.03em">Everything moves like <em style="font-weight: 500">water.</em></h1>
+    </div>
+    <div style="font-size: 13px; line-height: 20px; color: #3F5F66; text-align: right">Previews below are CSS stand-ins.<br>Ship the JSON with lottie-ios 4.x (SPM).</div>
+  </div>
+
+  <div style="margin-top: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 24px">
+    <div><div class="pv" style="background: #85CED1"><div class="c" style="width: 60px; height: 60px; border-radius: 30px; border: 3px solid #F3FBFB; animation: ring 2.4s ease-out infinite"></div><div class="c" style="width: 22px; height: 22px; border-radius: 50% 50% 50% 0; background: #082830; rotate: -45deg; animation: fall 2.4s cubic-bezier(.5,0,1,.6) infinite"></div></div>
+      <div style="margin-top: 10px; font-size: 16px; font-weight: 600">Launch drop</div><div style="font-size: 12px; font-weight: 600; color: #1C6F76">splash_drop.json · 1.6 s · once</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #3F5F66">Cold start. A drop falls, rings spread, the pebble mark settles. Hand off to Welcome.</div></div>
+
+    <div><div class="pv" style="background: #F3FBFB; border: 1px solid #BFE6E8"><svg aria-hidden="true" width="516" height="90" viewBox="0 0 516 90" style="position: absolute; left: 0; bottom: 0; animation: drift 4s linear infinite"><path d="M0 24 Q64.5 0 129 24 T258 24 T387 24 T516 24 V90 H0Z" fill="#85CED1"/></svg></div>
+      <div style="margin-top: 10px; font-size: 16px; font-weight: 600">Tide surface</div><div style="font-size: 12px; font-weight: 600; color: #1C6F76">wave_loop.json · 4 s · loop</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #3F5F66">Top edge of the reader tide and hero cards. Playback speed = WPM ÷ 250.</div></div>
+
+    <div><div class="pv" style="background: #DDF1F2"><div class="c" style="width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 36px; background: #082830"><div style="position: absolute; inset: 20px; background: #F3FBFB; animation: morphA 2s ease-in-out infinite alternate"></div><div style="position: absolute; left: 41px; top: 23px; width: 9px; height: 26px; background: #F3FBFB; animation: morphB 2s ease-in-out infinite alternate"></div></div></div>
+      <div style="margin-top: 10px; font-size: 16px; font-weight: 600">Play ⇄ pause</div><div style="font-size: 12px; font-weight: 600; color: #1C6F76">play_pause.json · 0.3 s · segments</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #3F5F66">Frames 0–18 play→pause, reverse to return. Driven by state, never auto-plays.</div></div>
+
+    <div><div class="pv" style="background: #85CED1"><div class="c" style="width: 70px; height: 70px; border-radius: 35px; border: 3px solid #F3FBFB; animation: ring 1.4s ease-out infinite"></div><div class="c" style="width: 70px; height: 70px; border-radius: 35px; border: 2px solid #F3FBFB; animation: ring 1.4s ease-out .25s infinite"></div></div>
+      <div style="margin-top: 10px; font-size: 16px; font-weight: 600">Tap ripple</div><div style="font-size: 12px; font-weight: 600; color: #1C6F76">ripple_tap.json · 0.5 s · once</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #3F5F66">At the touch point on every reader tap. Light haptic on pause only.</div></div>
+
+    <div><div class="pv" style="background: #082830"><div class="c" style="width: 34px; height: 34px; border-radius: 17px; border: 2px solid #85CED1; background: rgba(133,206,209,.3); animation: sw 4s ease-in-out infinite"></div></div>
+      <div style="margin-top: 10px; font-size: 16px; font-weight: 600">Swipe hint</div><div style="font-size: 12px; font-weight: 600; color: #1C6F76">swipe_hint.json · 3 s · loop</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #3F5F66">How it works, step three, and once over the reader on first play.</div></div>
+
+    <div><div class="pv" style="background: #DDF1F2"><svg aria-hidden="true" class="c" width="42" height="54" viewBox="0 0 14 18" style="margin: -27px 0 0 -21px; animation: pop 2s ease-out infinite"><path d="M2 1h10v15l-5-4-5 4z" fill="#082830"/></svg><div class="c" style="width: 60px; height: 60px; border-radius: 30px; border: 3px solid #85CED1; animation: ring 2s ease-out infinite"></div></div>
+      <div style="margin-top: 10px; font-size: 16px; font-weight: 600">Bookmark splash</div><div style="font-size: 12px; font-weight: 600; color: #1C6F76">bookmark_splash.json · 0.6 s · once</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #3F5F66">On save. Frame 0 = outline, last frame = filled; set progress 0 on unsave.</div></div>
+
+    <div><div class="pv" style="background: #DDF1F2"><svg aria-hidden="true" width="90" height="66" viewBox="0 0 150 110" style="position: absolute; left: 84px; top: 28px; animation: boat 4s ease-in-out infinite"><path d="M75 4L112 70H38Z" fill="#FFFFFF" stroke="#082830" stroke-width="4" stroke-linejoin="round"/><path d="M8 70H142L112 104H38Z" fill="#082830"/></svg><svg aria-hidden="true" width="516" height="60" viewBox="0 0 516 60" style="position: absolute; left: 0; bottom: 0; animation: drift 5s linear infinite"><path d="M0 20 Q64.5 0 129 20 T258 20 T387 20 T516 20 V60 H0Z" fill="#85CED1"/></svg></div>
+      <div style="margin-top: 10px; font-size: 16px; font-weight: 600">Paper boat</div><div style="font-size: 12px; font-weight: 600; color: #1C6F76">paper_boat.json · 4 s · loop</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #3F5F66">Empty library and empty search. Static last frame under Reduce Motion.</div></div>
+
+    <div><div class="pv" style="background: #85CED1"><div class="c" style="width: 64px; height: 64px; margin-left: 0; border-radius: 32px; background: #F3FBFB; animation: sun 3s cubic-bezier(.2,.8,.2,1) infinite"></div><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 62px; background: #6DC0C4"></div></div>
+      <div style="margin-top: 10px; font-size: 16px; font-weight: 600">Tide complete</div><div style="font-size: 12px; font-weight: 600; color: #1C6F76">tide_complete.json · 2 s + ring loop</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #3F5F66">The tide floods the screen, a foam sun rises. Success haptic at frame 36.</div></div>
+  </div>
+
+  <div style="margin-top: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding-top: 20px; border-top: 1px solid #BFE6E8; font-size: 13px; line-height: 19px; color: #3F5F66">
+    <div><b style="color: #082830">Word change</b><br>Instant swap. No fade, no slide, at any WPM.</div>
+    <div><b style="color: #082830">Tide rise</b><br>600 ms, spring (response 0.6, damping 0.85), per group.</div>
+    <div><b style="color: #082830">Controls in / out</b><br>250 ms ease-out. Hide after 3 s of play.</div>
+    <div><b style="color: #082830">Reduce Motion</b><br>Waves freeze, tide steps, Lottie shows end frame.</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

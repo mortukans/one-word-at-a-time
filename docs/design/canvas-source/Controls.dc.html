@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Make it yours</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#082830;text-decoration:none}a:hover{color:#1C6F76}
+button{font-family:inherit;cursor:pointer}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#082830}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3FBFB; font-family: Inter, -apple-system, sans-serif; color: #082830; position: relative; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 96px; text-align: center; font-family: Fraunces, serif; font-size: 44px; font-weight: 500">be<span style="color: #D93A1E">t</span>ween</div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(8,40,48,0.35)"></div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 648px; box-sizing: border-box; background: #F3FBFB; border-radius: 36px 36px 0 0; padding: 10px 24px 34px; display: flex; flex-direction: column">
+    <div aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #BFE6E8"></div>
+    <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center">
+      <h1 style="margin: 0; font-family: Fraunces, 'New York', serif; font-weight: 400; font-size: 32px; letter-spacing: -0.02em">Make it <em style="font-weight: 500">yours</em></h1>
+      <a href="Reader.dc.html" aria-label="Close" style="width: 44px; height: 44px; border-radius: 22px; background: #DDF1F2; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#082830" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></a>
+    </div>
+
+    <div style="margin-top: 14px; background: #85CED1; border-radius: 24px; padding: 14px 18px 6px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <label for="wpm" style="font-size: 13px; font-weight: 600">Speed</label>
+        <div><span style="font-family: Fraunces, serif; font-size: 40px; line-height: 40px">{{wpm}}</span> <span style="font-size: 13px; font-weight: 700">WPM</span></div>
+      </div>
+      <input id="wpm" type="range" min="100" max="900" step="25" value="{{wpm}}" onChange="{{setWpm}}" aria-valuetext="{{wpmSpoken}}">
+    </div>
+
+    <div style="margin-top: 18px; font-size: 13px; font-weight: 600">Words on screen</div>
+    <div role="group" aria-label="Words on screen" style="margin-top: 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{ks}}" as="k" hint-placeholder-count="5">
+        <button aria-pressed="{{k.on}}" onClick="{{k.pick}}" style="height: 52px; border-radius: 18px; border: 0; font-family: Fraunces, serif; font-size: 22px; background: {{k.bg}}; color: {{k.fg}}">{{k.n}}</button>
+      </sc-for>
+    </div>
+
+    <div style="margin-top: 18px; font-size: 13px; font-weight: 600">Theme</div>
+    <div role="group" aria-label="Theme" style="margin-top: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{themes}}" as="t" hint-placeholder-count="4">
+        <button aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="height: 76px; border-radius: 18px; border: 2px solid {{t.ring}}; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600; color: #082830">
+          <span style="width: 28px; height: 28px; border-radius: 14px; border: 1px solid #5C8088; background: {{t.sw}}"></span>{{t.name}}
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="margin-top: 18px; font-size: 13px; font-weight: 600">Font size</div>
+    <div role="group" aria-label="Font size" style="margin-top: 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{sizes}}" as="z" hint-placeholder-count="3">
+        <button aria-pressed="{{z.on}}" aria-label="{{z.name}}" onClick="{{z.pick}}" style="height: 52px; border-radius: 18px; border: 0; font-family: Fraunces, serif; font-size: {{z.px}}px; background: {{z.bg}}; color: {{z.fg}}">Aa</button>
+      </sc-for>
+    </div>
+
+    <button onClick="{{reset}}" style="margin-top: auto; height: 44px; border: 0; background: none; font-size: 15px; font-weight: 600; color: #082830; text-decoration: underline; text-underline-offset: 4px">Reset to defaults</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { wpm: 250, k: 1, theme: 'System', size: 'Medium' }; }
+renderVals() {
+  var s = this.state, self = this;
+  function sel(on) { return { on: on, bg: on ? '#082830' : '#FFFFFF', fg: on ? '#F3FBFB' : '#082830' }; }
+  return {
+    wpm: s.wpm, wpmSpoken: s.wpm + ' words per minute',
+    setWpm: function (e) { self.setState({ wpm: Number(e.target.value) }); },
+    ks: [1, 2, 3, 4, 5].map(function (n) { var o = sel(s.k === n); o.n = n; o.pick = function () { self.setState({ k: n }); }; return o; }),
+    themes: [['System', 'linear-gradient(90deg,#F3FBFB 50%,#06191E 50%)'], ['Light', '#F3FBFB'], ['Dark', '#06191E'], ['Sepia', '#F5ECDD']].map(function (t) {
+      var on = s.theme === t[0];
+      return { name: t[0], sw: t[1], on: on, ring: on ? '#082830' : '#FFFFFF', pick: function () { self.setState({ theme: t[0] }); } };
+    }),
+    sizes: [['Small', 16], ['Medium', 21], ['Large', 27]].map(function (z) { var o = sel(s.size === z[0]); o.name = z[0]; o.px = z[1]; o.pick = function () { self.setState({ size: z[0] }); }; return o; }),
+    reset: function () { self.setState({ wpm: 250, k: 1, theme: 'System', size: 'Medium' }); }
+  };
+}
+}
+</script>
+</body>
+</html>
