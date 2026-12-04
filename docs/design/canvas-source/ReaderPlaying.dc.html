@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reader, playing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+@keyframes drift{to{transform:translateX(-390px)}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.7}100%{transform:translateY(-150px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3FBFB; font-family: Inter, -apple-system, sans-serif; color: #082830; position: relative; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 246px">
+    <svg width="780" height="40" viewBox="0 0 780 40" style="position: absolute; left: 0; top: -39px; animation: drift 7s linear infinite"><path d="M0 22 Q97.5 0 195 22 T390 22 T585 22 T780 22 V40 H0Z" fill="#85CED1"/></svg>
+    <svg width="780" height="40" viewBox="0 0 780 40" style="position: absolute; left: -390px; top: -30px; animation: drift 11s linear infinite reverse; opacity: 0.5"><path d="M0 22 Q97.5 44 195 22 T390 22 T585 22 T780 22 V40 H0Z" fill="#BFE6E8"/></svg>
+    <div style="position: absolute; inset: 0; background: #85CED1"></div>
+    <div style="position: absolute; left: 80px; bottom: 60px; width: 8px; height: 8px; border-radius: 4px; background: #F3FBFB; animation: rise 5s ease-in infinite"></div>
+    <div style="position: absolute; left: 270px; bottom: 40px; width: 5px; height: 5px; border-radius: 3px; background: #F3FBFB; animation: rise 6s ease-in 2s infinite"></div>
+    <div style="position: absolute; left: 190px; bottom: 30px; width: 6px; height: 6px; border-radius: 3px; background: #F3FBFB; animation: rise 7s ease-in 3.5s infinite"></div>
+  </div>
+
+  <div aria-hidden="true" style="position: absolute; left: 152px; top: 216px; width: 2px; height: 26px; border-radius: 1px; background: #082830"></div>
+  <div aria-hidden="true" style="position: absolute; left: 152px; top: 338px; width: 2px; height: 26px; border-radius: 1px; background: #082830"></div>
+  <h1 style="margin: 0; position: absolute; left: 0; right: 0; top: 254px; display: grid; grid-template-columns: 142px auto 1fr; align-items: baseline; font-family: Fraunces, 'New York', serif; font-size: 50px; line-height: 72px; font-weight: 500; letter-spacing: -0.01em"><span style="text-align: right">be</span><span style="color: #D93A1E">t</span><span>ween</span></h1>
+
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 34px; height: 4px; border-radius: 2px; background: rgba(8,40,48,0.18)"><div style="height: 4px; border-radius: 2px; background: #082830; width: 42%"></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

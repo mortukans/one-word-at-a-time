@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reader, speed swipe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+@keyframes drift{to{transform:translateX(-390px)}}
+@keyframes ticks{to{background-position:-56px 0}}
+@keyframes swipe{0%,10%{transform:translateX(70px);opacity:0}20%{opacity:1}75%{transform:translateX(-70px);opacity:1}90%,100%{transform:translateX(-70px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F3FBFB; font-family: Inter, -apple-system, sans-serif; color: #082830; position: relative; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 246px">
+    <svg width="780" height="40" viewBox="0 0 780 40" style="position: absolute; left: 0; top: -39px; animation: drift 2.4s linear infinite"><path d="M0 22 Q97.5 0 195 22 T390 22 T585 22 T780 22 V40 H0Z" fill="#85CED1"/></svg>
+    <svg width="780" height="40" viewBox="0 0 780 40" style="position: absolute; left: 0; top: -30px; animation: drift 3.6s linear infinite; opacity: 0.5"><path d="M0 22 Q97.5 44 195 22 T390 22 T585 22 T780 22 V40 H0Z" fill="#BFE6E8"/></svg>
+    <div style="position: absolute; inset: 0; background: #85CED1"></div>
+  </div>
+
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 136px; text-align: center; font-family: Fraunces, serif; font-size: 34px; font-weight: 500; opacity: 0.2">between</div>
+
+  <div style="position: absolute; left: 24px; right: 24px; top: 210px; display: flex; flex-direction: column; align-items: center">
+    <h1 style="margin: 0; font-family: Fraunces, 'New York', serif; font-weight: 400; font-size: 128px; line-height: 120px; letter-spacing: -0.04em">325</h1>
+    <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #1C6F76">words per minute</div>
+    <div style="margin-top: 26px; width: 342px; height: 44px; position: relative">
+      <div style="position: absolute; inset: 8px 0; background-image: repeating-linear-gradient(90deg, #082830 0 2px, transparent 2px 14px); animation: ticks 0.9s linear infinite; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); opacity: 0.55"></div>
+      <div style="position: absolute; left: 169px; top: 0; width: 4px; height: 44px; border-radius: 2px; background: #D93A1E"></div>
+    </div>
+    <div style="margin-top: 10px; width: 342px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 600">
+      <span>← faster</span><span style="color: #3F5F66">100 – 900 · steps of 25</span><span>slower →</span>
+    </div>
+  </div>
+
+  <div aria-hidden="true" style="position: absolute; left: 167px; top: 660px; width: 56px; height: 56px; border-radius: 28px; border: 2px solid #F3FBFB; background: rgba(243,251,251,0.35); animation: swipe 2.2s ease-in-out infinite"></div>
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 34px; height: 4px; border-radius: 2px; background: rgba(8,40,48,0.18)"><div style="height: 4px; border-radius: 2px; background: #082830; width: 42%"></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

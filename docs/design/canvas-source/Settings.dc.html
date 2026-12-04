@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#082830;text-decoration:none}a:hover{color:#1C6F76}
+button{font-family:inherit;color:#082830;cursor:pointer}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0 16px;border:0;border-top:1px solid #DDF1F2;background:none;font-size:16px;width:100%;box-sizing:border-box;text-align:left}
+.row:first-child{border-top:0}
+.val{font-size:15px;font-weight:600;color:#1C6F76}
+.sw{width:52px;height:32px;border-radius:16px;background:#082830;position:relative;flex-shrink:0}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:26px;height:26px;border-radius:13px;background:#85CED1}
+</style>
+</helmet>
+<div style="width: 390px; height: 1260px; box-sizing: border-box; background: #F3FBFB; font-family: Inter, -apple-system, sans-serif; color: #082830; padding: 64px 24px 34px; display: flex; flex-direction: column">
+  <h1 style="margin: 0; font-family: Fraunces, 'New York', serif; font-weight: 400; font-size: 38px; letter-spacing: -0.02em">Settings</h1>
+
+  <h2 style="margin: 22px 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #1C6F76">Reading</h2>
+  <div style="background: #FFFFFF; border-radius: 24px; overflow: hidden">
+    <button class="row">Default speed <span class="val">250 WPM</span></button>
+    <button class="row">Words on screen <span class="val">1</span></button>
+    <button class="row">Font size <span class="val">Medium</span></button>
+    <button class="row" role="switch" aria-checked="true">Punctuation pauses <span class="sw"></span></button>
+    <button class="row" role="switch" aria-checked="true">Keep screen awake while playing <span class="sw"></span></button>
+    <button class="row">Swipe left means <span class="val">Faster</span></button>
+  </div>
+
+  <h2 style="margin: 24px 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #1C6F76">Appearance</h2>
+  <div role="group" aria-label="Theme" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+    <button aria-pressed="true" style="height: 84px; border-radius: 20px; border: 2px solid #082830; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600"><span style="width: 30px; height: 30px; border-radius: 15px; border: 1px solid #5C8088; background: linear-gradient(90deg, #F3FBFB 50%, #06191E 50%)"></span>System</button>
+    <button aria-pressed="false" style="height: 84px; border-radius: 20px; border: 2px solid #FFFFFF; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600"><span style="width: 30px; height: 30px; border-radius: 15px; border: 1px solid #5C8088; background: #F3FBFB"></span>Light</button>
+    <button aria-pressed="false" style="height: 84px; border-radius: 20px; border: 2px solid #FFFFFF; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600"><span style="width: 30px; height: 30px; border-radius: 15px; border: 1px solid #5C8088; background: #06191E"></span>Dark</button>
+    <button aria-pressed="false" style="height: 84px; border-radius: 20px; border: 2px solid #FFFFFF; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600"><span style="width: 30px; height: 30px; border-radius: 15px; border: 1px solid #5C8088; background: #F5ECDD"></span>Sepia</button>
+  </div>
+
+  <h2 style="margin: 24px 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #1C6F76">Your data</h2>
+  <div style="background: #85CED1; border-radius: 24px; padding: 18px 16px">
+    <div style="font-family: Fraunces, serif; font-size: 22px; line-height: 26px">All reading stays on this iPhone.</div>
+    <div style="margin-top: 6px; font-size: 14px; line-height: 20px">No account, no tracking, no uploads. Deleting the app removes your texts unless you restore an iOS backup.</div>
+  </div>
+  <button style="margin-top: 8px; min-height: 56px; border-radius: 24px; border: 0; background: #FFFFFF; font-size: 16px; font-weight: 600; color: #B3261E">Delete all my texts and progress</button>
+
+  <h2 style="margin: 24px 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #1C6F76">About</h2>
+  <div style="background: #FFFFFF; border-radius: 24px; overflow: hidden">
+    <a class="row" href="HowItWorks.dc.html">How it works <span class="val">→</span></a>
+    <button class="row">Privacy policy <span class="val">↗</span></button>
+    <button class="row">Acknowledgements <span class="val">→</span></button>
+    <button class="row">Send feedback <span class="val">↗</span></button>
+    <div class="row">Version <span style="font-size: 15px; color: #3F5F66">1.0.0 (1)</span></div>
+  </div>
+
+  <nav aria-label="Tabs" style="margin: auto auto 0; display: flex; gap: 4px; padding: 6px; border-radius: 34px; background: #082830; box-shadow: 0 12px 28px rgba(8,40,48,0.3)">
+    <a href="Discover.dc.html" aria-label="Discover" style="width: 60px; height: 52px; border-radius: 26px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#F3FBFB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="7"/><path d="M11.5 6.5l-1.5 3.5-3.5 1.5 1.5-3.5z"/></svg></a>
+    <a href="Library.dc.html" aria-label="My Library" style="width: 60px; height: 52px; border-radius: 26px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="#F3FBFB" stroke-width="2" stroke-linecap="round"><path d="M3 2v14M8 2v14M12.5 3l4 13"/></svg></a>
+    <a href="Settings.dc.html" style="height: 52px; padding: 0 18px; border-radius: 26px; background: #85CED1; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="#082830" stroke-width="2" stroke-linecap="round"><path d="M2 5h8M16 5h2M2 13h2M10 13h8"/><circle cx="13" cy="5" r="2.5"/><circle cx="7" cy="13" r="2.5"/></svg>Settings</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1260}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

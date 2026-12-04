@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Foundations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1200px; height: 900px; box-sizing: border-box; background: #F3FBFB; font-family: Inter, -apple-system, sans-serif; color: #082830; padding: 48px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px">
+  <div style="display: flex; flex-direction: column">
+    <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #1C6F76">Tide design language</div>
+    <h1 style="margin: 6px 0 0; font-family: Fraunces, serif; font-weight: 400; font-size: 56px; line-height: 58px; letter-spacing: -0.03em">Water, foam, <em style="font-weight: 500">ink.</em></h1>
+    <p style="margin: 10px 0 0; font-size: 15px; line-height: 22px; color: #3F5F66; max-width: 460px">Aqua Splash is the sea and never carries small text in white. Abyss is the only ink. Koi appears once per screen: the pivot letter.</p>
+
+    <div style="margin-top: 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{colors}}" as="c" hint-placeholder-count="12">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="height: 84px; border-radius: 20px; border: 1px solid #BFE6E8; background: {{c.hex}}"></div>
+          <div style="font-size: 14px; font-weight: 600">{{c.name}}</div>
+          <div style="font-size: 12px; line-height: 16px; color: #3F5F66">{{c.hex}}<br>{{c.role}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 20px">
+    <div style="background: #FFFFFF; border-radius: 28px; padding: 24px">
+      <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #1C6F76">Reader &amp; display · Fraunces (OFL) · fallback New York</div>
+      <div style="margin-top: 8px; font-family: Fraunces, serif; font-size: 64px; line-height: 68px; font-weight: 500; letter-spacing: -0.01em">lan<span style="color: #D93A1E">t</span>erns</div>
+      <div style="margin-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; font-size: 13px; line-height: 20px; color: #3F5F66">
+        <div>Reader word S / M / L — 40 / 50 / 62, Medium 500</div>
+        <div>Reader group (2–5 words) — 40 / 48, Medium</div>
+        <div>Display XL — 56 / 54, Regular, −3%</div>
+        <div>Display L — 38 / 42, Regular, −2%</div>
+        <div>Section — 24 / 28, Medium</div>
+        <div>Emphasis — italic 500 on the last word</div>
+      </div>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 28px; padding: 24px">
+      <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #1C6F76">Interface · SF Pro (Inter shown here)</div>
+      <div style="margin-top: 10px; display: flex; align-items: baseline; gap: 24px">
+        <div style="font-size: 17px; font-weight: 600">Button 17 Semibold</div>
+        <div style="font-size: 16px">Body 16 Regular</div>
+        <div style="font-size: 13px; color: #3F5F66">Meta 13</div>
+        <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase">Eyebrow 12</div>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+      <div style="background: #FFFFFF; border-radius: 28px; padding: 24px">
+        <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #1C6F76">Shape</div>
+        <div style="margin-top: 12px; display: flex; align-items: flex-end; gap: 10px">
+          <div style="width: 52px; height: 52px; border-radius: 18px; background: #DDF1F2"></div>
+          <div style="width: 52px; height: 52px; border-radius: 24px; background: #BFE6E8"></div>
+          <div style="width: 52px; height: 52px; border-radius: 26px; background: #85CED1"></div>
+          <div style="width: 96px; height: 52px; border-radius: 26px; background: #082830"></div>
+        </div>
+        <div style="margin-top: 10px; font-size: 13px; line-height: 20px; color: #3F5F66">Radius 18 control · 24 card · 32 hero · full pill.<br>Spacing 4 · 8 · 12 · 16 · 24 · 32. Margins 24.<br>Touch targets 44 minimum, primary 58.</div>
+      </div>
+      <div style="background: #082830; color: #F3FBFB; border-radius: 28px; padding: 24px">
+        <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #85CED1">The plumb line</div>
+        <div style="margin-top: 12px; position: relative; height: 92px">
+          <div style="position: absolute; left: 91px; top: 0; width: 2px; height: 16px; background: #85CED1"></div>
+          <div style="position: absolute; left: 91px; bottom: 0; width: 2px; height: 16px; background: #85CED1"></div>
+          <div style="position: absolute; left: 0; right: 0; top: 20px; display: grid; grid-template-columns: 84px auto 1fr; font-family: Fraunces, serif; font-size: 40px; line-height: 52px; font-weight: 500"><span style="text-align: right">be</span><span style="color: #FF7A5C">t</span><span>ween</span></div>
+        </div>
+        <div style="margin-top: 10px; font-size: 13px; line-height: 20px; color: #BFE6E8">Pivot = letter 1 / 2 / 3 / 4 for words of 1 / 2–5 / 6–9 / 10+ characters. Its centre sits at 39% of screen width, 34% of height. It never moves.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+  return { colors: [
+    ['Aqua Splash', '#85CED1', 'Pantone 14-4812 · brand, water'], ['Lagoon', '#6DC0C4', 'Deep water, second wave'], ['Shallows', '#BFE6E8', 'Tint, tiles, foam wave'], ['Mist', '#DDF1F2', 'Control surface, tracks'],
+    ['Foam', '#F3FBFB', 'Page ground (light)'], ['White', '#FFFFFF', 'Cards, sheets'], ['Abyss', '#082830', 'Ink, primary buttons'], ['Deep', '#1C6F76', 'Accent text on light'],
+    ['Slate', '#3F5F66', 'Secondary text'], ['Koi', '#D93A1E', 'Pivot letter on light'], ['Koi Light', '#FF7A5C', 'Pivot letter on dark'], ['Trench', '#06191E', 'Page ground (dark)']
+  ].map(function (c) { return { name: c[0], hex: c[1], role: c[2] }; }) };
+}
+}
+</script>
+</body>
+</html>

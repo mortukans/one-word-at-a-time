@@ -1,0 +1,17 @@
+.DS_Store
+*.xcodeproj
+DerivedData/
+build/
+*.ipa
+*.xcresult
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+.env*
+.secrets/
+app/fastlane/report.xml
+app/fastlane/README.md
+app/OneWordAtATime/Info.plist
+__pycache__/
+*.keychain-db
