@@ -74,16 +74,34 @@ targets:
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: ""
 
+  OneWordAtATimeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: OneWordAtATimeUITests
+    dependencies:
+      - target: OneWordAtATime
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: lv.oneword.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: OneWordAtATime
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: ""
+
 schemes:
   OneWordAtATime:
     build:
       targets:
         OneWordAtATime: all
         OneWordAtATimeTests: [test]
+        OneWordAtATimeUITests: [test]
     test:
       config: Debug
       targets:
         - OneWordAtATimeTests
+        - OneWordAtATimeUITests
     archive:
       config: Release
     run:
