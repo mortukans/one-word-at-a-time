@@ -162,6 +162,7 @@ struct ReaderLiveView: View {
                 onDragEnded: { dragEnded() }
             )
             .ignoresSafeArea()
+            .zIndex(0)
             ReaderProgressFooter(progress: session.progress)
             ReaderTransientLayer(
                 kind: transient,
@@ -171,7 +172,10 @@ struct ReaderLiveView: View {
                 swipeLeftIsFaster: preferences.swipeLeftIsFaster,
                 isCompact: verticalSizeClass == UserInterfaceSizeClass.compact
             )
+            // The controls sit above the full-screen word gesture layer for both drawing and hit
+            // testing, so a tap on Done / play never falls through to the tap-to-pause layer.
             controls
+                .zIndex(1)
         }
     }
 
