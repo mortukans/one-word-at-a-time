@@ -19,6 +19,9 @@ struct ContentDetailScreen: View {
             .background(tide.background.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(Visibility.visible, for: .navigationBar)
+            // Solid backdrop: nothing scrolls unbacked behind the status bar or the back button.
+            .toolbarBackground(tide.background, for: .navigationBar)
+            .toolbarBackground(Visibility.visible, for: .navigationBar)
     }
 
     @ViewBuilder

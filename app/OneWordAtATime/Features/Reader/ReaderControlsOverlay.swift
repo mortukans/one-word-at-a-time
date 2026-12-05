@@ -219,28 +219,49 @@ private struct ReaderRoundButton: View {
     }
 }
 
-/// The play / pause button. `play_pause` draws its own Abyss disc and Foam glyph; the SwiftUI
-/// disc and SF Symbol underneath are what shows if the animation file cannot be loaded.
+/// The play / pause button, drawn in SwiftUI so it is a solid disc in every theme: Aqua with an
+/// Abyss glyph in dark, Abyss with a Foam glyph in light and sepia. The two glyphs cross-fade
+/// with a small scale (no motion under Reduce Motion).
 private struct ReaderPlayButton: View {
     let isPlaying: Bool
     let size: CGFloat
     let action: () -> Void
 
     @Environment(\.tide) private var tide
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var discColor: Color {
+        return tide.isDark ? TideBrand.aqua : TideBrand.abyss
+    }
+
+    private var glyphColor: Color {
+        return tide.isDark ? TideBrand.abyss : TideBrand.foam
+    }
+
+    private var glyphFont: Font {
+        return Font.system(size: size * 0.36, weight: .bold)
+    }
 
     var body: some View {
         Button(action: action) {
             ZStack {
                 Circle()
-                    .fill(TideBrand.abyss)
-                Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                    .font(Font.system(size: size * 0.32, weight: .semibold))
-                    .foregroundStyle(TideBrand.foam)
-                ProgressLottie(name: TideLottie.playPause.rawValue, progress: isPlaying ? 1 : 0)
+                    .fill(discColor)
+                Image(systemName: "play.fill")
+                    .font(glyphFont)
+                    .foregroundStyle(glyphColor)
+                    .offset(x: size * 0.03, y: 0)
+                    .opacity(isPlaying ? 0.0 : 1.0)
+                    .scaleEffect(isPlaying ? 0.6 : 1.0)
+                Image(systemName: "pause.fill")
+                    .font(glyphFont)
+                    .foregroundStyle(glyphColor)
+                    .opacity(isPlaying ? 1.0 : 0.0)
+                    .scaleEffect(isPlaying ? 1.0 : 0.6)
             }
             .frame(width: size, height: size)
-            .clipShape(Circle())
-            .overlay(Circle().stroke(tide.isDark ? tide.accentText : Color.clear, lineWidth: 2))
+            .animation(reduceMotion ? nil : Animation.easeOut(duration: 0.18), value: isPlaying)
+            .environment(\.layoutDirection, LayoutDirection.leftToRight)
             .contentShape(Circle())
         }
         .buttonStyle(TidePressScaleStyle())

@@ -36,6 +36,88 @@ struct DiscoverHeader: View {
     }
 }
 
+// MARK: - Search bar
+
+/// The search field, pinned under the navigation bar while searching. Takes focus when it appears.
+struct DiscoverSearchBar: View {
+    @Binding private var query: String
+    private let onCancel: () -> Void
+
+    @Environment(\.tide) private var tide
+    @FocusState private var isFocused: Bool
+
+    init(query: Binding<String>, onCancel: @escaping () -> Void) {
+        self._query = query
+        self.onCancel = onCancel
+    }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: TideSpace.m) {
+            field
+            Button(action: onCancel) {
+                Text("Cancel")
+            }
+            .buttonStyle(TideTextButtonStyle())
+            .accessibilityLabel(Text("Cancel search"))
+            .accessibilityIdentifier("discover.search.cancel")
+        }
+        .padding(.horizontal, TideSpace.screenMargin)
+        .padding(.vertical, TideSpace.s)
+        .background(tide.background)
+        .task {
+            await focusField()
+        }
+    }
+
+    private var field: some View {
+        HStack(alignment: .center, spacing: TideSpace.s) {
+            Image(systemName: "magnifyingglass")
+                .font(Font.subheadline.weight(.semibold))
+                .foregroundStyle(tide.secondaryText)
+                .accessibilityHidden(true)
+            TextField("Search titles, authors and words", text: $query)
+                .font(TideFont.body)
+                .foregroundStyle(tide.primaryText)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled(true)
+                .submitLabel(.search)
+                .focused($isFocused)
+                .accessibilityLabel(Text("Search"))
+                .accessibilityIdentifier("discover.search.field")
+            clearButton
+        }
+        .padding(.horizontal, TideSpace.m)
+        .frame(minHeight: TideLayout.touchMin)
+        .background(Capsule().fill(tide.surfaceElevated))
+    }
+
+    @ViewBuilder
+    private var clearButton: some View {
+        if !query.isEmpty {
+            Button(action: { query = "" }) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(Font.body)
+                    .foregroundStyle(tide.secondaryText)
+                    .frame(width: 32, height: TideLayout.touchMin)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PlainButtonStyle())
+            .accessibilityLabel(Text("Clear search"))
+        }
+    }
+
+    @MainActor
+    private func focusField() async {
+        do {
+            // Give the field a moment to enter the hierarchy before asking for the keyboard.
+            try await Task.sleep(nanoseconds: 150_000_000)
+        } catch {
+            return
+        }
+        isFocused = true
+    }
+}
+
 // MARK: - Catalog unavailable (S09)
 
 struct DiscoverCatalogUnavailable: View {

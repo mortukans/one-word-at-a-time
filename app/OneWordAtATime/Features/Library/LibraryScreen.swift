@@ -104,7 +104,8 @@ struct LibraryScreen: View {
         .background(tide.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.immediately)
         .searchable(text: $query, prompt: Text("Search your texts"))
-        .navigationTitle("My Library")
+        // No bar title: the screen's own "Your library" headline is the title.
+        .navigationTitle(Text(verbatim: ""))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(Visibility.visible, for: .navigationBar)
     }
@@ -204,8 +205,9 @@ struct LibraryScreen: View {
     @ViewBuilder
     private func contentRows(_ rows: [LibraryRowModel]) -> some View {
         if rows.isEmpty {
+            // Edge to edge: the water band of the empty state runs off both sides of the screen.
             LibraryEmptyView(kind: emptyKind, onAdd: addText)
-                .libraryPlainRow()
+                .libraryPlainRow(top: 6, bottom: 6, horizontal: 0)
         } else {
             ForEach(rows) { (row: LibraryRowModel) in
                 rowView(row)

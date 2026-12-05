@@ -76,22 +76,18 @@ private struct ReaderTransientContent: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
-            if kind == ReaderTransientOverlay.speed {
-                ReaderSpeedOverlay(wpm: wpm, swipeLeftIsFaster: swipeLeftIsFaster, isCompact: isCompact)
-                    .frame(width: size.width)
-                    .offset(x: 0, y: belowWordY)
-                    .transition(.opacity)
-            }
-            if kind == ReaderTransientOverlay.words {
-                ReaderDropletRail(groupSize: groupSize)
-                    .position(x: railCentreX, y: railCentreY)
-                    .transition(.opacity)
-            }
-            if kind == ReaderTransientOverlay.words && !isCompact {
-                ReaderWordsCaption()
-                    .offset(x: TideSpace.screenMargin, y: belowWordY + 12)
-                    .transition(.opacity)
-            }
+            // Always in the tree and shown by opacity alone: exactly one can be visible, and a
+            // removal transition can never leave the other one behind.
+            ReaderSpeedOverlay(wpm: wpm, swipeLeftIsFaster: swipeLeftIsFaster, isCompact: isCompact)
+                .frame(width: size.width)
+                .offset(x: 0, y: belowWordY)
+                .opacity(kind == ReaderTransientOverlay.speed ? 1.0 : 0.0)
+            ReaderDropletRail(groupSize: groupSize)
+                .position(x: railCentreX, y: railCentreY)
+                .opacity(kind == ReaderTransientOverlay.words ? 1.0 : 0.0)
+            ReaderWordsCaption()
+                .offset(x: TideSpace.screenMargin, y: belowWordY + 12)
+                .opacity(kind == ReaderTransientOverlay.words && !isCompact ? 1.0 : 0.0)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
