@@ -128,7 +128,7 @@ final class AudioNarrationPlayer: NSObject, AVAudioPlayerDelegate {
             while !Task.isCancelled {
                 guard let self, let player = self.player, self.isPlaying else { return }
                 self.currentTime = player.currentTime
-                try? await Task.sleep(nanoseconds: 200_000_000)
+                try? await Task.sleep(nanoseconds: 50_000_000)  // 20 Hz: smooth enough for word sync
             }
         }
     }

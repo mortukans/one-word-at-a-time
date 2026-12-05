@@ -153,13 +153,15 @@ private struct ContentDetailLoadedView: View {
         } message: {
             Text(verbatim: loc("Your saved position in this text will be replaced."))
         }
-        .sheet(isPresented: $showsNarration) {
-            NarrationPlayerView(
+        .fullScreenCover(isPresented: $showsNarration) {
+            ListenReadView(
                 title: item.title,
                 itemID: item.id,
+                bodyText: content.body,
                 voices: NarrationCatalog.voices(for: item.id),
                 onClose: { showsNarration = false }
             )
+            .environment(model)
             .environment(loc)
             .tideTheme(model.preferences.theme)
         }

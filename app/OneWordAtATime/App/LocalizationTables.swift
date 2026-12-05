@@ -212,6 +212,9 @@ extension Localization {
         "Skip back 15 seconds": "Atpakaļ par 15 sekundēm",
         "Skip forward 15 seconds": "Uz priekšu par 15 sekundēm",
         "This narration couldn't be played.": "Šo ierakstu neizdevās atskaņot.",
+        "Listen and read": "Klausies un lasi",
+        "Playing": "Atskaņo",
+        "Paused": "Pauzēts",
 
         // Reader controls / overlays
         "Adjust reading": "Pielāgot lasīšanu",
@@ -507,6 +510,9 @@ extension Localization {
         "Skip back 15 seconds": "Назад на 15 секунд",
         "Skip forward 15 seconds": "Вперёд на 15 секунд",
         "This narration couldn't be played.": "Не удалось воспроизвести эту запись.",
+        "Listen and read": "Слушать и читать",
+        "Playing": "Воспроизведение",
+        "Paused": "Пауза",
 
         // Reader controls / overlays
         "Adjust reading": "Настроить чтение",
