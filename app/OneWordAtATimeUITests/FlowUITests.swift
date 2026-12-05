@@ -232,3 +232,70 @@ final class FlowUITests: XCTestCase {
         shot("28-how-it-works-pushed")
     }
 }
+
+/// Temporary diagnostics for "Done resumes playback instead of closing".
+final class DoneDiagnosticsUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = true
+        app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-skipOnboarding"]
+        app.launch()
+    }
+
+    private func el(_ id: String) -> XCUIElement {
+        return app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+
+    private func openReader() {
+        XCTAssertTrue(el("discover.hero.read").waitForExistence(timeout: 10))
+        el("discover.hero.read").tap()
+        XCTAssertTrue(el("reader.playPause").waitForExistence(timeout: 10))
+        if el("reader.hintDismiss").exists { el("reader.hintDismiss").tap() }
+    }
+
+    private func report(_ name: String) {
+        sleep(2)
+        let open: Bool = el("reader.done").exists
+        let value: String = open ? String(describing: el("reader.word").value ?? "") : "-"
+        print("DIAGRESULT \(name): readerOpen=\(open) state=\(value)")
+    }
+
+    func testA_buttonPlayButtonPauseThenDone() {
+        openReader()
+        el("reader.playPause").tap(); sleep(3)
+        el("reader.playPause").tap(); sleep(1)
+        el("reader.done").tap()
+        report("A play(button) pause(button) Done")
+    }
+
+    func testB_buttonPlayWordPauseThenDone() {
+        openReader()
+        el("reader.playPause").tap(); sleep(5)
+        el("reader.word").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2)
+        el("reader.done").tap()
+        report("B play(button) pause(word tap) Done")
+    }
+
+    func testC_doneWhilePlayingControlsVisible() {
+        openReader()
+        el("reader.playPause").tap(); sleep(1)
+        el("reader.done").tap()
+        report("C Done while playing")
+    }
+
+    func testD_wordPauseThenAdjust() {
+        openReader()
+        el("reader.playPause").tap(); sleep(5)
+        el("reader.word").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2)
+        el("reader.adjust").tap(); sleep(2)
+        print("DIAGRESULT D adjust after word-pause: sheetOpen=\(el("sheet.title").exists) state=\(String(describing: el("reader.word").value ?? ""))")
+    }
+
+    func testE_noPlayDone() {
+        openReader()
+        el("reader.done").tap()
+        report("E Done without playing")
+    }
+}
