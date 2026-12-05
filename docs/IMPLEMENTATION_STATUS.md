@@ -31,3 +31,8 @@ States are kept separate on purpose: written, compiled, simulator-tested, signed
 - .txt import is covered by unit tests; the Files picker itself is not automated.
 - Strings are inline English, not yet extracted to a string catalog.
 - "Read again" then leaving keeps cumulative elapsed time.
+
+## Build 2 / 2026-12-05
+
+- **Processed + in TestFlight:** version 1.0.0 build 2, VALID, internal beta testing. Ten design-review fixes (flood completion, open-water empty library, solid play button, single Discover search, editor keyboard layout, status-bar backdrops, dark welcome water, visible swipe hints, one library title, non-stacking overlays) plus reader controls hardened above the word gesture layer.
+- **Installed/exercised on a physical iPhone:** build 1 was (full 5-min walkthrough, no defects found); build 2 awaiting the owner.
