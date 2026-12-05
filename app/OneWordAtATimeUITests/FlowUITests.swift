@@ -33,9 +33,18 @@ final class FlowUITests: XCTestCase {
         return e
     }
 
+    /// Tap at the element's on-screen centre, not via `element.tap()`. The reader's word area is a
+    /// full-screen accessibility button (VoiceOver tap-to-pause) that overlaps every control, which
+    /// makes XCUITest's own hit-resolution for `element.tap()` pick the wrong target; a coordinate
+    /// tap routes through the real SwiftUI hit test exactly as a finger does.
     private func tap(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
         let e: XCUIElement = waitFor(id, file: file, line: line)
-        if e.isHittable {
+        let frame: CGRect = e.frame
+        if frame.width > 0, frame.height > 0 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+                .withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+                .tap()
+        } else if e.isHittable {
             e.tap()
         } else {
             e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
@@ -100,18 +109,8 @@ final class FlowUITests: XCTestCase {
         XCTAssertNotEqual(before, after, "Reader did not advance while playing")
         shot("08-reader-paused-midway")
 
-        let doneElement: XCUIElement = element("reader.done")
-        let doneCount: Int = app.descendants(matching: .any).matching(identifier: "reader.done").count
-        let wordFrame: CGRect = element("reader.word").frame
-        print("DIAG done frame=\(doneElement.frame) hittable=\(doneElement.isHittable) count=\(doneCount)")
-        print("DIAG word frame=\(wordFrame)")
-        print("DIAG TREE BEGIN")
-        print(app.debugDescription)
-        print("DIAG TREE END")
         tap("reader.done")
-        sleep(2)
-        shot("08b-after-done")
-        XCTAssertFalse(element("reader.done").exists, "Done did not close the reader")
+        XCTAssertFalse(element("reader.done").waitForExistence(timeout: 2), "Done did not close the reader")
         waitFor("discover.continue")
         shot("09-discover-continue-card")
         tap("discover.continue")
@@ -230,182 +229,5 @@ final class FlowUITests: XCTestCase {
         tap("settings.howItWorks")
         sleep(1)
         shot("28-how-it-works-pushed")
-    }
-}
-
-/// Temporary diagnostics for "Done resumes playback instead of closing".
-final class DoneDiagnosticsUITests: XCTestCase {
-    private var app: XCUIApplication!
-
-    override func setUpWithError() throws {
-        continueAfterFailure = true
-        app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-skipOnboarding"]
-        app.launch()
-    }
-
-    private func el(_ id: String) -> XCUIElement {
-        return app.descendants(matching: .any).matching(identifier: id).firstMatch
-    }
-
-    private func openReader() {
-        XCTAssertTrue(el("discover.hero.read").waitForExistence(timeout: 10))
-        el("discover.hero.read").tap()
-        XCTAssertTrue(el("reader.playPause").waitForExistence(timeout: 10))
-        if el("reader.hintDismiss").exists { el("reader.hintDismiss").tap() }
-    }
-
-    private func report(_ name: String) {
-        sleep(2)
-        let open: Bool = el("reader.done").exists
-        let value: String = open ? String(describing: el("reader.word").value ?? "") : "-"
-        print("DIAGRESULT \(name): readerOpen=\(open) state=\(value)")
-    }
-
-    func testA_buttonPlayButtonPauseThenDone() {
-        openReader()
-        el("reader.playPause").tap(); sleep(3)
-        el("reader.playPause").tap(); sleep(1)
-        el("reader.done").tap()
-        report("A play(button) pause(button) Done")
-    }
-
-    func testB_buttonPlayWordPauseThenDone() {
-        openReader()
-        el("reader.playPause").tap(); sleep(5)
-        el("reader.word").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2)
-        el("reader.done").tap()
-        report("B play(button) pause(word tap) Done")
-    }
-
-    func testC_doneWhilePlayingControlsVisible() {
-        openReader()
-        el("reader.playPause").tap(); sleep(1)
-        el("reader.done").tap()
-        report("C Done while playing")
-    }
-
-    func testD_wordPauseThenAdjust() {
-        openReader()
-        el("reader.playPause").tap(); sleep(5)
-        el("reader.word").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2)
-        el("reader.adjust").tap(); sleep(2)
-        print("DIAGRESULT D adjust after word-pause: sheetOpen=\(el("sheet.title").exists) state=\(String(describing: el("reader.word").value ?? ""))")
-    }
-
-    func testE_noPlayDone() {
-        openReader()
-        el("reader.done").tap()
-        report("E Done without playing")
-    }
-}
-
-final class DoneDiagnostics2UITests: XCTestCase {
-    private func el(_ app: XCUIApplication, _ id: String) -> XCUIElement {
-        return app.descendants(matching: .any).matching(identifier: id).firstMatch
-    }
-
-    private func readPauseDone(_ app: XCUIApplication, _ name: String) {
-        XCTAssertTrue(el(app, "discover.hero.read").waitForExistence(timeout: 10))
-        el(app, "discover.hero.read").tap()
-        XCTAssertTrue(el(app, "reader.playPause").waitForExistence(timeout: 10))
-        if el(app, "reader.hintDismiss").exists { el(app, "reader.hintDismiss").tap() }
-        el(app, "reader.playPause").tap(); sleep(4)
-        el(app, "reader.word").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2)
-        let before: String = String(describing: el(app, "reader.word").value ?? "")
-        el(app, "reader.done").tap(); sleep(2)
-        let open: Bool = el(app, "reader.done").exists
-        let after: String = open ? String(describing: el(app, "reader.word").value ?? "") : "-"
-        print("DIAGRESULT \(name): beforeDone=\(before) readerOpen=\(open) after=\(after) keyboards=\(app.keyboards.count) readerDoneCount=\(app.descendants(matching: .any).matching(identifier: "reader.done").count)")
-    }
-
-    func testF_skipOnboardingWithSwipes() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-skipOnboarding"]
-        app.launch()
-        XCTAssertTrue(el(app, "discover.hero.read").waitForExistence(timeout: 10))
-        app.swipeUp(); app.swipeUp(); app.swipeDown(); app.swipeDown()
-        readPauseDone(app, "F skipOnboarding + swipes")
-    }
-
-    func testG_welcomeNoSwipes() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting"]
-        app.launch()
-        XCTAssertTrue(el(app, "welcome.start").waitForExistence(timeout: 10))
-        el(app, "welcome.start").tap()
-        readPauseDone(app, "G welcome, no how-it-works, no swipes")
-    }
-
-    func testH_welcomeHowItWorksNoSwipes() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting"]
-        app.launch()
-        XCTAssertTrue(el(app, "welcome.how").waitForExistence(timeout: 10))
-        el(app, "welcome.how").tap(); sleep(1)
-        if el(app, "how.close").exists { el(app, "how.close").tap() }
-        sleep(1)
-        el(app, "welcome.start").tap()
-        readPauseDone(app, "H welcome + how-it-works, no swipes")
-    }
-}
-
-final class DoneDiagnostics3UITests: XCTestCase {
-    private var app: XCUIApplication!
-
-    override func setUpWithError() throws {
-        continueAfterFailure = true
-        app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "-skipOnboarding"]
-        app.launch()
-        XCTAssertTrue(el("discover.hero.read").waitForExistence(timeout: 10))
-        el("discover.hero.read").tap()
-        XCTAssertTrue(el("reader.playPause").waitForExistence(timeout: 10))
-        if el("reader.hintDismiss").exists { el("reader.hintDismiss").tap() }
-        el("reader.playPause").tap(); sleep(5)
-        el("reader.word").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-    }
-
-    private func el(_ id: String) -> XCUIElement {
-        return app.descendants(matching: .any).matching(identifier: id).firstMatch
-    }
-
-    private func result(_ name: String) {
-        sleep(2)
-        let open: Bool = el("reader.done").exists
-        let value: String = open ? String(describing: el("reader.word").value ?? "") : "-"
-        print("DIAGRESULT \(name): readerOpen=\(open) state=\(value)")
-    }
-
-    func testI_longWaitNoQuery() {
-        sleep(7)
-        el("reader.done").tap()
-        result("I pause, wait 7s, Done (no query)")
-    }
-
-    func testJ_immediateQuery() {
-        let v: String = String(describing: el("reader.word").value ?? "")
-        el("reader.done").tap()
-        result("J pause, query value (\(v)) immediately, Done")
-    }
-
-    func testK_rawCoordinate() {
-        sleep(4)
-        let f: CGRect = el("reader.done").frame
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0)).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap()
-        result("K pause, wait 4s, raw coordinate tap at Done centre \(f.midX),\(f.midY)")
-    }
-
-    func testL_secondTapAndOtherButtons() {
-        sleep(4)
-        el("reader.skipBack").tap(); sleep(1)
-        let afterSkip: String = el("reader.status").label
-        el("reader.wpmUp").tap(); sleep(1)
-        let afterWpm: String = el("reader.wpmValue").label
-        el("reader.done").tap(); sleep(2)
-        let open1: Bool = el("reader.done").exists
-        var open2: Bool = open1
-        if open1 { el("reader.done").tap(); sleep(2); open2 = el("reader.done").exists }
-        print("DIAGRESULT L pause, wait 4s: skipBack->\(afterSkip) wpmUp->\(afterWpm) doneOpenAfter1=\(open1) doneOpenAfter2=\(open2)")
     }
 }

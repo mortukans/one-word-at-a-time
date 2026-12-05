@@ -67,7 +67,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/screenshots"
           xcodebuild test             -project OneWordAtATime.xcodeproj             -scheme OneWordAtATime             -configuration Debug             -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}"             -derivedDataPath "$RUNNER_TEMP/dd"             -only-testing:OneWordAtATimeUITests             -resultBundlePath "$RUNNER_TEMP/OWAAT-UI.xcresult"             -parallel-testing-enabled NO             CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/xcodebuild-ui.log" 2>&1 || true
           grep -E "error:|Test Case .* (failed|passed)|Executed [0-9]+ tests|[*][*] (TEST|BUILD)" "$RUNNER_TEMP/xcodebuild-ui.log" | sort -u | head -150 || true
-          grep -E "DIAGRESULT" "$RUNNER_TEMP/xcodebuild-ui.log" || true
+          ls "$RUNNER_TEMP/screenshots" | head -60 || true
           ls "$RUNNER_TEMP/screenshots" | head -60 || true
           grep -qF "** TEST SUCCEEDED **" "$RUNNER_TEMP/xcodebuild-ui.log"
 
