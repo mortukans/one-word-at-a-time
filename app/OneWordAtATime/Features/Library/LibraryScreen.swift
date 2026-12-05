@@ -31,7 +31,7 @@ struct LibraryScreen: View {
 
     /// Breathing room under the last row. RootView already insets the stack for the floating
     /// tab bar, so this is only a margin.
-    private static let bottomMargin: CGFloat = TideSpace.xl
+    private static let bottomMargin: CGFloat = 96 // clears the floating tab bar
 
     /// Swipe-action labels are always white, so their grounds are the three palette colours that
     /// carry white text in every theme (Deep, Slate and the light danger red).
