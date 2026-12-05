@@ -7,13 +7,15 @@ States are kept separate on purpose: written, compiled, simulator-tested, signed
 - **Implemented:** XcodeGen project (app, unit tests, UI tests); reader engine (tokenizer, timing, pure state machine, session); data layer (bundled catalog, JSON library store with atomic writes, preferences, validation, .txt import); Tide design system; all screens (welcome, how it works, Discover, category, detail, reader with gestures, Make it yours sheet, completion, library, editor, settings, acknowledgements); 36 original texts in 12 categories with validator; privacy page.
 - **Compiled + simulator-tested in GitHub Actions:** run 47460107173, macOS 26.7.2, Xcode 26.6, iPhone 17 Pro simulator. 292 unit tests and 5 UI journey tests pass (first launch, read, pause, resume at the same word; controls, swipe, sheet, themes; completing a haiku; adding a custom text; settings).
 - **Screenshots:** the `screenshots` artifact of each CI run (real simulator captures taken by the UI tests).
-- **Signed / uploaded / processed / installed on a device:** NOT YET. Blocked on the owner confirming bundle id and app name (creating the App Store Connect record is permanent).
+- **Signed + uploaded:** TestFlight workflow run 47497810399 (2026-12-05), version 1.0.0 build 1, bundle id lv.oneword.app, App Store Connect app 6843278923.
+- **Processed by Apple:** build 1 VALID, in internal beta testing (group "Internal", all builds).
+- **Installed on a physical iPhone:** NOT YET VERIFIED by the owner.
 
 ## Decisions
 
 | Topic | Choice | Why |
 |---|---|---|
-| Bundle id | lv.oneword.app (proposed, not registered) | Owner convention |
+| Bundle id | lv.oneword.app (owner-approved 2026-12-05) | Owner convention |
 | Home-screen name | One Word | Full name truncates |
 | Display font | System serif (New York) | Spec allows it; Fraunces is picked up automatically if bundled later |
 | Dependency | lottie-ios 4.5 (SPM) | Design asks for Lottie |
