@@ -349,3 +349,63 @@ final class DoneDiagnostics2UITests: XCTestCase {
         readPauseDone(app, "H welcome + how-it-works, no swipes")
     }
 }
+
+final class DoneDiagnostics3UITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = true
+        app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-skipOnboarding"]
+        app.launch()
+        XCTAssertTrue(el("discover.hero.read").waitForExistence(timeout: 10))
+        el("discover.hero.read").tap()
+        XCTAssertTrue(el("reader.playPause").waitForExistence(timeout: 10))
+        if el("reader.hintDismiss").exists { el("reader.hintDismiss").tap() }
+        el("reader.playPause").tap(); sleep(5)
+        el("reader.word").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
+    private func el(_ id: String) -> XCUIElement {
+        return app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+
+    private func result(_ name: String) {
+        sleep(2)
+        let open: Bool = el("reader.done").exists
+        let value: String = open ? String(describing: el("reader.word").value ?? "") : "-"
+        print("DIAGRESULT \(name): readerOpen=\(open) state=\(value)")
+    }
+
+    func testI_longWaitNoQuery() {
+        sleep(7)
+        el("reader.done").tap()
+        result("I pause, wait 7s, Done (no query)")
+    }
+
+    func testJ_immediateQuery() {
+        let v: String = String(describing: el("reader.word").value ?? "")
+        el("reader.done").tap()
+        result("J pause, query value (\(v)) immediately, Done")
+    }
+
+    func testK_rawCoordinate() {
+        sleep(4)
+        let f: CGRect = el("reader.done").frame
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0)).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap()
+        result("K pause, wait 4s, raw coordinate tap at Done centre \(f.midX),\(f.midY)")
+    }
+
+    func testL_secondTapAndOtherButtons() {
+        sleep(4)
+        el("reader.skipBack").tap(); sleep(1)
+        let afterSkip: String = el("reader.status").label
+        el("reader.wpmUp").tap(); sleep(1)
+        let afterWpm: String = el("reader.wpmValue").label
+        el("reader.done").tap(); sleep(2)
+        let open1: Bool = el("reader.done").exists
+        var open2: Bool = open1
+        if open1 { el("reader.done").tap(); sleep(2); open2 = el("reader.done").exists }
+        print("DIAGRESULT L pause, wait 4s: skipBack->\(afterSkip) wpmUp->\(afterWpm) doneOpenAfter1=\(open1) doneOpenAfter2=\(open2)")
+    }
+}
