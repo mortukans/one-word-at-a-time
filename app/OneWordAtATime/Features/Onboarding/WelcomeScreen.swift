@@ -18,8 +18,7 @@ struct WelcomeScreen: View {
 
     var body: some View {
         ZStack {
-            tide.water
-                .ignoresSafeArea()
+            WelcomeGround()
             WelcomeWaves()
             WelcomeContent(onStart: start, onHowItWorks: openHowItWorks)
                 .opacity(contentVisible ? 1 : 0)
@@ -120,13 +119,41 @@ private struct WelcomeWaves: View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             ZStack(alignment: .bottom) {
-                WaveBand(height: 300, speed: 0.78, front: tide.waterDeep, showsBack: false)
-                WaveBand(height: 230, speed: 1.17, front: tide.waterCrest.opacity(0.55), showsBack: false)
+                WaveBand(height: 300, speed: 0.78, front: backColor, showsBack: false)
+                WaveBand(height: 230, speed: 1.17, front: frontColor, showsBack: false)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
         .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// The taller wave at the back. Dark: the lighter crest (#1C6F76) above the water body.
+    private var backColor: Color {
+        return tide.isDark ? tide.waterCrest : tide.waterDeep
+    }
+
+    /// The wave in front. Dark: solid water (#14505A), clearly lighter than the Trench above it.
+    private var frontColor: Color {
+        return tide.isDark ? tide.water : tide.waterCrest.opacity(0.55)
+    }
+}
+
+/// Light and sepia: the whole screen is water. Dark: Trench above, with the water only in the
+/// lower part of the screen (drawn by `WelcomeWaves`).
+private struct WelcomeGround: View {
+    @Environment(\.tide) private var tide
+
+    var body: some View {
+        Group {
+            if tide.isDark {
+                tide.background
+            } else {
+                tide.water
+            }
+        }
+        .ignoresSafeArea()
         .accessibilityHidden(true)
     }
 }
@@ -212,10 +239,10 @@ private struct WelcomePool: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(tide.background.opacity(0.55), lineWidth: 2)
+                .stroke(poolColor.opacity(0.55), lineWidth: 2)
                 .scaleEffect(1.14)
             Circle()
-                .fill(tide.background)
+                .fill(poolColor)
                 .shadow(color: TideShadow.color.opacity(0.18), radius: 24, x: 0, y: 24)
             poolContent
         }
@@ -239,6 +266,11 @@ private struct WelcomePool: View {
             PivotWordView(word: currentWord, fontSize: ReaderFontSize.medium)
                 .frame(width: WelcomePool.diameter)
         }
+    }
+
+    /// Foam in light and sepia; in dark the pool is lifted off the Trench background.
+    private var poolColor: Color {
+        return tide.isDark ? tide.surfaceElevated : tide.background
     }
 
     private var currentWord: String {

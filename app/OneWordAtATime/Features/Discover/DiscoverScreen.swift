@@ -94,9 +94,6 @@ struct DiscoverScreen: View {
         .background(tide.background.ignoresSafeArea())
         .navigationTitle("Discover")
         .navigationBarTitleDisplayMode(.inline)
-        // Opaque bar: the always-visible search field must not float over scrolled content.
-        .toolbarBackground(tide.background, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             // The headline below is the visible title; "Discover" stays the back-button label.
             ToolbarItem(placement: .principal) {
@@ -105,12 +102,15 @@ struct DiscoverScreen: View {
                     .accessibilityHidden(true)
             }
         }
-        .searchable(
-            text: $query,
-            isPresented: $isSearching,
-            placement: .navigationBarDrawer(displayMode: .always),
-            prompt: Text("Search titles, authors and words")
-        )
+        // Opaque bar: nothing scrolls unbacked behind the status bar.
+        .toolbarBackground(tide.background, for: .navigationBar)
+        .toolbarBackground(Visibility.visible, for: .navigationBar)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            // The one search field: shown only after the round search button is pressed.
+            if isSearching {
+                DiscoverSearchBar(query: $query, onCancel: endSearch)
+            }
+        }
         .task(id: query) {
             await runSearch()
         }
@@ -140,7 +140,7 @@ struct DiscoverScreen: View {
 
     @ViewBuilder
     private var browse: some View {
-        DiscoverHeader(onSearch: beginSearch)
+        DiscoverHeader(onSearch: searchAction)
         continueSection
         heroSection
         DiscoverLittleSomething(items: littleSomethingItems)
@@ -197,8 +197,22 @@ struct DiscoverScreen: View {
 
     // MARK: Actions
 
+    /// Nil while the search field is already showing, which hides the round search button.
+    private var searchAction: (() -> Void)? {
+        if isSearching {
+            return nil
+        }
+        let action: () -> Void = beginSearch
+        return action
+    }
+
     private func beginSearch() {
         isSearching = true
+    }
+
+    private func endSearch() {
+        query = ""
+        isSearching = false
     }
 
     private func openLibrary() {

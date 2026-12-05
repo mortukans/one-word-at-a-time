@@ -39,6 +39,8 @@ struct HowItWorksScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         // Pushed from Settings (whose root hides its bar): keep the system back button.
         .toolbar(showsClose ? Visibility.hidden : Visibility.visible, for: .navigationBar)
+        .toolbarBackground(tide.background, for: .navigationBar)
+        .toolbarBackground(Visibility.visible, for: .navigationBar)
     }
 
     @ViewBuilder
@@ -230,24 +232,23 @@ private struct HowItWorksPlayArt: View {
     }
 }
 
-/// `swipe_hint` is drawn in ink for the light theme, so it sits on a light ground;
-/// in the dark theme the whole animation is tinted with the text colour instead.
+/// Two plain arrows: sideways for speed, up and down for words. Reads in every theme.
 private struct HowItWorksSwipeArt: View {
     @Environment(\.tide) private var tide
 
     var body: some View {
-        LoopingLottie(name: TideLottie.swipeHint.rawValue, tint: lottieTint)
-            .frame(width: 84, height: 84)
-            .frame(width: HowItWorksArt.side, height: HowItWorksArt.side)
-            .background(
-                RoundedRectangle(cornerRadius: TideRadius.control, style: .continuous)
-                    .fill(tide.surfaceElevated)
-            )
-            .accessibilityHidden(true)
-    }
-
-    private var lottieTint: Color? {
-        return tide.isDark ? tide.primaryText : nil
+        VStack(spacing: 10) {
+            Image(systemName: "arrow.left.and.right")
+            Image(systemName: "arrow.up.and.down")
+        }
+        .font(Font.system(size: 26, weight: .semibold))
+        .foregroundStyle(tide.accentText)
+        .frame(width: HowItWorksArt.side, height: HowItWorksArt.side)
+        .background(
+            RoundedRectangle(cornerRadius: TideRadius.control, style: .continuous)
+                .fill(tide.surfaceElevated)
+        )
+        .accessibilityHidden(true)
     }
 }
 

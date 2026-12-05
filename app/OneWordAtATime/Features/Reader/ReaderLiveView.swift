@@ -379,14 +379,28 @@ struct ReaderLiveView: View {
         case .undecided:
             break
         case .horizontal:
-            withAnimation(TideMotion.controls) {
-                dragAxis = ReaderDragAxis.horizontal
-                transient = ReaderTransientOverlay.speed
-            }
+            beginTransient(ReaderTransientOverlay.speed, axis: ReaderDragAxis.horizontal)
         case .vertical:
+            beginTransient(ReaderTransientOverlay.words, axis: ReaderDragAxis.vertical)
+        }
+    }
+
+    /// Shows one drag overlay. If the OTHER one is still lingering it is removed at once, with no
+    /// fade, so the two never overlap; its linger timer is cancelled by the new token.
+    private func beginTransient(_ overlay: ReaderTransientOverlay, axis: ReaderDragAxis) {
+        transientDismissToken += 1
+        let replacesOther: Bool = transient != ReaderTransientOverlay.none && transient != overlay
+        if replacesOther {
+            var transaction: Transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                dragAxis = axis
+                transient = overlay
+            }
+        } else {
             withAnimation(TideMotion.controls) {
-                dragAxis = ReaderDragAxis.vertical
-                transient = ReaderTransientOverlay.words
+                dragAxis = axis
+                transient = overlay
             }
         }
     }

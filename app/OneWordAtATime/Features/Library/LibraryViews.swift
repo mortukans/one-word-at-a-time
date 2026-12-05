@@ -201,8 +201,7 @@ struct LibraryEmptyView: View {
     private var state: some View {
         switch kind {
         case .noTexts:
-            EmptyStateView(
-                lottie: TideLottie.paperBoat.rawValue,
+            LibraryBoatState(
                 title: "Your words live here.",
                 message: "Paste something worth reading, then make it yours."
             )
@@ -219,8 +218,7 @@ struct LibraryEmptyView: View {
                 message: "Start a piece and it will keep your place here."
             )
         case .noMatches:
-            EmptyStateView(
-                lottie: TideLottie.paperBoat.rawValue,
+            LibraryBoatState(
                 title: "No matches yet.",
                 message: "Try another word."
             )
@@ -245,6 +243,103 @@ struct LibraryEmptyView: View {
         case .noMatches:
             EmptyView()
         }
+    }
+}
+
+// MARK: - Boat on open water
+
+/// The illustrated empty state: a boat on a band of water, then the headline and one line.
+/// Built here (not with EmptyStateView) because the shared view sets its animation in a tile.
+/// Give it the full row width — it pads its own text.
+struct LibraryBoatState: View {
+    let title: String
+    let message: String
+
+    @Environment(\.tide) private var tide
+
+    var body: some View {
+        VStack(spacing: 0) {
+            LibraryBoatBand()
+            TideHeadline(title, size: 36)
+                .multilineTextAlignment(.center)
+                .padding(.top, TideSpace.l)
+                .padding(.horizontal, TideSpace.screenMargin)
+            Text(verbatim: message)
+                .font(TideFont.body)
+                .lineSpacing(TideFont.bodyLineSpacing)
+                .foregroundStyle(tide.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 300)
+                .padding(.top, TideSpace.m)
+                .padding(.horizontal, TideSpace.screenMargin)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// A sailboat bobbing on a band of waves that spans the full width and fades into the page
+/// below, so no edge of the band is ever visible. Decorative.
+struct LibraryBoatBand: View {
+    @Environment(\.tide) private var tide
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var isRaised: Bool = false
+
+    private static let waterHeight: CGFloat = 84
+    private static let boatSize: CGFloat = 72
+    /// How far the hull sits below the top of the wave band.
+    private static let draught: CGFloat = 16
+
+    var body: some View {
+        VStack(spacing: 0) {
+            boat
+                .zIndex(0)
+            water
+                .zIndex(1)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, TideSpace.xl)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+        .onAppear {
+            if !reduceMotion {
+                isRaised = true
+            }
+        }
+    }
+
+    private var boat: some View {
+        Image(systemName: "sailboat.fill")
+            .font(Font.system(size: LibraryBoatBand.boatSize))
+            .foregroundStyle(tide.primaryText)
+            .rotationEffect(Angle.degrees(isRaised ? 3 : -3), anchor: UnitPoint.bottom)
+            .offset(y: LibraryBoatBand.draught + (isRaised ? -4 : 2))
+            .animation(bobAnimation, value: isRaised)
+    }
+
+    private var bobAnimation: Animation? {
+        if reduceMotion {
+            return nil
+        }
+        return Animation.easeInOut(duration: 2.2).repeatForever(autoreverses: true)
+    }
+
+    /// Waves on top, fading to nothing at the bottom: the water melts into the page ground.
+    private var water: some View {
+        WaveBand(height: LibraryBoatBand.waterHeight)
+            .frame(maxWidth: .infinity)
+            .mask(
+                LinearGradient(
+                    stops: [
+                        Gradient.Stop(color: Color.black, location: 0),
+                        Gradient.Stop(color: Color.black, location: 0.45),
+                        Gradient.Stop(color: Color.black.opacity(0), location: 1)
+                    ],
+                    startPoint: UnitPoint.top,
+                    endPoint: UnitPoint.bottom
+                )
+            )
     }
 }
 
@@ -273,9 +368,10 @@ struct LibraryShareSheet: UIViewControllerRepresentable {
 
 extension View {
     /// A card-style row: no separator, no row background, screen margins on both sides.
-    func libraryPlainRow(top: CGFloat = 6, bottom: CGFloat = 6) -> some View {
+    /// `horizontal: 0` lets the row's content reach both screen edges.
+    func libraryPlainRow(top: CGFloat = 6, bottom: CGFloat = 6, horizontal: CGFloat = TideSpace.screenMargin) -> some View {
         return self
-            .listRowInsets(EdgeInsets(top: top, leading: TideSpace.screenMargin, bottom: bottom, trailing: TideSpace.screenMargin))
+            .listRowInsets(EdgeInsets(top: top, leading: horizontal, bottom: bottom, trailing: horizontal))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
     }

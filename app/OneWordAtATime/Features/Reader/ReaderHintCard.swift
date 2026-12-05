@@ -1,10 +1,11 @@
 // ReaderHintCard.swift — the first-session hint: what the swipes and the tap do.
 // Shown under the top bar until it is dismissed or the reader is played for the first time.
+// The illustration is two SF Symbols in `accentText`, so it reads in every theme.
 
 import SwiftUI
 
 struct ReaderHintCard: View {
-    /// `false` drops the `swipe_hint` animation (compact heights).
+    /// `false` drops the two arrow glyphs (compact heights).
     let showsAnimation: Bool
     let onDismiss: () -> Void
 
@@ -15,11 +16,14 @@ struct ReaderHintCard: View {
     var body: some View {
         HStack(alignment: .center, spacing: TideSpace.m) {
             if showsAnimation {
-                LoopingLottie(
-                    name: TideLottie.swipeHint.rawValue,
-                    tint: tide.isDark ? tide.primaryText : nil
-                )
-                .frame(width: 60, height: 60)
+                VStack(alignment: .center, spacing: TideSpace.s) {
+                    Image(systemName: "arrow.left.and.right")
+                    Image(systemName: "arrow.up.and.down")
+                }
+                .font(Font.system(size: 20, weight: .semibold))
+                .foregroundStyle(tide.accentText)
+                .frame(width: 36)
+                .accessibilityHidden(true)
             }
             Text(verbatim: ReaderHintCard.message)
                 .font(Font.footnote.weight(.semibold))

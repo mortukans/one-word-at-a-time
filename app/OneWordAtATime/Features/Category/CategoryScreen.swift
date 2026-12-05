@@ -57,6 +57,10 @@ struct CategoryScreen: View {
             .background(tide.background.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(Visibility.visible, for: .navigationBar)
+            // Solid backdrop in the header's water colour: seamless above the aqua header, and
+            // the cards never scroll unbacked behind the status bar or the back button.
+            .toolbarBackground(barColor, for: .navigationBar)
+            .toolbarBackground(Visibility.visible, for: .navigationBar)
     }
 
     @ViewBuilder
@@ -75,6 +79,11 @@ struct CategoryScreen: View {
 
     private func goBack() {
         router.pop()
+    }
+
+    /// Water above the aqua header; the page colour when there is no header (missing genre).
+    private var barColor: Color {
+        return model.catalog.category(id: categoryID) != nil ? tide.water : tide.background
     }
 }
 

@@ -30,12 +30,20 @@ struct SettingsScreen: View {
 
     // MARK: Layers
 
+    /// The navigation bar is hidden, so nothing would cover the status bar: a solid strip of
+    /// the page colour, exactly as tall as the top safe area, keeps scrolled rows from showing
+    /// behind the clock.
     private var scroll: some View {
-        ScrollView {
-            sections
-                .padding(.horizontal, TideSpace.screenMargin)
-                .padding(.top, TideSpace.l)
-                .padding(.bottom, SettingsScreen.bottomMargin)
+        GeometryReader { (proxy: GeometryProxy) in
+            ScrollView {
+                sections
+                    .padding(.horizontal, TideSpace.screenMargin)
+                    .padding(.top, TideSpace.l)
+                    .padding(.bottom, SettingsScreen.bottomMargin)
+            }
+            .overlay(alignment: .top) {
+                SettingsStatusBarBackdrop(height: proxy.safeAreaInsets.top)
+            }
         }
         .background(tide.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
@@ -139,6 +147,29 @@ struct SettingsScreen: View {
                 showFeedbackFallback = true
             }
         }
+    }
+}
+
+// MARK: - Status bar backdrop
+
+/// Sits on the top edge of the scroll view (the bottom of the status bar) and paints the page
+/// colour upwards over the status-bar area. Drawn as the background of a zero-height anchor so
+/// it does not depend on how `ignoresSafeArea` resolves inside an overlay.
+private struct SettingsStatusBarBackdrop: View {
+    let height: CGFloat
+
+    @Environment(\.tide) private var tide
+
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 0)
+            .background(alignment: .bottom) {
+                tide.background
+                    .frame(height: max(height, 0))
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

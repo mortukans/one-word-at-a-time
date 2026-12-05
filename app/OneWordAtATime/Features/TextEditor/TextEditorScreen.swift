@@ -170,29 +170,36 @@ private struct TextEditorForm: View {
 
     // MARK: Layers
 
+    /// True while a field has the keyboard.
+    private var isTyping: Bool {
+        return focus != nil
+    }
+
+    /// The form is at least as tall as the space between the status bar and the bottom bar, so
+    /// the text box (the only flexible piece) takes whatever height is left — also while the
+    /// keyboard is up. When even its minimum does not fit (small phone, large type) it scrolls.
+    ///
+    /// "Done" lives in the bottom bar, not in a keyboard toolbar: the system draws keyboard
+    /// toolbar items as a floating button over this screen's Save buttons.
     private var scrollLayer: some View {
-        ScrollView {
-            formFields
-                .padding(.horizontal, TideSpace.screenMargin)
-                .padding(.top, TideSpace.s)
-                .padding(.bottom, TideSpace.l)
+        GeometryReader { (proxy: GeometryProxy) in
+            ScrollView {
+                formFields
+                    .padding(.horizontal, TideSpace.screenMargin)
+                    .padding(.top, TideSpace.s)
+                    .padding(.bottom, TideSpace.s)
+                    .frame(minHeight: proxy.size.height, alignment: .top)
+            }
+            .scrollDismissesKeyboard(.interactively)
         }
-        .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             TextEditorBottomBar(
                 editor: editor,
+                showsDone: isTyping,
+                onDone: { focus = nil },
                 onSave: { save(thenRead: false) },
                 onSaveAndRead: { save(thenRead: true) }
             )
-        }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") {
-                    focus = nil
-                }
-                .accessibilityLabel(Text("Hide keyboard"))
-            }
         }
     }
 
@@ -282,8 +289,11 @@ private struct TextEditorForm: View {
                 onPaste: pasteFromClipboard,
                 onImport: { showImporter = true }
             )
-            TideHeadline(existingID == nil ? "Add your words" : "Edit your words", size: 36)
-                .padding(.top, 14)
+            if !isTyping {
+                // Hidden while typing so the text box keeps its height above the keyboard.
+                TideHeadline(existingID == nil ? "Add your words" : "Edit your words", size: 36)
+                    .padding(.top, 14)
+            }
             TextEditorTitleField(
                 title: $editor.title,
                 countLabel: editor.titleCountLabel,
@@ -572,7 +582,9 @@ private struct TextEditorBodyField: View {
     var focus: FocusState<TextEditorField?>.Binding
 
     @Environment(\.tide) private var tide
-    @ScaledMetric(relativeTo: .body) private var editorHeight: CGFloat = 300
+
+    /// The least the text box may be: about five lines.
+    private static let minimumEditorHeight: CGFloat = 140
 
     init(text: Binding<String>, focus: FocusState<TextEditorField?>.Binding) {
         self._text = text
@@ -587,6 +599,7 @@ private struct TextEditorBodyField: View {
                 .accessibilityHidden(true)
             editorBox
         }
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private var editorBox: some View {
@@ -596,7 +609,7 @@ private struct TextEditorBodyField: View {
         }
         .padding(.horizontal, 11)
         .padding(.vertical, TideSpace.s)
-        .frame(height: min(editorHeight, 520))
+        .frame(minHeight: TextEditorBodyField.minimumEditorHeight, maxHeight: .infinity)
         .background(
             RoundedRectangle(cornerRadius: TideRadius.card, style: .continuous)
                 .fill(tide.surface)
@@ -633,6 +646,9 @@ private struct TextEditorBodyField: View {
 
 private struct TextEditorBottomBar: View {
     let editor: TextEditorModel
+    /// True while the keyboard is up: adds "Done" at the end of the counter row.
+    let showsDone: Bool
+    let onDone: () -> Void
     let onSave: () -> Void
     let onSaveAndRead: () -> Void
 
@@ -640,11 +656,14 @@ private struct TextEditorBottomBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            TextEditorCounterBar(
-                fraction: editor.counterFraction,
-                label: editor.counterLabel,
-                isWarning: editor.isNearLimit
-            )
+            HStack(alignment: .center, spacing: TideSpace.m) {
+                TextEditorCounterBar(
+                    fraction: editor.counterFraction,
+                    label: editor.counterLabel,
+                    isWarning: editor.isNearLimit
+                )
+                doneButton
+            }
             helper
             TextEditorSaveButtons(
                 canSave: editor.canSave,
@@ -654,9 +673,33 @@ private struct TextEditorBottomBar: View {
             .padding(.top, TideSpace.m)
         }
         .padding(.horizontal, TideSpace.screenMargin)
-        .padding(.top, TideSpace.m)
-        .padding(.bottom, TideSpace.m)
+        .padding(.top, showsDone ? TideSpace.s : TideSpace.m)
+        .padding(.bottom, showsDone ? TideSpace.s : TideSpace.m)
         .background(tide.background.ignoresSafeArea(edges: .bottom))
+    }
+
+    /// Hides the keyboard. A 44 pt target drawn as a 32 pt pill (the negative padding lets the
+    /// target overlap the empty space above and below instead of making the row taller).
+    @ViewBuilder
+    private var doneButton: some View {
+        if showsDone {
+            Button(action: onDone) {
+                Text("Done")
+                    .font(Font.subheadline.weight(.semibold))
+                    .foregroundStyle(tide.primaryText)
+                    .lineLimit(1)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 32)
+                    .background(Capsule().fill(tide.surfaceElevated))
+                    .frame(minHeight: TideLayout.touchMin)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(TidePressScaleStyle())
+            .padding(.vertical, -6)
+            .accessibilityLabel(Text("Done"))
+            .accessibilityHint(Text("Hides the keyboard"))
+            .accessibilityIdentifier("editor.done")
+        }
     }
 
     @ViewBuilder
