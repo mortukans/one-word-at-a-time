@@ -101,6 +101,9 @@ final class FlowUITests: XCTestCase {
         shot("08-reader-paused-midway")
 
         tap("reader.done")
+        sleep(2)
+        shot("08b-after-done")
+        XCTAssertFalse(element("reader.done").exists, "Done did not close the reader")
         waitFor("discover.continue")
         shot("09-discover-continue-card")
         tap("discover.continue")
