@@ -1,0 +1,799 @@
+// TextEditorScreen.swift — S05 Add / edit text ("Add text" board).
+//
+// The screen never interprets the user's words (no Markdown, no HTML) and never truncates them:
+// text over the limit stays in the editor and only saving is blocked.
+// Decision logic lives in TextEditorModel; this file is layout and wiring.
+
+import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
+
+// MARK: - Screen
+
+struct TextEditorScreen: View {
+    private let textID: UUID?
+
+    @Environment(AppModel.self) private var model
+    @Environment(AppRouter.self) private var router
+    @Environment(\.tide) private var tide
+
+    init(textID: UUID?) {
+        self.textID = textID
+    }
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(tide.background.ignoresSafeArea())
+            .navigationBarBackButtonHidden(true)
+            .toolbar(.hidden, for: .navigationBar)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let wantedID: UUID = textID {
+            if let text: UserText = model.library.text(id: wantedID) {
+                TextEditorForm(existing: text)
+            } else {
+                TextEditorMissingView(onBack: goBack)
+            }
+        } else {
+            TextEditorForm(existing: nil)
+        }
+    }
+
+    private func goBack() {
+        router.pop()
+    }
+}
+
+// MARK: - Missing text
+
+private struct TextEditorMissingView: View {
+    let onBack: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: TideSpace.xl)
+            EmptyStateView(
+                lottie: nil,
+                title: "This text is gone.",
+                message: "It may have been deleted. Your other texts are safe in your library.",
+                buttonTitle: "Back",
+                action: onBack
+            )
+            Spacer(minLength: TideSpace.xl)
+        }
+    }
+}
+
+// MARK: - Notices (alerts)
+
+/// One alert at a time: import problems, an empty clipboard, a failed save, or the
+/// "your place was reset" notice that is shown before leaving.
+struct TextEditorNotice: Equatable {
+    enum After: Equatable {
+        case stay
+        case leave
+        case leaveAndRead(UUID)
+    }
+
+    let title: String
+    let message: String
+    let after: After
+
+    static func importFailure(_ error: TextImportError) -> TextEditorNotice {
+        switch error {
+        case .unreadable:
+            return TextEditorNotice(
+                title: "Couldn't open that file.",
+                message: "The file couldn't be read. Move it to On My iPhone and try again, or paste the words instead.",
+                after: .stay
+            )
+        case .notUTF8:
+            return TextEditorNotice(
+                title: "This file isn't plain UTF-8 text.",
+                message: "Save it as plain text (UTF-8) and try again, or paste the words instead.",
+                after: .stay
+            )
+        case .binary:
+            return TextEditorNotice(
+                title: "That isn't a text file.",
+                message: "Only plain .txt files can be imported.",
+                after: .stay
+            )
+        case .empty:
+            return TextEditorNotice(
+                title: "That file is empty.",
+                message: "There are no words in it to import.",
+                after: .stay
+            )
+        }
+    }
+
+    static let emptyClipboard: TextEditorNotice = TextEditorNotice(
+        title: "Nothing to paste.",
+        message: "Copy some text first, then tap Paste.",
+        after: .stay
+    )
+
+    static let saveFailed: TextEditorNotice = TextEditorNotice(
+        title: "Couldn't save.",
+        message: "Your iPhone may be low on storage. Your words are still here in the editor.",
+        after: .stay
+    )
+
+    static func progressReset(after: After) -> TextEditorNotice {
+        return TextEditorNotice(
+            title: "Saved.",
+            message: "Your place was reset because the text changed.",
+            after: after
+        )
+    }
+}
+
+enum TextEditorField: Hashable {
+    case title
+    case body
+}
+
+// MARK: - Form
+
+private struct TextEditorForm: View {
+    private let existingID: UUID?
+
+    @Environment(AppModel.self) private var model
+    @Environment(AppRouter.self) private var router
+    @Environment(\.tide) private var tide
+
+    @State private var editor: TextEditorModel
+    @State private var notice: TextEditorNotice? = nil
+    @State private var showNotice: Bool = false
+    @State private var showLeaveDialog: Bool = false
+    @State private var showImporter: Bool = false
+    @State private var pendingImport: ImportedText? = nil
+    @State private var showReplaceDialog: Bool = false
+    @FocusState private var focus: TextEditorField?
+
+    init(existing: UserText?) {
+        self.existingID = existing?.id
+        if let existing: UserText = existing {
+            self._editor = State(initialValue: TextEditorModel(text: existing))
+        } else {
+            self._editor = State(initialValue: TextEditorModel())
+        }
+    }
+
+    var body: some View {
+        withDialogs
+    }
+
+    // MARK: Layers
+
+    private var scrollLayer: some View {
+        ScrollView {
+            formFields
+                .padding(.horizontal, TideSpace.screenMargin)
+                .padding(.top, TideSpace.s)
+                .padding(.bottom, TideSpace.l)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            TextEditorBottomBar(
+                editor: editor,
+                onSave: { save(thenRead: false) },
+                onSaveAndRead: { save(thenRead: true) }
+            )
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    focus = nil
+                }
+                .accessibilityLabel(Text("Hide keyboard"))
+            }
+        }
+    }
+
+    private var withImporter: some View {
+        scrollLayer
+            .fileImporter(
+                isPresented: $showImporter,
+                allowedContentTypes: [UTType.plainText, UTType.text],
+                allowsMultipleSelection: false,
+                onCompletion: { (result: Result<[URL], Error>) -> Void in
+                    handleImport(result)
+                }
+            )
+    }
+
+    private var withDialogs: some View {
+        withImporter
+            .alert(
+                Text(verbatim: notice?.title ?? ""),
+                isPresented: $showNotice,
+                actions: {
+                    Button("OK") {
+                        noticeDismissed()
+                    }
+                },
+                message: {
+                    Text(verbatim: notice?.message ?? "")
+                }
+            )
+            .confirmationDialog(
+                Text("You have unsaved changes."),
+                isPresented: $showLeaveDialog,
+                titleVisibility: .visible,
+                actions: {
+                    leaveDialogActions
+                },
+                message: {
+                    Text(verbatim: leaveDialogMessage)
+                }
+            )
+            .confirmationDialog(
+                Text("Replace the text in the editor?"),
+                isPresented: $showReplaceDialog,
+                titleVisibility: .visible,
+                actions: {
+                    Button("Replace with the file", role: .destructive) {
+                        confirmReplace()
+                    }
+                    Button("Keep my text", role: .cancel) {
+                        pendingImport = nil
+                    }
+                },
+                message: {
+                    Text("Importing replaces what you have typed here.")
+                }
+            )
+    }
+
+    @ViewBuilder
+    private var leaveDialogActions: some View {
+        if editor.canSave {
+            Button("Save") {
+                save(thenRead: false)
+            }
+        }
+        Button("Discard", role: .destructive) {
+            router.pop()
+        }
+        Button("Keep editing", role: .cancel) {
+        }
+    }
+
+    private var leaveDialogMessage: String {
+        if editor.canSave {
+            return "Save them before you go, or discard them."
+        }
+        let reason: String = editor.helperMessage ?? "This text can't be saved yet."
+        return reason + " You can keep editing or discard the changes."
+    }
+
+    // MARK: Fields
+
+    private var formFields: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TextEditorTopBar(
+                onBack: attemptLeave,
+                onPaste: pasteFromClipboard,
+                onImport: { showImporter = true }
+            )
+            TideHeadline(existingID == nil ? "Add your words" : "Edit your words", size: 36)
+                .padding(.top, 14)
+            TextEditorTitleField(
+                title: $editor.title,
+                countLabel: editor.titleCountLabel,
+                isOverLimit: editor.titleOverLimitBy > 0,
+                focus: $focus
+            )
+            .padding(.top, 18)
+            TextEditorBodyField(text: $editor.body, focus: $focus)
+                .padding(.top, TideSpace.l)
+        }
+    }
+
+    // MARK: Actions
+
+    private func attemptLeave() {
+        focus = nil
+        if editor.hasUnsavedChanges {
+            showLeaveDialog = true
+        } else {
+            router.pop()
+        }
+    }
+
+    /// The pasteboard is read only here, on the user's tap.
+    private func pasteFromClipboard() {
+        let pasted: String = UIPasteboard.general.string ?? ""
+        if pasted.isEmpty {
+            present(TextEditorNotice.emptyClipboard)
+            return
+        }
+        editor.applyPaste(pasted)
+    }
+
+    private func handleImport(_ result: Result<[URL], Error>) {
+        switch result {
+        case .success(let urls):
+            guard let url: URL = urls.first else {
+                return
+            }
+            do {
+                let imported: ImportedText = try TextImporter.importFile(at: url)
+                if editor.hasBodyText {
+                    pendingImport = imported
+                    presentAfterPicker(notice: nil)
+                } else {
+                    editor.applyImport(imported)
+                }
+            } catch let importError as TextImportError {
+                presentAfterPicker(notice: TextEditorNotice.importFailure(importError))
+            } catch {
+                presentAfterPicker(notice: TextEditorNotice.importFailure(TextImportError.unreadable))
+            }
+        case .failure:
+            presentAfterPicker(notice: TextEditorNotice.importFailure(TextImportError.unreadable))
+        }
+    }
+
+    /// The file picker is still animating away when its completion runs; wait a moment so the
+    /// alert (or, with `notice == nil`, the replace dialog) is not dropped.
+    private func presentAfterPicker(notice pending: TextEditorNotice?) {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            if let pending: TextEditorNotice = pending {
+                present(pending)
+            } else if pendingImport != nil {
+                showReplaceDialog = true
+            }
+        }
+    }
+
+    private func confirmReplace() {
+        if let imported: ImportedText = pendingImport {
+            editor.applyImport(imported)
+        }
+        pendingImport = nil
+    }
+
+    private func present(_ newNotice: TextEditorNotice) {
+        notice = newNotice
+        showNotice = true
+    }
+
+    private func noticeDismissed() {
+        let after: TextEditorNotice.After = notice?.after ?? TextEditorNotice.After.stay
+        notice = nil
+        switch after {
+        case .stay:
+            break
+        case .leave:
+            leave(readID: nil)
+        case .leaveAndRead(let id):
+            leave(readID: id)
+        }
+    }
+
+    private func save(thenRead: Bool) {
+        guard editor.canSave else {
+            return
+        }
+        focus = nil
+        do {
+            if let id: UUID = existingID {
+                let progressReset: Bool = try model.library.updateText(id: id, title: editor.title, body: editor.body)
+                editor.markSaved()
+                if progressReset {
+                    let after: TextEditorNotice.After = thenRead ? TextEditorNotice.After.leaveAndRead(id) : TextEditorNotice.After.leave
+                    present(TextEditorNotice.progressReset(after: after))
+                } else {
+                    leave(readID: thenRead ? id : nil)
+                }
+            } else {
+                let saved: UserText = try model.library.addText(
+                    title: editor.title,
+                    body: editor.body,
+                    sourceFileName: editor.sourceFileName
+                )
+                editor.markSaved()
+                leave(readID: thenRead ? saved.id : nil)
+            }
+        } catch {
+            present(TextEditorNotice.saveFailed)
+        }
+    }
+
+    /// Pops the editor; with `readID` the reader then opens on the saved text.
+    private func leave(readID: UUID?) {
+        router.pop()
+        guard let readID: UUID = readID else {
+            return
+        }
+        guard let text: UserText = model.library.text(id: readID) else {
+            return
+        }
+        router.openReader(model.library.readable(text), model: model)
+    }
+}
+
+// MARK: - Top bar
+
+private struct TextEditorTopBar: View {
+    let onBack: () -> Void
+    let onPaste: () -> Void
+    let onImport: () -> Void
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: TideSpace.s) {
+                backButton
+                Spacer(minLength: TideSpace.s)
+                pasteButton
+                importButton
+            }
+            VStack(alignment: .leading, spacing: TideSpace.s) {
+                backButton
+                pasteButton
+                importButton
+            }
+        }
+    }
+
+    private var backButton: some View {
+        Button(action: onBack) {
+            TextEditorCancelLabel()
+        }
+        .buttonStyle(TidePressScaleStyle())
+        .accessibilityLabel(Text("Cancel"))
+        .accessibilityHint(Text("Goes back to your library"))
+        .accessibilityIdentifier("editor.back")
+    }
+
+    private var pasteButton: some View {
+        Button(action: onPaste) {
+            TextEditorPillLabel(text: "Paste")
+        }
+        .buttonStyle(TidePressScaleStyle())
+        .accessibilityLabel(Text("Paste"))
+        .accessibilityHint(Text("Adds the text you copied"))
+        .accessibilityIdentifier("editor.paste")
+    }
+
+    private var importButton: some View {
+        Button(action: onImport) {
+            TextEditorPillLabel(text: "Import .txt")
+        }
+        .buttonStyle(TidePressScaleStyle())
+        .accessibilityLabel(Text("Import a text file"))
+        .accessibilityHint(Text("Opens Files to choose a plain text file"))
+        .accessibilityIdentifier("editor.import")
+    }
+}
+
+private struct TextEditorCancelLabel: View {
+    @Environment(\.tide) private var tide
+
+    var body: some View {
+        Text("Cancel")
+            .font(Font.callout.weight(.semibold))
+            .foregroundStyle(tide.primaryText)
+            .frame(minWidth: TideLayout.touchMin, minHeight: TideLayout.touchMin, alignment: .leading)
+            .contentShape(Rectangle())
+    }
+}
+
+private struct TextEditorPillLabel: View {
+    let text: String
+    @Environment(\.tide) private var tide
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(Font.subheadline.weight(.semibold))
+            .foregroundStyle(tide.primaryText)
+            .lineLimit(1)
+            .padding(.horizontal, TideSpace.l)
+            .frame(minHeight: TideLayout.touchMin)
+            .background(Capsule().fill(tide.surfaceElevated))
+            .contentShape(Capsule())
+    }
+}
+
+// MARK: - Title field
+
+private struct TextEditorTitleField: View {
+    @Binding var title: String
+    let countLabel: String?
+    let isOverLimit: Bool
+    var focus: FocusState<TextEditorField?>.Binding
+
+    @Environment(\.tide) private var tide
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            header
+            field
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline, spacing: TideSpace.s) {
+            Text("Title")
+                .font(Font.footnote.weight(.semibold))
+                .foregroundStyle(tide.primaryText)
+                .accessibilityHidden(true)
+            Spacer(minLength: TideSpace.s)
+            countView
+        }
+    }
+
+    @ViewBuilder
+    private var countView: some View {
+        if let countLabel: String = countLabel {
+            Text(verbatim: countLabel)
+                .font(Font.footnote.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(isOverLimit ? tide.danger : tide.secondaryText)
+                .accessibilityLabel(Text(verbatim: countLabel + " characters in the title"))
+        }
+    }
+
+    private var field: some View {
+        TextField("Title", text: $title, prompt: Text("Untitled text"))
+            .tideDisplayFont(22, weight: .regular, italic: false, relativeTo: .title3)
+            .foregroundStyle(tide.primaryText)
+            .textInputAutocapitalization(.sentences)
+            .submitLabel(.next)
+            .focused(focus, equals: TextEditorField.title)
+            .onSubmit {
+                focus.wrappedValue = TextEditorField.body
+            }
+            .padding(.horizontal, TideSpace.l)
+            .padding(.vertical, TideSpace.m)
+            .frame(minHeight: 54)
+            .background(
+                RoundedRectangle(cornerRadius: TideRadius.control, style: .continuous)
+                    .fill(tide.surface)
+            )
+            .accessibilityLabel(Text("Title"))
+            .accessibilityHint(Text("Up to 100 characters"))
+            .accessibilityIdentifier("editor.title")
+    }
+}
+
+// MARK: - Body field
+
+private struct TextEditorBodyField: View {
+    @Binding var text: String
+    var focus: FocusState<TextEditorField?>.Binding
+
+    @Environment(\.tide) private var tide
+    @ScaledMetric(relativeTo: .body) private var editorHeight: CGFloat = 300
+
+    init(text: Binding<String>, focus: FocusState<TextEditorField?>.Binding) {
+        self._text = text
+        self.focus = focus
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Text")
+                .font(Font.footnote.weight(.semibold))
+                .foregroundStyle(tide.primaryText)
+                .accessibilityHidden(true)
+            editorBox
+        }
+    }
+
+    private var editorBox: some View {
+        ZStack(alignment: .topLeading) {
+            editor
+            placeholder
+        }
+        .padding(.horizontal, 11)
+        .padding(.vertical, TideSpace.s)
+        .frame(height: min(editorHeight, 520))
+        .background(
+            RoundedRectangle(cornerRadius: TideRadius.card, style: .continuous)
+                .fill(tide.surface)
+        )
+    }
+
+    private var editor: some View {
+        TextEditor(text: $text)
+            .tideDisplayFont(17, weight: .regular, italic: false, relativeTo: .body)
+            .lineSpacing(TideFont.bodyLineSpacing)
+            .foregroundStyle(tide.primaryText)
+            .scrollContentBackground(.hidden)
+            .focused(focus, equals: TextEditorField.body)
+            .accessibilityLabel(Text("Text"))
+            .accessibilityHint(Text("Paste or type up to 20,000 characters"))
+            .accessibilityIdentifier("editor.body")
+    }
+
+    @ViewBuilder
+    private var placeholder: some View {
+        if text.isEmpty {
+            Text("Paste or type something worth reading…")
+                .tideDisplayFont(17, weight: .regular, italic: false, relativeTo: .body)
+                .foregroundStyle(tide.secondaryText)
+                .padding(.horizontal, 5)
+                .padding(.vertical, TideSpace.s)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+// MARK: - Bottom bar (counter, helper, buttons)
+
+private struct TextEditorBottomBar: View {
+    let editor: TextEditorModel
+    let onSave: () -> Void
+    let onSaveAndRead: () -> Void
+
+    @Environment(\.tide) private var tide
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TextEditorCounterBar(
+                fraction: editor.counterFraction,
+                label: editor.counterLabel,
+                isWarning: editor.isNearLimit
+            )
+            helper
+            TextEditorSaveButtons(
+                canSave: editor.canSave,
+                onSave: onSave,
+                onSaveAndRead: onSaveAndRead
+            )
+            .padding(.top, TideSpace.m)
+        }
+        .padding(.horizontal, TideSpace.screenMargin)
+        .padding(.top, TideSpace.m)
+        .padding(.bottom, TideSpace.m)
+        .background(tide.background.ignoresSafeArea(edges: .bottom))
+    }
+
+    @ViewBuilder
+    private var helper: some View {
+        if let message: String = editor.helperMessage {
+            TextEditorHelperLine(message: message, isError: editor.helperIsError)
+                .padding(.top, 6)
+        }
+    }
+}
+
+private struct TextEditorHelperLine: View {
+    let message: String
+    let isError: Bool
+
+    @Environment(\.tide) private var tide
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if isError {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(Font.footnote)
+                    .foregroundStyle(tide.danger)
+                    .accessibilityHidden(true)
+            }
+            Text(verbatim: message)
+                .font(Font.footnote.weight(.semibold))
+                .foregroundStyle(isError ? tide.danger : tide.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The counter: a bar that fills like a tide (aqua, then Koi from 18,000) next to the exact count.
+private struct TextEditorCounterBar: View {
+    let fraction: Double
+    let label: String
+    let isWarning: Bool
+
+    @Environment(\.tide) private var tide
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 6) {
+                    bar
+                    countText
+                }
+            } else {
+                HStack(alignment: .center, spacing: TideSpace.m) {
+                    bar
+                    countText
+                }
+            }
+        }
+    }
+
+    private var bar: some View {
+        GeometryReader { (proxy: GeometryProxy) in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(tide.surfaceElevated)
+                Capsule()
+                    .fill(isWarning ? tide.pivot : tide.water)
+                    .frame(width: fillWidth(in: proxy.size.width))
+                    .animation(Animation.easeOut(duration: 0.2), value: fraction)
+            }
+        }
+        .frame(height: 10)
+        .accessibilityHidden(true)
+    }
+
+    private func fillWidth(in total: CGFloat) -> CGFloat {
+        let clamped: CGFloat = CGFloat(min(max(fraction, 0.02), 1))
+        return max(total * clamped, 0)
+    }
+
+    private var countText: some View {
+        Text(verbatim: label)
+            .font(Font.footnote.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(tide.primaryText)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("editor.counter")
+    }
+}
+
+private struct TextEditorSaveButtons: View {
+    let canSave: Bool
+    let onSave: () -> Void
+    let onSaveAndRead: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: TideSpace.s) {
+                    saveButton
+                    saveAndReadButton
+                }
+            } else {
+                HStack(spacing: 10) {
+                    saveButton
+                    saveAndReadButton
+                }
+            }
+        }
+    }
+
+    private var saveButton: some View {
+        Button(action: onSave) {
+            Text("Save")
+        }
+        .buttonStyle(TideSecondaryButtonStyle())
+        .disabled(!canSave)
+        .accessibilityHint(Text("Saves the text to your library"))
+        .accessibilityIdentifier("editor.save")
+    }
+
+    private var saveAndReadButton: some View {
+        Button(action: onSaveAndRead) {
+            HStack(spacing: 6) {
+                Image(systemName: "play.fill")
+                    .font(Font.caption)
+                    .accessibilityHidden(true)
+                Text("Save & Read")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+        }
+        .buttonStyle(TidePrimaryButtonStyle())
+        .disabled(!canSave)
+        .accessibilityLabel(Text("Save and read"))
+        .accessibilityHint(Text("Saves the text and opens the reader"))
+        .accessibilityIdentifier("editor.saveRead")
+    }
+}
