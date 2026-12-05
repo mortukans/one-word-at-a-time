@@ -24,6 +24,8 @@ final class ReaderSession {
     private(set) var tokenCount: Int
     private(set) var wpm: Int
     private(set) var groupSize: Int
+    /// First token index of the visible group (for the hold-to-peek passage).
+    private(set) var headIndex: Int
     /// Total time spent playing, including `priorReadSeconds`.
     private(set) var elapsedReadSeconds: Double
 
@@ -69,6 +71,7 @@ final class ReaderSession {
         self.tokenCount = initialCore.tokenCount
         self.wpm = initialCore.wpm
         self.groupSize = initialCore.groupSize
+        self.headIndex = initialCore.groupStart
         self.elapsedReadSeconds = max(0, priorReadSeconds)
         self.core = initialCore
         self.sink = sink
@@ -276,5 +279,17 @@ final class ReaderSession {
         if tokenCount != core.tokenCount { tokenCount = core.tokenCount }
         if wpm != core.wpm { wpm = core.wpm }
         if groupSize != core.groupSize { groupSize = core.groupSize }
+        if headIndex != core.groupStart { headIndex = core.groupStart }
+    }
+
+    // MARK: Peek
+
+    /// The sentence(s) around the visible group, for the hold-to-peek overlay.
+    func peekPassage(maxWords: Int = 32) -> PeekPassage {
+        let length: Int = max(core.groupEnd - core.groupStart, 1)
+        return ReaderPeek.passage(tokens: core.tokens,
+                                  headIndex: core.groupStart,
+                                  groupLength: length,
+                                  maxWords: maxWords)
     }
 }

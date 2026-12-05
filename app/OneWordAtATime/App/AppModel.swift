@@ -9,6 +9,7 @@ final class AppModel {
     let catalog: CatalogRepository
     let library: LibraryStore
     let preferences: Preferences
+    let localization: Localization
 
     init(catalog: CatalogRepository = CatalogRepository(), library: LibraryStore? = nil, preferences: Preferences? = nil) {
         self.catalog = catalog
@@ -17,11 +18,9 @@ final class AppModel {
         } else {
             self.library = LibraryStore()
         }
-        if let preferences {
-            self.preferences = preferences
-        } else {
-            self.preferences = Preferences()
-        }
+        let resolvedPreferences: Preferences = preferences ?? Preferences()
+        self.preferences = resolvedPreferences
+        self.localization = Localization(preferences: resolvedPreferences)
     }
 
     /// Resolves any content key to something the reader can open. Nil when the item/text no

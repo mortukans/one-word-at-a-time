@@ -8,6 +8,8 @@ import SwiftUI
 struct DiscoverHeader: View {
     private let onSearch: (() -> Void)?
 
+    @Environment(Localization.self) private var loc
+
     init(onSearch: (() -> Void)?) {
         self.onSearch = onSearch
     }
@@ -15,13 +17,13 @@ struct DiscoverHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpace.s) {
             HStack(alignment: .center, spacing: TideSpace.m) {
-                Text("One Word at a Time")
+                Text(verbatim: loc("One Word at a Time"))
                     .tideEyebrow()
                 Spacer(minLength: 0)
                 searchButton
             }
             .frame(minHeight: TideLayout.touchMin)
-            TideHeadline("What will you read today?")
+            TideHeadline(loc("What will you read today?"))
         }
         .padding(.horizontal, TideSpace.screenMargin)
         .padding(.top, TideSpace.s)
@@ -30,7 +32,7 @@ struct DiscoverHeader: View {
     @ViewBuilder
     private var searchButton: some View {
         if let onSearch = onSearch {
-            TideRoundIconButton(systemName: "magnifyingglass", label: "Search", action: onSearch)
+            TideRoundIconButton(systemName: "magnifyingglass", label: loc("Search"), action: onSearch)
                 .accessibilityIdentifier("discover.search")
         }
     }
@@ -44,6 +46,7 @@ struct DiscoverSearchBar: View {
     private let onCancel: () -> Void
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
     @FocusState private var isFocused: Bool
 
     init(query: Binding<String>, onCancel: @escaping () -> Void) {
@@ -55,10 +58,10 @@ struct DiscoverSearchBar: View {
         HStack(alignment: .center, spacing: TideSpace.m) {
             field
             Button(action: onCancel) {
-                Text("Cancel")
+                Text(verbatim: loc("Cancel"))
             }
             .buttonStyle(TideTextButtonStyle())
-            .accessibilityLabel(Text("Cancel search"))
+            .accessibilityLabel(Text(verbatim: loc("Cancel search")))
             .accessibilityIdentifier("discover.search.cancel")
         }
         .padding(.horizontal, TideSpace.screenMargin)
@@ -75,14 +78,14 @@ struct DiscoverSearchBar: View {
                 .font(Font.subheadline.weight(.semibold))
                 .foregroundStyle(tide.secondaryText)
                 .accessibilityHidden(true)
-            TextField("Search titles, authors and words", text: $query)
+            TextField(loc("Search titles, authors and words"), text: $query)
                 .font(TideFont.body)
                 .foregroundStyle(tide.primaryText)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled(true)
                 .submitLabel(.search)
                 .focused($isFocused)
-                .accessibilityLabel(Text("Search"))
+                .accessibilityLabel(Text(verbatim: loc("Search")))
                 .accessibilityIdentifier("discover.search.field")
             clearButton
         }
@@ -102,7 +105,7 @@ struct DiscoverSearchBar: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(PlainButtonStyle())
-            .accessibilityLabel(Text("Clear search"))
+            .accessibilityLabel(Text(verbatim: loc("Clear search")))
         }
     }
 
@@ -123,6 +126,8 @@ struct DiscoverSearchBar: View {
 struct DiscoverCatalogUnavailable: View {
     private let onOpenLibrary: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     init(onOpenLibrary: @escaping () -> Void) {
         self.onOpenLibrary = onOpenLibrary
     }
@@ -130,9 +135,9 @@ struct DiscoverCatalogUnavailable: View {
     var body: some View {
         EmptyStateView(
             lottie: TideLottie.paperBoat.rawValue,
-            title: "The shelves are empty.",
-            message: "The built-in library could not be loaded. Your own texts are still in My Library.",
-            buttonTitle: "Open My Library",
+            title: loc("The shelves are empty."),
+            message: loc("The built-in library could not be loaded. Your own texts are still in My Library."),
+            buttonTitle: loc("Open My Library"),
             action: onOpenLibrary
         )
         .padding(.top, TideSpace.xxl)
@@ -147,6 +152,7 @@ struct DiscoverSearchResults: View {
     private let isPending: Bool
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     init(results: [CatalogItem], isPending: Bool) {
         self.results = results
@@ -160,8 +166,8 @@ struct DiscoverSearchResults: View {
             } else if results.isEmpty {
                 EmptyStateView(
                     lottie: TideLottie.paperBoat.rawValue,
-                    title: "No matches yet.",
-                    message: "Try another word."
+                    title: loc("No matches yet."),
+                    message: loc("Try another word.")
                 )
                 .padding(.top, TideSpace.xl)
                 .accessibilityIdentifier("discover.search.empty")
@@ -173,7 +179,7 @@ struct DiscoverSearchResults: View {
     }
 
     private var pending: some View {
-        Text("Searching…")
+        Text(verbatim: loc("Searching…"))
             .font(TideFont.meta)
             .foregroundStyle(tide.secondaryText)
             .padding(.horizontal, TideSpace.screenMargin)
@@ -182,7 +188,7 @@ struct DiscoverSearchResults: View {
 
     private var resultList: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHeader("Results", trailing: countText)
+            SectionHeader(loc("Results"), trailing: countText)
                 .padding(.top, TideSpace.l)
                 .padding(.bottom, TideSpace.xs)
             ForEach(results) { (item: CatalogItem) in
@@ -193,7 +199,7 @@ struct DiscoverSearchResults: View {
     }
 
     private var countText: String {
-        return results.count == 1 ? "1 match" : "\(results.count) matches"
+        return results.count == 1 ? loc("1 match") : loc.fmt("%d matches", results.count)
     }
 }
 
@@ -204,6 +210,8 @@ struct DiscoverContinueCard: View {
     private let title: String
     private let fraction: Double
     private let action: () -> Void
+
+    @Environment(Localization.self) private var loc
 
     init(title: String, fraction: Double, action: @escaping () -> Void) {
         self.title = title
@@ -220,7 +228,7 @@ struct DiscoverContinueCard: View {
             DiscoverContinueFace(title: title, fraction: fraction, percent: percent)
         }
         .buttonStyle(TidePressScaleStyle())
-        .accessibilityLabel(Text(verbatim: "Continue reading \(title), \(percent) percent read"))
+        .accessibilityLabel(Text(verbatim: loc.fmt("Continue reading %@, %d percent read", title, percent)))
         .accessibilityIdentifier("discover.continue")
     }
 }
@@ -231,12 +239,13 @@ private struct DiscoverContinueFace: View {
     let percent: Int
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
             DiscoverTideDial(fraction: fraction, percent: percent)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Continue reading")
+                Text(verbatim: loc("Continue reading"))
                     .font(Font.caption.weight(.semibold))
                     .foregroundStyle(tide.accentText)
                 Text(verbatim: title)
@@ -310,13 +319,15 @@ private struct DiscoverTideDial: View {
 struct DiscoverLittleSomething: View {
     private let items: [CatalogItem]
 
+    @Environment(Localization.self) private var loc
+
     init(items: [CatalogItem]) {
         self.items = items
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            SectionHeader("A little something")
+            SectionHeader(loc("A little something"))
                 .padding(.horizontal, TideSpace.screenMargin)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: TideSpace.m) {
@@ -433,6 +444,7 @@ struct DiscoverGenres: View {
 
     @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
 
     init(categories: [CatalogCategory], onOpen: @escaping (String) -> Void) {
         self.categories = categories
@@ -449,7 +461,7 @@ struct DiscoverGenres: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpace.m) {
-            SectionHeader("Explore by genre")
+            SectionHeader(loc("Explore by genre"))
             LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
                 ForEach(Array(categories.enumerated()), id: \.element.id) { entry in
                     tile(for: entry.element, index: entry.offset)
@@ -481,6 +493,7 @@ struct DiscoverAllReads: View {
     @Binding private var showsAll: Bool
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     static let collapsedCount: Int = 6
 
@@ -510,7 +523,7 @@ struct DiscoverAllReads: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: TideSpace.m) {
-            Text("All reads")
+            Text(verbatim: loc("All reads"))
                 .font(TideFont.section)
                 .foregroundStyle(tide.primaryText)
                 .accessibilityAddTraits(.isHeader)
@@ -524,7 +537,7 @@ struct DiscoverAllReads: View {
     private var toggle: some View {
         if items.count > DiscoverAllReads.collapsedCount {
             Button(action: { showsAll.toggle() }) {
-                Text(verbatim: showsAll ? "Show fewer" : "Show all \(items.count)")
+                Text(verbatim: showsAll ? loc("Show fewer") : loc.fmt("Show all %d", items.count))
             }
             .buttonStyle(TideTextButtonStyle(underlined: true))
             .frame(maxWidth: .infinity, alignment: .center)
@@ -539,18 +552,19 @@ private struct DiscoverSortMenu: View {
     @Binding var sort: DiscoverSort
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         Menu {
-            Picker("Sort", selection: $sort) {
+            Picker(loc("Sort"), selection: $sort) {
                 ForEach(DiscoverSort.allCases) { (option: DiscoverSort) in
-                    Text(verbatim: option.label)
+                    Text(verbatim: loc(option.label))
                         .tag(option)
                 }
             }
         } label: {
             HStack(spacing: 6) {
-                Text(verbatim: sort.label)
+                Text(verbatim: loc(sort.label))
                 Image(systemName: "chevron.down")
                     .font(Font.caption2.weight(.bold))
                     .accessibilityHidden(true)
@@ -560,7 +574,7 @@ private struct DiscoverSortMenu: View {
             .frame(minHeight: TideLayout.touchMin)
             .contentShape(Rectangle())
         }
-        .accessibilityLabel(Text(verbatim: "Sort all reads. Current order: \(sort.label)"))
+        .accessibilityLabel(Text(verbatim: loc.fmt("Sort all reads. Current order: %@", loc(sort.label))))
         .accessibilityIdentifier("discover.sort")
     }
 }

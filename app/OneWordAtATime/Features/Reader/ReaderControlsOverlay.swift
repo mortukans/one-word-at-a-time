@@ -111,10 +111,12 @@ private struct ReaderTopBar: View {
     let showsRestart: Bool
     let actions: ReaderControlActions
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         HStack(alignment: .center, spacing: TideSpace.s) {
             ReaderCapsuleButton(
-                title: "Done",
+                title: loc("Done"),
                 systemImage: nil,
                 identifier: "reader.done",
                 action: actions.done
@@ -125,7 +127,7 @@ private struct ReaderTopBar: View {
                 Spacer(minLength: TideSpace.s)
             }
             ReaderCapsuleButton(
-                title: "Adjust reading",
+                title: loc("Adjust reading"),
                 systemImage: "slider.horizontal.3",
                 identifier: "reader.adjust",
                 action: actions.adjust
@@ -174,18 +176,20 @@ private struct ReaderTransportRow: View {
     let spacing: CGFloat
     let actions: ReaderControlActions
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         HStack(alignment: .center, spacing: spacing) {
             ReaderRoundButton(
                 systemName: "chevron.left.2",
-                label: "Skip back one group",
+                label: loc("Skip back one group"),
                 identifier: "reader.skipBack",
                 action: actions.skipBack
             )
             ReaderPlayButton(isPlaying: isPlaying, size: playSize, action: actions.togglePlay)
             ReaderRoundButton(
                 systemName: "chevron.right.2",
-                label: "Skip forward one group",
+                label: loc("Skip forward one group"),
                 identifier: "reader.skipForward",
                 action: actions.skipForward
             )
@@ -229,6 +233,7 @@ private struct ReaderPlayButton: View {
 
     @Environment(\.tide) private var tide
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(Localization.self) private var loc
 
     private var discColor: Color {
         return tide.isDark ? TideBrand.aqua : TideBrand.abyss
@@ -266,7 +271,7 @@ private struct ReaderPlayButton: View {
         }
         .buttonStyle(TidePressScaleStyle())
         .tideFloatingShadow()
-        .accessibilityLabel(Text(verbatim: isPlaying ? "Pause" : "Play"))
+        .accessibilityLabel(Text(verbatim: loc(isPlaying ? "Pause" : "Play")))
         .accessibilityIdentifier("reader.playPause")
     }
 }
@@ -297,13 +302,15 @@ private struct ReaderSpeedStepper: View {
     let wpm: Int
     let actions: ReaderControlActions
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         ReaderStepper(
             valueText: ReaderFormat.wpmShort(wpm),
-            spokenValue: ReaderFormat.wpmSpoken(wpm),
+            spokenValue: loc.wordsPerMinuteSpoken(wpm),
             valueMinWidth: 76,
-            minusLabel: "Slower",
-            plusLabel: "Faster",
+            minusLabel: loc("Slower"),
+            plusLabel: loc("Faster"),
             minusIdentifier: "reader.wpmDown",
             plusIdentifier: "reader.wpmUp",
             valueIdentifier: "reader.wpmValue",
@@ -319,13 +326,15 @@ private struct ReaderWordsStepper: View {
     let groupSize: Int
     let actions: ReaderControlActions
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         ReaderStepper(
             valueText: ReaderFormat.wordsShort(groupSize),
-            spokenValue: ReaderFormat.wordsSpoken(groupSize),
+            spokenValue: loc.wordsOnScreenSpoken(groupSize),
             valueMinWidth: 60,
-            minusLabel: "Fewer words",
-            plusLabel: "More words",
+            minusLabel: loc("Fewer words"),
+            plusLabel: loc("More words"),
             minusIdentifier: "reader.wordsDown",
             plusIdentifier: "reader.wordsUp",
             valueIdentifier: "reader.wordsValue",
@@ -420,12 +429,14 @@ private struct ReaderStepperButton: View {
 private struct ReaderRestartButton: View {
     let action: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         Button(action: action) {
-            Text(verbatim: "Restart")
+            Text(verbatim: loc("Restart"))
         }
         .buttonStyle(TideTextButtonStyle(underlined: true))
-        .accessibilityLabel(Text(verbatim: "Restart"))
+        .accessibilityLabel(Text(verbatim: loc("Restart")))
         .accessibilityIdentifier("reader.restart")
     }
 }

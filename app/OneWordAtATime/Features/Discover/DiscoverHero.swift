@@ -9,6 +9,7 @@ struct DiscoverHero: View {
     private let onRead: () -> Void
 
     @Environment(AppModel.self) private var model
+    @Environment(Localization.self) private var loc
 
     init(item: CatalogItem, onRead: @escaping () -> Void) {
         self.item = item
@@ -21,7 +22,7 @@ struct DiscoverHero: View {
                 DiscoverHeroFace(item: item, meta: metaText)
             }
             .buttonStyle(PlainButtonStyle())
-            .accessibilityHint(Text("Opens the details"))
+            .accessibilityHint(Text(verbatim: loc("Opens the details")))
             .accessibilityIdentifier("discover.hero")
 
             Spacer(minLength: TideSpace.xl)
@@ -84,6 +85,7 @@ private struct DiscoverHeroChips: View {
     let meta: String
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         Group {
@@ -101,7 +103,7 @@ private struct DiscoverHeroChips: View {
 
     @ViewBuilder
     private var chips: some View {
-        TideChip(text: "Featured", kind: TideChip.Kind.solid)
+        TideChip(text: loc("Featured"), kind: TideChip.Kind.solid)
         TideChip(text: meta, kind: TideChip.Kind.onWater)
     }
 }
@@ -113,6 +115,7 @@ private struct DiscoverHeroFooter: View {
 
     @Environment(\.tide) private var tide
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         Group {
@@ -141,10 +144,10 @@ private struct DiscoverHeroFooter: View {
 
     private var readButton: some View {
         Button(action: onRead) {
-            Text("Read now")
+            Text(verbatim: loc("Read now"))
         }
         .buttonStyle(DiscoverPillButtonStyle())
-        .accessibilityLabel(Text(verbatim: "Read now: \(title)"))
+        .accessibilityLabel(Text(verbatim: loc.fmt("Read now: %@", title)))
         .accessibilityIdentifier("discover.hero.read")
     }
 }

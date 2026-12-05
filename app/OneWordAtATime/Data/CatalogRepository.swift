@@ -107,6 +107,34 @@ final class CatalogRepository {
         return items.filter { (item: CatalogItem) -> Bool in item.featured }
     }
 
+    // MARK: Language-scoped access
+
+    /// Categories belonging to `language` (by `languageCode`), in display order.
+    func categories(language: String) -> [CatalogCategory] {
+        return categories.filter { (category: CatalogCategory) -> Bool in category.languageCode == language }
+    }
+
+    /// All items in `language`, in display order.
+    func items(language: String) -> [CatalogItem] {
+        return items.filter { (item: CatalogItem) -> Bool in item.language == language }
+    }
+
+    /// Featured items in `language`.
+    func featured(language: String) -> [CatalogItem] {
+        return items.filter { (item: CatalogItem) -> Bool in item.featured && item.language == language }
+    }
+
+    /// Languages that actually have at least one item, in first-appearance order.
+    var availableLanguages: [String] {
+        var seen: Set<String> = []
+        var result: [String] = []
+        for item in items where !seen.contains(item.language) {
+            seen.insert(item.language)
+            result.append(item.language)
+        }
+        return result
+    }
+
     // MARK: Bodies
 
     /// Cached. Normalises CRLF/CR to LF, strips a BOM and trims trailing whitespace.
@@ -183,10 +211,19 @@ final class CatalogRepository {
     /// "A little something": `count` items chosen deterministically from `day`
     /// (days since a reference date). Stable for a given day, no repeats.
     func littleSomething(day: Int, count: Int = 4) -> [CatalogItem] {
-        let wanted: Int = max(0, min(count, items.count))
+        return CatalogRepository.pick(from: items, day: day, count: count)
+    }
+
+    /// Daily selection drawn only from `language`.
+    func littleSomething(day: Int, count: Int = 4, language: String) -> [CatalogItem] {
+        return CatalogRepository.pick(from: items(language: language), day: day, count: count)
+    }
+
+    private static func pick(from source: [CatalogItem], day: Int, count: Int) -> [CatalogItem] {
+        let wanted: Int = max(0, min(count, source.count))
         guard wanted > 0 else { return [] }
 
-        var pool: [CatalogItem] = items
+        var pool: [CatalogItem] = source
         var state: UInt64 = UInt64(bitPattern: Int64(day)) &* 0x2545F4914F6CDD1D &+ 0x9E3779B97F4A7C15
         var result: [CatalogItem] = []
         result.reserveCapacity(wanted)
@@ -222,6 +259,15 @@ final class CatalogRepository {
     /// Case- and diacritic-insensitive search over title, author, category name and full body.
     /// Title matches come first, then author/category matches, then body-only matches.
     func search(_ query: String) -> [CatalogItem] {
+        return search(query, in: items)
+    }
+
+    /// Search scoped to a single content language.
+    func search(_ query: String, language: String) -> [CatalogItem] {
+        return search(query, in: items(language: language))
+    }
+
+    private func search(_ query: String, in pool: [CatalogItem]) -> [CatalogItem] {
         let needle: String = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !needle.isEmpty else { return [] }
 
@@ -229,7 +275,7 @@ final class CatalogRepository {
         var metadataMatches: [CatalogItem] = []
         var bodyMatches: [CatalogItem] = []
 
-        for item in items {
+        for item in pool {
             if CatalogRepository.contains(item.title, needle) {
                 titleMatches.append(item)
                 continue

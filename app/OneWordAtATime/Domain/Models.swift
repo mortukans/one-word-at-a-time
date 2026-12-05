@@ -10,6 +10,11 @@ struct CatalogCategory: Identifiable, Codable, Hashable {
     let name: String          // "Short Stories"
     let blurb: String         // 1–2 line literary description
     let sortOrder: Int
+    /// Content language ("en", "lv", "ru"). Absent in older manifests → treated as English.
+    var language: String? = nil
+
+    /// The language this category belongs to, defaulting to English when unspecified.
+    var languageCode: String { language ?? "en" }
 }
 
 struct CatalogItem: Identifiable, Codable, Hashable {

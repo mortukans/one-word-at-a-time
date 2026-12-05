@@ -76,13 +76,15 @@ struct ContentDetailScreen: View {
 private struct ContentDetailMissingView: View {
     let onBack: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         ScrollView {
             EmptyStateView(
                 lottie: TideLottie.paperBoat.rawValue,
-                title: "This text is missing.",
-                message: "It could not be opened. It may not be part of this version of the app.",
-                buttonTitle: "Back",
+                title: loc("This text is missing."),
+                message: loc("It could not be opened. It may not be part of this version of the app."),
+                buttonTitle: loc("Back"),
                 action: onBack
             )
             .padding(.top, TideSpace.xxl)
@@ -99,6 +101,7 @@ private struct ContentDetailLoadedView: View {
 
     @Environment(AppModel.self) private var model
     @Environment(AppRouter.self) private var router
+    @Environment(Localization.self) private var loc
 
     @State private var showsAbout: Bool = false
     @State private var confirmsRestart: Bool = false
@@ -133,16 +136,16 @@ private struct ContentDetailLoadedView: View {
             .padding(.bottom, TideSpace.xl)
         }
         .confirmationDialog(
-            "Start from the beginning?",
+            Text(verbatim: loc("Start from the beginning?")),
             isPresented: $confirmsRestart,
             titleVisibility: .visible
         ) {
-            Button("Read from beginning", role: .destructive) {
+            Button(loc("Read from beginning"), role: .destructive) {
                 restart()
             }
-            Button("Cancel", role: .cancel) {}
+            Button(loc("Cancel"), role: .cancel) {}
         } message: {
-            Text("Your saved position in this text will be replaced.")
+            Text(verbatim: loc("Your saved position in this text will be replaced."))
         }
     }
 
@@ -164,19 +167,19 @@ private struct ContentDetailLoadedView: View {
 
     private var primaryTitle: String {
         if isCompleted {
-            return "Read again"
+            return loc("Read again")
         }
         if isInProgress {
-            return "Continue reading"
+            return loc("Continue reading")
         }
-        return "Start reading"
+        return loc("Start reading")
     }
 
     private var stats: some View {
         let words: Int = model.catalog.wordCount(for: item)
         let wpm: Int = model.preferences.wpm
         return ContentDetailStats(
-            timeLabel: ReaderTiming.readingTimeLabel(wordCount: words, wpm: wpm),
+            timeLabel: loc.readingTimeLabel(wordCount: words, wpm: wpm, short: true),
             wpm: wpm,
             wordCount: words,
             isInProgress: isInProgress,
@@ -211,10 +214,12 @@ private struct ContentDetailTopRow: View {
     let isBookmarked: Bool
     let onToggleBookmark: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         HStack(alignment: .center, spacing: TideSpace.m) {
             TideChip(text: categoryName, kind: TideChip.Kind.water)
-                .accessibilityLabel(Text(verbatim: "Genre: \(categoryName)"))
+                .accessibilityLabel(Text(verbatim: loc.fmt("Genre: %@", categoryName)))
             Spacer(minLength: 0)
             ContentDetailBookmarkButton(isBookmarked: isBookmarked, action: onToggleBookmark)
         }
@@ -228,6 +233,7 @@ private struct ContentDetailBookmarkButton: View {
     let action: () -> Void
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         Button(action: action) {
@@ -242,8 +248,8 @@ private struct ContentDetailBookmarkButton: View {
             .contentShape(Circle())
         }
         .buttonStyle(TidePressScaleStyle())
-        .accessibilityLabel(Text(verbatim: isBookmarked ? "Remove bookmark" : "Add bookmark"))
-        .accessibilityValue(Text(verbatim: isBookmarked ? "Saved" : "Not saved"))
+        .accessibilityLabel(Text(verbatim: isBookmarked ? loc("Remove bookmark") : loc("Add bookmark")))
+        .accessibilityValue(Text(verbatim: isBookmarked ? loc("Saved") : loc("Not saved")))
         .accessibilityIdentifier("detail.bookmark")
     }
 
@@ -284,6 +290,7 @@ private struct ContentDetailStats: View {
     let fraction: Double
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         Group {
@@ -301,22 +308,17 @@ private struct ContentDetailStats: View {
 
     @ViewBuilder
     private var tiles: some View {
-        StatTile(value: timeValue, label: "at \(wpm) WPM", highlighted: false)
-        StatTile(value: "\(wordCount)", label: wordCount == 1 ? "word" : "words", highlighted: false)
+        StatTile(value: timeLabel, label: loc.atWpm(wpm), highlighted: false)
+        StatTile(value: "\(wordCount)", label: loc.wordsUnit(wordCount), highlighted: false)
         if isCompleted {
-            StatTile(value: "Read", label: "to the end", highlighted: true)
+            StatTile(value: loc("Read"), label: loc("to the end"), highlighted: true)
         } else if isInProgress {
             StatTile(
                 value: "\(ProgressRowStatus.percent(for: fraction))%",
-                label: "read so far",
+                label: loc("read so far"),
                 highlighted: true
             )
         }
-    }
-
-    /// The tile is narrow: "under 1 min" becomes "< 1 min".
-    private var timeValue: String {
-        return timeLabel == "under 1 min" ? "< 1 min" : timeLabel
     }
 }
 
@@ -327,6 +329,8 @@ private struct ContentDetailActions: View {
     let showsRestart: Bool
     let onPrimary: () -> Void
     let onRestart: () -> Void
+
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(spacing: TideSpace.xs) {
@@ -343,7 +347,7 @@ private struct ContentDetailActions: View {
 
             if showsRestart {
                 Button(action: onRestart) {
-                    Text("Read from beginning")
+                    Text(verbatim: loc("Read from beginning"))
                 }
                 .buttonStyle(TideTextButtonStyle(underlined: true))
                 .accessibilityIdentifier("detail.restart")
@@ -360,6 +364,7 @@ private struct ContentDetailPreview: View {
     let source: String
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         let preview: (text: String, truncated: Bool) = ContentDetailScreen.preview(of: source)
@@ -373,7 +378,7 @@ private struct ContentDetailPreview: View {
             .mask {
                 ContentDetailFade(fades: preview.truncated)
             }
-            .accessibilityLabel(Text(verbatim: "Preview. " + preview.text))
+            .accessibilityLabel(Text(verbatim: loc("Preview. ") + preview.text))
     }
 }
 
@@ -433,6 +438,7 @@ private struct ContentDetailAbout: View {
 
     @Environment(\.tide) private var tide
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -441,8 +447,8 @@ private struct ContentDetailAbout: View {
                 header
             }
             .buttonStyle(PlainButtonStyle())
-            .accessibilityLabel(Text("About this text"))
-            .accessibilityValue(Text(verbatim: isExpanded ? "Expanded" : "Collapsed"))
+            .accessibilityLabel(Text(verbatim: loc("About this text")))
+            .accessibilityValue(Text(verbatim: isExpanded ? loc("Expanded") : loc("Collapsed")))
             .accessibilityIdentifier("detail.about")
             if isExpanded {
                 details
@@ -460,7 +466,7 @@ private struct ContentDetailAbout: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: TideSpace.m) {
-            Text("About this text")
+            Text(verbatim: loc("About this text"))
                 .font(TideFont.label)
                 .foregroundStyle(tide.primaryText)
             Spacer(minLength: TideSpace.s)
@@ -481,11 +487,11 @@ private struct ContentDetailAbout: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: TideSpace.m) {
-            ContentDetailAboutLine(label: "Author", value: item.author)
-            ContentDetailAboutLine(label: "Source", value: sourceLabel)
-            ContentDetailAboutLine(label: "License", value: item.license)
+            ContentDetailAboutLine(label: loc("Author"), value: item.author)
+            ContentDetailAboutLine(label: loc("Source"), value: sourceLabel)
+            ContentDetailAboutLine(label: loc("License"), value: item.license)
             if let link: String = item.sourceUrl, !link.isEmpty {
-                ContentDetailAboutLine(label: "Link", value: link)
+                ContentDetailAboutLine(label: loc("Link"), value: link)
             }
         }
         .padding(.bottom, TideSpace.l)
@@ -497,14 +503,14 @@ private struct ContentDetailAbout: View {
 
     private var sourceLabel: String {
         if isOriginal {
-            return "Original, written for One Word at a Time"
+            return loc("Original, written for One Word at a Time")
         }
         return item.sourceType.capitalized
     }
 
     private var shortCredit: String {
         if isOriginal {
-            return "Original · rights retained"
+            return loc("Original · rights retained")
         }
         return item.sourceType.capitalized
     }

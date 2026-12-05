@@ -182,6 +182,7 @@ private struct RootReaderCover: View {
         ReaderScreen(request: request)
             .environment(model)
             .environment(router)
+            .environment(model.localization)
             .tideTheme(model.preferences.theme)
     }
 }

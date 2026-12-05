@@ -12,6 +12,7 @@ struct ReaderHintCard: View {
     static let message: String = "Swipe sideways for speed, up or down for words. Tap to pause."
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         HStack(alignment: .center, spacing: TideSpace.m) {
@@ -25,7 +26,7 @@ struct ReaderHintCard: View {
                 .frame(width: 36)
                 .accessibilityHidden(true)
             }
-            Text(verbatim: ReaderHintCard.message)
+            Text(verbatim: loc(ReaderHintCard.message))
                 .font(Font.footnote.weight(.semibold))
                 .foregroundStyle(tide.primaryText)
                 .multilineTextAlignment(.leading)
@@ -40,7 +41,7 @@ struct ReaderHintCard: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(TidePressScaleStyle())
-            .accessibilityLabel(Text(verbatim: "Dismiss hint"))
+            .accessibilityLabel(Text(verbatim: loc("Dismiss hint")))
             .accessibilityIdentifier("reader.hintDismiss")
         }
         .padding(.leading, TideSpace.l)

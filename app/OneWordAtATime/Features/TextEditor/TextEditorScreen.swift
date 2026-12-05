@@ -52,14 +52,16 @@ struct TextEditorScreen: View {
 private struct TextEditorMissingView: View {
     let onBack: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         VStack(spacing: 0) {
             Spacer(minLength: TideSpace.xl)
             EmptyStateView(
                 lottie: nil,
-                title: "This text is gone.",
-                message: "It may have been deleted. Your other texts are safe in your library.",
-                buttonTitle: "Back",
+                title: loc("This text is gone."),
+                message: loc("It may have been deleted. Your other texts are safe in your library."),
+                buttonTitle: loc("Back"),
                 action: onBack
             )
             Spacer(minLength: TideSpace.xl)
@@ -145,6 +147,7 @@ private struct TextEditorForm: View {
     @Environment(AppModel.self) private var model
     @Environment(AppRouter.self) private var router
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     @State private var editor: TextEditorModel
     @State private var notice: TextEditorNotice? = nil
@@ -221,7 +224,7 @@ private struct TextEditorForm: View {
                 Text(verbatim: notice?.title ?? ""),
                 isPresented: $showNotice,
                 actions: {
-                    Button("OK") {
+                    Button(loc("OK")) {
                         noticeDismissed()
                     }
                 },
@@ -230,7 +233,7 @@ private struct TextEditorForm: View {
                 }
             )
             .confirmationDialog(
-                Text("You have unsaved changes."),
+                Text(verbatim: loc("You have unsaved changes.")),
                 isPresented: $showLeaveDialog,
                 titleVisibility: .visible,
                 actions: {
@@ -241,19 +244,19 @@ private struct TextEditorForm: View {
                 }
             )
             .confirmationDialog(
-                Text("Replace the text in the editor?"),
+                Text(verbatim: loc("Replace the text in the editor?")),
                 isPresented: $showReplaceDialog,
                 titleVisibility: .visible,
                 actions: {
-                    Button("Replace with the file", role: .destructive) {
+                    Button(loc("Replace with the file"), role: .destructive) {
                         confirmReplace()
                     }
-                    Button("Keep my text", role: .cancel) {
+                    Button(loc("Keep my text"), role: .cancel) {
                         pendingImport = nil
                     }
                 },
                 message: {
-                    Text("Importing replaces what you have typed here.")
+                    Text(verbatim: loc("Importing replaces what you have typed here."))
                 }
             )
     }
@@ -261,23 +264,23 @@ private struct TextEditorForm: View {
     @ViewBuilder
     private var leaveDialogActions: some View {
         if editor.canSave {
-            Button("Save") {
+            Button(loc("Save")) {
                 save(thenRead: false)
             }
         }
-        Button("Discard", role: .destructive) {
+        Button(loc("Discard"), role: .destructive) {
             router.pop()
         }
-        Button("Keep editing", role: .cancel) {
+        Button(loc("Keep editing"), role: .cancel) {
         }
     }
 
     private var leaveDialogMessage: String {
         if editor.canSave {
-            return "Save them before you go, or discard them."
+            return loc("Save them before you go, or discard them.")
         }
-        let reason: String = editor.helperMessage ?? "This text can't be saved yet."
-        return reason + " You can keep editing or discard the changes."
+        let reason: String = editor.helperMessage ?? loc("This text can't be saved yet.")
+        return loc.fmt("%@ You can keep editing or discard the changes.", reason)
     }
 
     // MARK: Fields
@@ -291,7 +294,7 @@ private struct TextEditorForm: View {
             )
             if !isTyping {
                 // Hidden while typing so the text box keeps its height above the keyboard.
-                TideHeadline(existingID == nil ? "Add your words" : "Edit your words", size: 36)
+                TideHeadline(existingID == nil ? loc("Add your words") : loc("Edit your words"), size: 36)
                     .padding(.top, 14)
             }
             TextEditorTitleField(
@@ -438,6 +441,8 @@ private struct TextEditorTopBar: View {
     let onPaste: () -> Void
     let onImport: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: TideSpace.s) {
@@ -459,37 +464,38 @@ private struct TextEditorTopBar: View {
             TextEditorCancelLabel()
         }
         .buttonStyle(TidePressScaleStyle())
-        .accessibilityLabel(Text("Cancel"))
-        .accessibilityHint(Text("Goes back to your library"))
+        .accessibilityLabel(Text(verbatim: loc("Cancel")))
+        .accessibilityHint(Text(verbatim: loc("Goes back to your library")))
         .accessibilityIdentifier("editor.back")
     }
 
     private var pasteButton: some View {
         Button(action: onPaste) {
-            TextEditorPillLabel(text: "Paste")
+            TextEditorPillLabel(text: loc("Paste"))
         }
         .buttonStyle(TidePressScaleStyle())
-        .accessibilityLabel(Text("Paste"))
-        .accessibilityHint(Text("Adds the text you copied"))
+        .accessibilityLabel(Text(verbatim: loc("Paste")))
+        .accessibilityHint(Text(verbatim: loc("Adds the text you copied")))
         .accessibilityIdentifier("editor.paste")
     }
 
     private var importButton: some View {
         Button(action: onImport) {
-            TextEditorPillLabel(text: "Import .txt")
+            TextEditorPillLabel(text: loc("Import .txt"))
         }
         .buttonStyle(TidePressScaleStyle())
-        .accessibilityLabel(Text("Import a text file"))
-        .accessibilityHint(Text("Opens Files to choose a plain text file"))
+        .accessibilityLabel(Text(verbatim: loc("Import a text file")))
+        .accessibilityHint(Text(verbatim: loc("Opens Files to choose a plain text file")))
         .accessibilityIdentifier("editor.import")
     }
 }
 
 private struct TextEditorCancelLabel: View {
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
-        Text("Cancel")
+        Text(verbatim: loc("Cancel"))
             .font(Font.callout.weight(.semibold))
             .foregroundStyle(tide.primaryText)
             .frame(minWidth: TideLayout.touchMin, minHeight: TideLayout.touchMin, alignment: .leading)
@@ -522,6 +528,7 @@ private struct TextEditorTitleField: View {
     var focus: FocusState<TextEditorField?>.Binding
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -532,7 +539,7 @@ private struct TextEditorTitleField: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: TideSpace.s) {
-            Text("Title")
+            Text(verbatim: loc("Title"))
                 .font(Font.footnote.weight(.semibold))
                 .foregroundStyle(tide.primaryText)
                 .accessibilityHidden(true)
@@ -548,12 +555,12 @@ private struct TextEditorTitleField: View {
                 .font(Font.footnote.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(isOverLimit ? tide.danger : tide.secondaryText)
-                .accessibilityLabel(Text(verbatim: countLabel + " characters in the title"))
+                .accessibilityLabel(Text(verbatim: loc.fmt("%@ characters in the title", countLabel)))
         }
     }
 
     private var field: some View {
-        TextField("Title", text: $title, prompt: Text("Untitled text"))
+        TextField(loc("Title"), text: $title, prompt: Text(verbatim: loc("Untitled text")))
             .tideDisplayFont(22, weight: .regular, italic: false, relativeTo: .title3)
             .foregroundStyle(tide.primaryText)
             .textInputAutocapitalization(.sentences)
@@ -569,8 +576,8 @@ private struct TextEditorTitleField: View {
                 RoundedRectangle(cornerRadius: TideRadius.control, style: .continuous)
                     .fill(tide.surface)
             )
-            .accessibilityLabel(Text("Title"))
-            .accessibilityHint(Text("Up to 100 characters"))
+            .accessibilityLabel(Text(verbatim: loc("Title")))
+            .accessibilityHint(Text(verbatim: loc("Up to 100 characters")))
             .accessibilityIdentifier("editor.title")
     }
 }
@@ -582,6 +589,7 @@ private struct TextEditorBodyField: View {
     var focus: FocusState<TextEditorField?>.Binding
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     /// The least the text box may be: about five lines.
     private static let minimumEditorHeight: CGFloat = 140
@@ -593,7 +601,7 @@ private struct TextEditorBodyField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Text")
+            Text(verbatim: loc("Text"))
                 .font(Font.footnote.weight(.semibold))
                 .foregroundStyle(tide.primaryText)
                 .accessibilityHidden(true)
@@ -623,15 +631,15 @@ private struct TextEditorBodyField: View {
             .foregroundStyle(tide.primaryText)
             .scrollContentBackground(.hidden)
             .focused(focus, equals: TextEditorField.body)
-            .accessibilityLabel(Text("Text"))
-            .accessibilityHint(Text("Paste or type up to 20,000 characters"))
+            .accessibilityLabel(Text(verbatim: loc("Text")))
+            .accessibilityHint(Text(verbatim: loc("Paste or type up to 20,000 characters")))
             .accessibilityIdentifier("editor.body")
     }
 
     @ViewBuilder
     private var placeholder: some View {
         if text.isEmpty {
-            Text("Paste or type something worth reading…")
+            Text(verbatim: loc("Paste or type something worth reading…"))
                 .tideDisplayFont(17, weight: .regular, italic: false, relativeTo: .body)
                 .foregroundStyle(tide.secondaryText)
                 .padding(.horizontal, 5)
@@ -653,6 +661,7 @@ private struct TextEditorBottomBar: View {
     let onSaveAndRead: () -> Void
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -684,7 +693,7 @@ private struct TextEditorBottomBar: View {
     private var doneButton: some View {
         if showsDone {
             Button(action: onDone) {
-                Text("Done")
+                Text(verbatim: loc("Done"))
                     .font(Font.subheadline.weight(.semibold))
                     .foregroundStyle(tide.primaryText)
                     .lineLimit(1)
@@ -696,8 +705,8 @@ private struct TextEditorBottomBar: View {
             }
             .buttonStyle(TidePressScaleStyle())
             .padding(.vertical, -6)
-            .accessibilityLabel(Text("Done"))
-            .accessibilityHint(Text("Hides the keyboard"))
+            .accessibilityLabel(Text(verbatim: loc("Done")))
+            .accessibilityHint(Text(verbatim: loc("Hides the keyboard")))
             .accessibilityIdentifier("editor.done")
         }
     }
@@ -795,6 +804,7 @@ private struct TextEditorSaveButtons: View {
     let onSaveAndRead: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         Group {
@@ -814,11 +824,11 @@ private struct TextEditorSaveButtons: View {
 
     private var saveButton: some View {
         Button(action: onSave) {
-            Text("Save")
+            Text(verbatim: loc("Save"))
         }
         .buttonStyle(TideSecondaryButtonStyle())
         .disabled(!canSave)
-        .accessibilityHint(Text("Saves the text to your library"))
+        .accessibilityHint(Text(verbatim: loc("Saves the text to your library")))
         .accessibilityIdentifier("editor.save")
     }
 
@@ -828,15 +838,15 @@ private struct TextEditorSaveButtons: View {
                 Image(systemName: "play.fill")
                     .font(Font.caption)
                     .accessibilityHidden(true)
-                Text("Save & Read")
+                Text(verbatim: loc("Save & Read"))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
         }
         .buttonStyle(TidePrimaryButtonStyle())
         .disabled(!canSave)
-        .accessibilityLabel(Text("Save and read"))
-        .accessibilityHint(Text("Saves the text and opens the reader"))
+        .accessibilityLabel(Text(verbatim: loc("Save and read")))
+        .accessibilityHint(Text(verbatim: loc("Saves the text and opens the reader")))
         .accessibilityIdentifier("editor.saveRead")
     }
 }

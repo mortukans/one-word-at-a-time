@@ -9,7 +9,8 @@ import json
 import pathlib
 import sys
 
-EXPECTED_CATEGORIES = 12
+# 12 English categories plus the Latvian and Russian starter categories.
+EXPECTED_CATEGORIES = 16
 MIN_ITEMS = 36
 MIN_PER_CATEGORY = 3
 MIN_WORDS = 12

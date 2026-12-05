@@ -187,15 +187,16 @@ private struct WelcomeContent: View {
 
 private struct WelcomeBrandRow: View {
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         HStack(spacing: 10) {
             WelcomeMark()
-            Text("One Word at a Time")
+            Text(verbatim: loc("One Word at a Time"))
                 .tideEyebrow(color: tide.primaryText)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("One Word at a Time"))
+        .accessibilityLabel(Text(verbatim: loc("One Word at a Time")))
         .accessibilityAddTraits(.isHeader)
     }
 }
@@ -229,6 +230,7 @@ private struct WelcomeMark: View {
 private struct WelcomePool: View {
     @Environment(\.tide) private var tide
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(Localization.self) private var loc
 
     @State private var index: Int = 0
 
@@ -248,7 +250,7 @@ private struct WelcomePool: View {
         }
         .frame(width: WelcomePool.diameter, height: WelcomePool.diameter)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("One word at a time"))
+        .accessibilityLabel(Text(verbatim: loc("One word at a time")))
         .task(id: reduceMotion) {
             await cycle()
         }
@@ -257,7 +259,7 @@ private struct WelcomePool: View {
     @ViewBuilder
     private var poolContent: some View {
         if reduceMotion {
-            Text("One Word\nat a Time")
+            Text(verbatim: loc("One Word\nat a Time"))
                 .font(TideFont.display(36, weight: .medium))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(tide.primaryText)
@@ -297,13 +299,14 @@ private struct WelcomePool: View {
 
 private struct WelcomeCopy: View {
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(spacing: 14) {
-            TideHeadline("A new way to lose yourself in words.", size: 36)
+            TideHeadline(loc("A new way to lose yourself in words."), size: 36)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
-            Text("Stories, poems, or your own text. One word—or a few—at a time.")
+            Text(verbatim: loc("Stories, poems, or your own text. One word—or a few—at a time."))
                 .font(TideFont.body)
                 .lineSpacing(TideFont.bodyLineSpacing)
                 .multilineTextAlignment(.center)
@@ -318,21 +321,23 @@ private struct WelcomeActions: View {
     let onStart: () -> Void
     let onHowItWorks: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         VStack(spacing: 6) {
             Button(action: onStart) {
                 HStack(spacing: 10) {
-                    Text("Start reading")
+                    Text(verbatim: loc("Start reading"))
                     Image(systemName: "arrow.right")
                         .accessibilityHidden(true)
                 }
             }
             .buttonStyle(TidePrimaryButtonStyle())
-            .accessibilityLabel(Text("Start reading"))
+            .accessibilityLabel(Text(verbatim: loc("Start reading")))
             .accessibilityIdentifier("welcome.start")
 
             Button(action: onHowItWorks) {
-                Text("How it works")
+                Text(verbatim: loc("How it works"))
             }
             .buttonStyle(TideTextButtonStyle(underlined: true))
             .accessibilityIdentifier("welcome.how")

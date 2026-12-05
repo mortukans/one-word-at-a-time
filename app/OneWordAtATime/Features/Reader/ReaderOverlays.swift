@@ -102,6 +102,7 @@ struct ReaderSpeedOverlay: View {
     let isCompact: Bool
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     private var numberSize: CGFloat {
         return isCompact ? 60 : 128
@@ -117,7 +118,7 @@ struct ReaderSpeedOverlay: View {
                 .minimumScaleFactor(0.5)
                 .foregroundStyle(tide.primaryText)
                 .frame(height: numberSize * 0.94)
-            Text(verbatim: "words per minute")
+            Text(verbatim: loc("words per minute"))
                 .tideEyebrow(color: tide.primaryText)
             ReaderSpeedTrack(wpm: wpm, swipeLeftIsFaster: swipeLeftIsFaster)
                 .frame(maxWidth: 342)
@@ -211,15 +212,16 @@ private struct ReaderSpeedCaptions: View {
     let swipeLeftIsFaster: Bool
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         HStack(spacing: TideSpace.s) {
-            Text(verbatim: swipeLeftIsFaster ? "← faster" : "← slower")
+            Text(verbatim: loc(swipeLeftIsFaster ? "← faster" : "← slower"))
             Spacer(minLength: 0)
-            Text(verbatim: "100 – 900 · steps of 25")
+            Text(verbatim: loc("100 – 900 · steps of 25"))
                 .opacity(0.75)
             Spacer(minLength: 0)
-            Text(verbatim: swipeLeftIsFaster ? "slower →" : "faster →")
+            Text(verbatim: loc(swipeLeftIsFaster ? "slower →" : "faster →"))
         }
         .font(Font.footnote.weight(.semibold))
         .lineLimit(1)
@@ -241,6 +243,7 @@ struct ReaderDropletRail: View {
     private static let order: [Int] = [5, 4, 3, 2, 1]
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(spacing: 8) {
@@ -254,7 +257,7 @@ struct ReaderDropletRail: View {
             .background(Capsule().fill(TideBrand.abyss))
             .overlay(Capsule().stroke(tide.isDark ? tide.border : Color.clear, lineWidth: 1))
             .tideFloatingShadow()
-            Text(verbatim: "\(groupSize)\n" + (groupSize == 1 ? "word" : "words"))
+            Text(verbatim: "\(groupSize)\n" + loc.wordsUnit(groupSize))
                 .font(Font.caption.weight(.bold))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
@@ -302,9 +305,10 @@ private struct ReaderDroplet: View {
 
 private struct ReaderWordsCaption: View {
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
-        Text(verbatim: "↑ more words · ↓ fewer\nApplies from the next group.")
+        Text(verbatim: loc("↑ more words · ↓ fewer\nApplies from the next group."))
             .font(Font.footnote.weight(.semibold))
             .lineSpacing(2)
             .multilineTextAlignment(.leading)

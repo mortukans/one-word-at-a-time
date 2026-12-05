@@ -97,6 +97,7 @@ private struct CategoryLoadedView: View {
 
     @Environment(AppModel.self) private var model
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         ScrollView {
@@ -124,16 +125,16 @@ private struct CategoryLoadedView: View {
         if items.isEmpty {
             EmptyStateView(
                 lottie: TideLottie.paperBoat.rawValue,
-                title: "Nothing here yet.",
-                message: "This genre has no pieces in this version of the app.",
-                buttonTitle: "Back",
+                title: loc("Nothing here yet."),
+                message: loc("This genre has no pieces in this version of the app."),
+                buttonTitle: loc("Back"),
                 action: onBack
             )
             .padding(.top, TideSpace.xl)
             .accessibilityIdentifier("category.empty")
         } else {
             CategoryRows(items: items)
-            Text(verbatim: "Minutes shown at your pace: \(model.preferences.wpm) WPM.")
+            Text(verbatim: loc.fmt("Minutes shown at your pace: %d WPM.", model.preferences.wpm))
                 .font(Font.caption)
                 .foregroundStyle(tide.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -163,13 +164,15 @@ private struct CategoryRows: View {
 private struct CategoryMissingView: View {
     let onBack: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         ScrollView {
             EmptyStateView(
                 lottie: TideLottie.paperBoat.rawValue,
-                title: "This shelf is missing.",
-                message: "That genre could not be found in the built-in library.",
-                buttonTitle: "Back",
+                title: loc("This shelf is missing."),
+                message: loc("That genre could not be found in the built-in library."),
+                buttonTitle: loc("Back"),
                 action: onBack
             )
             .padding(.top, TideSpace.xxl)
@@ -185,10 +188,11 @@ private struct CategoryHeader: View {
     let count: Int
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: "Genre · " + CatalogFormat.piecesLabel(count))
+            Text(verbatim: loc("Genre · ") + "\(count) " + loc.piecesUnit(count))
                 .tideEyebrow(color: tide.primaryText)
             TideHeadline(category.name, size: headlineSize)
                 .minimumScaleFactor(0.5)
@@ -250,19 +254,21 @@ private struct CategoryInitial: View {
 private struct CategorySortMenu: View {
     @Binding var sort: CategorySort
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         Menu {
-            Picker("Sort", selection: $sort) {
+            Picker(loc("Sort"), selection: $sort) {
                 ForEach(CategorySort.allCases) { (option: CategorySort) in
-                    Text(verbatim: option.label)
+                    Text(verbatim: loc(option.label))
                         .tag(option)
                 }
             }
         } label: {
-            Text("Sort")
+            Text(verbatim: loc("Sort"))
                 .font(TideFont.label)
         }
-        .accessibilityLabel(Text(verbatim: "Sort. Current order: \(sort.label)"))
+        .accessibilityLabel(Text(verbatim: loc.fmt("Sort. Current order: %@", loc(sort.label))))
         .accessibilityIdentifier("category.sort")
     }
 }
@@ -293,6 +299,7 @@ private struct CategoryRowBody: View {
     @Environment(AppModel.self) private var model
     @Environment(\.tide) private var tide
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         Group {
@@ -353,7 +360,6 @@ private struct CategoryRowBody: View {
 
     private var metricsText: String {
         let words: Int = model.catalog.wordCount(for: item)
-        let time: String = ReaderTiming.readingTimeLabel(wordCount: words, wpm: model.preferences.wpm)
-        return time + " · " + CatalogFormat.wordsLabel(words)
+        return loc.metrics(wordCount: words, wpm: model.preferences.wpm)
     }
 }

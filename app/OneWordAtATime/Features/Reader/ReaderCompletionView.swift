@@ -313,6 +313,7 @@ private struct ReaderCompletionText: View {
     let alignment: HorizontalAlignment
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     private var textAlignment: TextAlignment {
         return alignment == HorizontalAlignment.leading ? TextAlignment.leading : TextAlignment.center
@@ -320,7 +321,7 @@ private struct ReaderCompletionText: View {
 
     var body: some View {
         VStack(alignment: alignment, spacing: 0) {
-            TideHeadline("The end. For now.", size: headlineSize, color: tide.primaryText)
+            TideHeadline(loc("The end. For now."), size: headlineSize, color: tide.primaryText)
                 .multilineTextAlignment(textAlignment)
                 .accessibilityIdentifier("completion.title")
             Text(verbatim: title)
@@ -347,6 +348,8 @@ private struct ReaderCompletionButtons: View {
     let onReadAgain: () -> Void
     let onBack: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         Group {
             if isCompact {
@@ -366,23 +369,23 @@ private struct ReaderCompletionButtons: View {
     private func readAgain(fullWidth: Bool) -> some View {
         Button(action: onReadAgain) {
             Label {
-                Text(verbatim: "Read again")
+                Text(verbatim: loc("Read again"))
             } icon: {
                 Image(systemName: "arrow.counterclockwise")
                     .accessibilityHidden(true)
             }
         }
         .buttonStyle(TidePrimaryButtonStyle(fullWidth: fullWidth))
-        .accessibilityLabel(Text(verbatim: "Read again"))
+        .accessibilityLabel(Text(verbatim: loc("Read again")))
         .accessibilityIdentifier("completion.again")
     }
 
     private var back: some View {
         Button(action: onBack) {
-            Text(verbatim: "Back to library")
+            Text(verbatim: loc("Back to library"))
         }
         .buttonStyle(TideTextButtonStyle(underlined: true))
-        .accessibilityLabel(Text(verbatim: "Back to library"))
+        .accessibilityLabel(Text(verbatim: loc("Back to library")))
         .accessibilityIdentifier("completion.back")
     }
 }

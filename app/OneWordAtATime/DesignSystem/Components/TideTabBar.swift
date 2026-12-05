@@ -49,6 +49,7 @@ struct TideTabBar: View {
     @Environment(\.tide) private var tide
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
     @Namespace private var capsuleNamespace
 
     init(selection: Binding<AppTab>) {
@@ -76,7 +77,7 @@ struct TideTabBar: View {
         .background(Capsule().fill(pillColor))
         .tideFloatingShadow()
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: "Tabs"))
+        .accessibilityLabel(Text(verbatim: loc("Tabs")))
     }
 
     /// Abyss in light and sepia; `surfaceElevated` in dark.
@@ -110,12 +111,14 @@ private struct TideTabBarItem: View {
     let namespace: Namespace.ID
     let action: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         Button(action: action) {
             content
         }
         .buttonStyle(TidePressScaleStyle())
-        .accessibilityLabel(Text(verbatim: tab.title))
+        .accessibilityLabel(Text(verbatim: loc(tab.title)))
         .accessibilityAddTraits(isSelected ? AccessibilityTraits.isSelected : AccessibilityTraits())
     }
 
@@ -124,7 +127,7 @@ private struct TideTabBarItem: View {
             Image(systemName: tab.systemImage)
                 .font(Font.system(size: 18, weight: .semibold))
             if isSelected && showsLabel {
-                Text(verbatim: tab.title)
+                Text(verbatim: loc(tab.title))
                     .font(Font.system(size: 14, weight: .semibold))
                     .lineLimit(1)
                     .fixedSize()
