@@ -19,7 +19,7 @@ struct SettingsScreen: View {
 
     /// Breathing room under the last row. RootView already insets the stack for the floating
     /// tab bar, so this is only a margin.
-    private static let bottomMargin: CGFloat = TideSpace.xl
+    private static let bottomMargin: CGFloat = 96 // clears the floating tab bar (the stack inset does not reach this scroll view)
 
     init() {
     }

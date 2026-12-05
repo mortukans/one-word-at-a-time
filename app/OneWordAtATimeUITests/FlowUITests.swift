@@ -142,6 +142,11 @@ final class FlowUITests: XCTestCase {
         tap("sheet.theme.sepia")
         sleep(1)
         shot("14-make-it-yours-sepia")
+        // Expand the sheet so Reset is on screen, then reset and close.
+        element("sheet.title").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)))
+        sleep(1)
+        scrollTo("sheet.reset", maxSwipes: 4)
+        shot("14b-make-it-yours-expanded")
         tap("sheet.reset")
         tap("sheet.close")
         XCTAssertEqual(waitFor("reader.wpmValue").label, "250 words per minute")
@@ -177,7 +182,7 @@ final class FlowUITests: XCTestCase {
     /// J3: add a custom text, read it, find it in the library, delete nothing (data-loss check is in unit tests).
     func testAddCustomTextAndLibrary() {
         launch(skipOnboarding: true)
-        app.buttons["Library"].firstMatch.tap()
+        app.buttons["My Library"].firstMatch.tap()
         sleep(1)
         shot("20-library-empty")
         if element("library.empty.add").exists { tap("library.empty.add") } else { tap("library.add") }
@@ -209,6 +214,7 @@ final class FlowUITests: XCTestCase {
         shot("26-settings-middle")
         app.swipeUp()
         shot("27-settings-bottom")
+        app.swipeDown(); app.swipeDown()
         scrollTo("settings.howItWorks")
         tap("settings.howItWorks")
         sleep(1)
