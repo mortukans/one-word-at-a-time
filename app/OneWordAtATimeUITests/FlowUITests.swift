@@ -299,3 +299,53 @@ final class DoneDiagnosticsUITests: XCTestCase {
         report("E Done without playing")
     }
 }
+
+final class DoneDiagnostics2UITests: XCTestCase {
+    private func el(_ app: XCUIApplication, _ id: String) -> XCUIElement {
+        return app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+
+    private func readPauseDone(_ app: XCUIApplication, _ name: String) {
+        XCTAssertTrue(el(app, "discover.hero.read").waitForExistence(timeout: 10))
+        el(app, "discover.hero.read").tap()
+        XCTAssertTrue(el(app, "reader.playPause").waitForExistence(timeout: 10))
+        if el(app, "reader.hintDismiss").exists { el(app, "reader.hintDismiss").tap() }
+        el(app, "reader.playPause").tap(); sleep(4)
+        el(app, "reader.word").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2)
+        let before: String = String(describing: el(app, "reader.word").value ?? "")
+        el(app, "reader.done").tap(); sleep(2)
+        let open: Bool = el(app, "reader.done").exists
+        let after: String = open ? String(describing: el(app, "reader.word").value ?? "") : "-"
+        print("DIAGRESULT \(name): beforeDone=\(before) readerOpen=\(open) after=\(after) keyboards=\(app.keyboards.count) readerDoneCount=\(app.descendants(matching: .any).matching(identifier: "reader.done").count)")
+    }
+
+    func testF_skipOnboardingWithSwipes() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting", "-skipOnboarding"]
+        app.launch()
+        XCTAssertTrue(el(app, "discover.hero.read").waitForExistence(timeout: 10))
+        app.swipeUp(); app.swipeUp(); app.swipeDown(); app.swipeDown()
+        readPauseDone(app, "F skipOnboarding + swipes")
+    }
+
+    func testG_welcomeNoSwipes() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        XCTAssertTrue(el(app, "welcome.start").waitForExistence(timeout: 10))
+        el(app, "welcome.start").tap()
+        readPauseDone(app, "G welcome, no how-it-works, no swipes")
+    }
+
+    func testH_welcomeHowItWorksNoSwipes() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        XCTAssertTrue(el(app, "welcome.how").waitForExistence(timeout: 10))
+        el(app, "welcome.how").tap(); sleep(1)
+        if el(app, "how.close").exists { el(app, "how.close").tap() }
+        sleep(1)
+        el(app, "welcome.start").tap()
+        readPauseDone(app, "H welcome + how-it-works, no swipes")
+    }
+}
