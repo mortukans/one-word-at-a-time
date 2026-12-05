@@ -48,20 +48,32 @@ jobs:
           echo "Using simulator: $NAME"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
-      - name: Build + test
+      - name: Build + unit tests
         working-directory: app
         run: |
-          set -o pipefail
-          xcodebuild test \
-            -project OneWordAtATime.xcodeproj \
-            -scheme OneWordAtATime \
-            -configuration Debug \
-            -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}" \
-            -resultBundlePath "$RUNNER_TEMP/OWAAT.xcresult" \
-            -parallel-testing-enabled NO \
-            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || true
-          grep -E "error:|Test Case .* failed|Executed [0-9]+ tests|\*\* (TEST|BUILD)" "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -150 || true
-          grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/xcodebuild.log"
+          xcodebuild test             -project OneWordAtATime.xcodeproj             -scheme OneWordAtATime             -configuration Debug             -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}"             -derivedDataPath "$RUNNER_TEMP/dd"             -only-testing:OneWordAtATimeTests             -parallel-testing-enabled NO             CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || true
+          grep -E "error:|Test Case .* failed|Executed [0-9]+ tests|[*][*] (TEST|BUILD)" "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -150 || true
+          grep -qF "** TEST SUCCEEDED **" "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: UI tests (journeys + screenshots)
+        working-directory: app
+        env:
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ runner.temp }}/screenshots
+        run: |
+          mkdir -p "$RUNNER_TEMP/screenshots"
+          xcodebuild test             -project OneWordAtATime.xcodeproj             -scheme OneWordAtATime             -configuration Debug             -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}"             -derivedDataPath "$RUNNER_TEMP/dd"             -only-testing:OneWordAtATimeUITests             -resultBundlePath "$RUNNER_TEMP/OWAAT-UI.xcresult"             -parallel-testing-enabled NO             CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/xcodebuild-ui.log" 2>&1 || true
+          grep -E "error:|Test Case .* (failed|passed)|Executed [0-9]+ tests|[*][*] (TEST|BUILD)" "$RUNNER_TEMP/xcodebuild-ui.log" | sort -u | head -150 || true
+          ls "$RUNNER_TEMP/screenshots" | head -60 || true
+          grep -qF "** TEST SUCCEEDED **" "$RUNNER_TEMP/xcodebuild-ui.log"
+
+      - name: Keep screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Keep result bundle + log
         if: always()
@@ -69,7 +81,7 @@ jobs:
         with:
           name: test-results
           path: |
-            ${{ runner.temp }}/OWAAT.xcresult
             ${{ runner.temp }}/xcodebuild.log
+            ${{ runner.temp }}/xcodebuild-ui.log
           retention-days: 7
           if-no-files-found: ignore
