@@ -11,17 +11,18 @@ struct LibraryHeaderView: View {
     let onAdd: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: TideSpace.m) {
-                    TideHeadline("Your library")
+                    TideHeadline(loc("Your library"))
                     addButton
                 }
             } else {
                 HStack(alignment: .center, spacing: TideSpace.m) {
-                    TideHeadline("Your library")
+                    TideHeadline(loc("Your library"))
                     Spacer(minLength: TideSpace.s)
                     addButton
                 }
@@ -35,21 +36,22 @@ struct LibraryHeaderView: View {
             LibraryAddLabel()
         }
         .buttonStyle(TidePressScaleStyle())
-        .accessibilityLabel(Text("Add text"))
-        .accessibilityHint(Text("Opens the editor for a new text"))
+        .accessibilityLabel(Text(verbatim: loc("Add text")))
+        .accessibilityHint(Text(verbatim: loc("Opens the editor for a new text")))
         .accessibilityIdentifier("library.add")
     }
 }
 
 private struct LibraryAddLabel: View {
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         HStack(spacing: TideSpace.s) {
             Image(systemName: "plus")
                 .font(Font.footnote.weight(.bold))
                 .accessibilityHidden(true)
-            Text("Add text")
+            Text(verbatim: loc("Add text"))
                 .font(Font.subheadline.weight(.semibold))
                 .lineLimit(1)
         }
@@ -148,23 +150,24 @@ struct LibraryLoadNotice: View {
     let onDismiss: () -> Void
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpace.s) {
-            Text("Your saved library couldn't be read.")
+            Text(verbatim: loc("Your saved library couldn't be read."))
                 .font(TideFont.label)
                 .foregroundStyle(tide.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text("The file was damaged, so it has been set aside on this iPhone and a fresh library started. The built-in library is untouched.")
+            Text(verbatim: loc("The file was damaged, so it has been set aside on this iPhone and a fresh library started. The built-in library is untouched."))
                 .font(TideFont.meta)
                 .foregroundStyle(tide.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: onDismiss) {
-                Text("Dismiss")
+                Text(verbatim: loc("Dismiss"))
             }
             .buttonStyle(TideTextButtonStyle(underlined: true))
-            .accessibilityHint(Text("Hides this notice"))
+            .accessibilityHint(Text(verbatim: loc("Hides this notice")))
         }
         .padding(TideSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -188,6 +191,8 @@ struct LibraryEmptyView: View {
     let kind: LibraryEmptyKind
     let onAdd: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         VStack(spacing: 0) {
             state
@@ -202,25 +207,25 @@ struct LibraryEmptyView: View {
         switch kind {
         case .noTexts:
             LibraryBoatState(
-                title: "Your words live here.",
-                message: "Paste something worth reading, then make it yours."
+                title: loc("Your words live here."),
+                message: loc("Paste something worth reading, then make it yours.")
             )
         case .noSaved:
             EmptyStateView(
                 lottie: nil,
-                title: "Nothing saved yet.",
-                message: "Bookmark a piece in Discover and it will wait for you here."
+                title: loc("Nothing saved yet."),
+                message: loc("Bookmark a piece in Discover and it will wait for you here.")
             )
         case .noInProgress:
             EmptyStateView(
                 lottie: nil,
-                title: "Nothing in progress.",
-                message: "Start a piece and it will keep your place here."
+                title: loc("Nothing in progress."),
+                message: loc("Start a piece and it will keep your place here.")
             )
         case .noMatches:
             LibraryBoatState(
-                title: "No matches yet.",
-                message: "Try another word."
+                title: loc("No matches yet."),
+                message: loc("Try another word.")
             )
         }
     }
@@ -230,11 +235,11 @@ struct LibraryEmptyView: View {
         switch kind {
         case .noTexts:
             Button(action: onAdd) {
-                Text("Add your first text")
+                Text(verbatim: loc("Add your first text"))
             }
             .buttonStyle(TidePrimaryButtonStyle(fullWidth: false))
             .padding(.top, 28)
-            .accessibilityHint(Text("Opens the editor for a new text"))
+            .accessibilityHint(Text(verbatim: loc("Opens the editor for a new text")))
             .accessibilityIdentifier("library.empty.add")
         case .noSaved:
             EmptyView()

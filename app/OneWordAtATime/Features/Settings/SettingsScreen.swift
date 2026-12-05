@@ -9,6 +9,7 @@ import UIKit
 struct SettingsScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(AppRouter.self) private var router
+    @Environment(Localization.self) private var loc
     @Environment(\.tide) private var tide
     @Environment(\.openURL) private var openURL
 
@@ -52,13 +53,15 @@ struct SettingsScreen: View {
     private var sections: some View {
         VStack(alignment: .leading, spacing: 0) {
             SettingsTitle()
-            SettingsSectionHeader(title: "Reading")
+            SettingsSectionHeader(title: loc("Language"))
+            SettingsLanguageSection(prefs: model.preferences)
+            SettingsSectionHeader(title: loc("Reading"))
             SettingsReadingSection(prefs: model.preferences)
-            SettingsSectionHeader(title: "Appearance")
+            SettingsSectionHeader(title: loc("Appearance"))
             SettingsThemePicker(prefs: model.preferences)
-            SettingsSectionHeader(title: "Your data")
+            SettingsSectionHeader(title: loc("Your data"))
             SettingsDataSection(onDelete: { showDeleteDialog = true })
-            SettingsSectionHeader(title: "About")
+            SettingsSectionHeader(title: loc("About"))
             SettingsAboutSection(
                 versionLabel: AppModel.appVersionLabel,
                 onHowItWorks: { router.push(Route.howItWorks) },
@@ -71,18 +74,18 @@ struct SettingsScreen: View {
     private var withSheets: some View {
         scroll
             .confirmationDialog(
-                Text("Delete all your texts and progress?"),
+                Text(verbatim: loc("Delete all your texts and progress?")),
                 isPresented: $showDeleteDialog,
                 titleVisibility: .visible,
                 actions: {
-                    Button("Delete everything", role: .destructive) {
+                    Button(loc("Delete everything"), role: .destructive) {
                         deleteEverything()
                     }
-                    Button("Cancel", role: .cancel) {
+                    Button(loc("Cancel"), role: .cancel) {
                     }
                 },
                 message: {
-                    Text("Your texts, bookmarks, reading progress and settings will be erased from this iPhone. The built-in library stays. This can't be undone.")
+                    Text(verbatim: loc("Your texts, bookmarks, reading progress and settings will be erased from this iPhone. The built-in library stays. This can't be undone."))
                 }
             )
             .sheet(isPresented: $showAcknowledgements) {
@@ -95,28 +98,28 @@ struct SettingsScreen: View {
     private var withAlerts: some View {
         withSheets
             .alert(
-                Text("Couldn't delete."),
+                Text(verbatim: loc("Couldn't delete.")),
                 isPresented: $showDeleteFailed,
                 actions: {
-                    Button("OK") {
+                    Button(loc("OK")) {
                     }
                 },
                 message: {
-                    Text("Nothing was removed. Your iPhone may be low on storage. Please try again.")
+                    Text(verbatim: loc("Nothing was removed. Your iPhone may be low on storage. Please try again."))
                 }
             )
             .alert(
-                Text("Send feedback by email"),
+                Text(verbatim: loc("Send feedback by email")),
                 isPresented: $showFeedbackFallback,
                 actions: {
-                    Button("Copy address") {
+                    Button(loc("Copy address")) {
                         UIPasteboard.general.string = SettingsLinks.feedbackEmail
                     }
-                    Button("OK", role: .cancel) {
+                    Button(loc("OK"), role: .cancel) {
                     }
                 },
                 message: {
-                    Text(verbatim: "Mail couldn't be opened on this iPhone. Write to " + SettingsLinks.feedbackEmail + ".")
+                    Text(verbatim: loc("Mail couldn't be opened on this iPhone. Write to ") + SettingsLinks.feedbackEmail + ".")
                 }
             )
     }
@@ -177,9 +180,10 @@ private struct SettingsStatusBarBackdrop: View {
 
 private struct SettingsTitle: View {
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
-        Text("Settings")
+        Text(verbatim: loc("Settings"))
             .tideDisplayFont(38, weight: .regular, italic: false, relativeTo: .largeTitle)
             .tracking(TideFont.displayLTracking)
             .foregroundStyle(tide.primaryText)
@@ -249,12 +253,65 @@ private struct SettingsRowValue: View {
     }
 }
 
+// MARK: - Language
+
+private struct SettingsLanguageSection: View {
+    let prefs: Preferences
+
+    var body: some View {
+        TideCard(padding: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(AppLanguage.allCases) { (language: AppLanguage) in
+                    if language != AppLanguage.allCases.first {
+                        SettingsDivider()
+                    }
+                    SettingsLanguageRow(
+                        language: language,
+                        isSelected: prefs.appLanguage == language,
+                        onSelect: { prefs.appLanguage = language }
+                    )
+                }
+            }
+        }
+    }
+}
+
+private struct SettingsLanguageRow: View {
+    let language: AppLanguage
+    let isSelected: Bool
+    let onSelect: () -> Void
+
+    @Environment(\.tide) private var tide
+
+    var body: some View {
+        Button(action: onSelect) {
+            HStack(alignment: .center, spacing: TideSpace.s) {
+                // The language's own name, so it is legible whatever the current UI language.
+                SettingsRowTitle(text: language.endonym)
+                Spacer(minLength: TideSpace.s)
+                Image(systemName: "checkmark")
+                    .font(Font.subheadline.weight(.semibold))
+                    .foregroundStyle(tide.accentText)
+                    .opacity(isSelected ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
+            .modifier(SettingsRowFrame())
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(TidePressScaleStyle())
+        .accessibilityLabel(Text(verbatim: language.endonym))
+        .accessibilityAddTraits(isSelected ? AccessibilityTraits.isSelected : AccessibilityTraits())
+        .accessibilityIdentifier("settings.language.\(language.rawValue)")
+    }
+}
+
 // MARK: - Reading
 
 private struct SettingsReadingSection: View {
     @Bindable var prefs: Preferences
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         TideCard(padding: 0) {
@@ -267,6 +324,8 @@ private struct SettingsReadingSection: View {
                 SettingsDivider()
                 pausesRow
                 SettingsDivider()
+                peekRow
+                SettingsDivider()
                 awakeRow
                 SettingsDivider()
                 SettingsSwipeRow(prefs: prefs)
@@ -276,17 +335,27 @@ private struct SettingsReadingSection: View {
 
     private var pausesRow: some View {
         Toggle(isOn: $prefs.punctuationPauses) {
-            SettingsRowTitle(text: "Punctuation pauses")
+            SettingsRowTitle(text: loc("Punctuation pauses"))
         }
         .tint(tide.accentText)
         .modifier(SettingsRowFrame())
-        .accessibilityHint(Text("Holds a little longer at commas and full stops"))
+        .accessibilityHint(Text(verbatim: loc("Holds a little longer at commas and full stops")))
         .accessibilityIdentifier("settings.punctuationPauses")
+    }
+
+    private var peekRow: some View {
+        Toggle(isOn: $prefs.peekEnabled) {
+            SettingsRowTitle(text: loc("Peek at the full text"))
+        }
+        .tint(tide.accentText)
+        .modifier(SettingsRowFrame())
+        .accessibilityHint(Text(verbatim: loc("Hold the word to see the sentence around it.")))
+        .accessibilityIdentifier("settings.peek")
     }
 
     private var awakeRow: some View {
         Toggle(isOn: $prefs.keepScreenAwake) {
-            SettingsRowTitle(text: "Keep screen awake while playing")
+            SettingsRowTitle(text: loc("Keep screen awake while playing"))
         }
         .tint(tide.accentText)
         .modifier(SettingsRowFrame())
@@ -298,13 +367,14 @@ private struct SettingsSpeedRow: View {
     let prefs: Preferences
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpace.s) {
             HStack(alignment: .firstTextBaseline, spacing: TideSpace.s) {
-                SettingsRowTitle(text: "Default speed")
+                SettingsRowTitle(text: loc("Default speed"))
                 Spacer(minLength: TideSpace.s)
-                SettingsRowValue(text: "\(prefs.wpm) WPM")
+                SettingsRowValue(text: "\(prefs.wpm) \(loc("WPM"))")
             }
             .accessibilityHidden(true)
             slider
@@ -315,8 +385,8 @@ private struct SettingsSpeedRow: View {
     private var slider: some View {
         Slider(value: wpmBinding, in: lowerBound...upperBound, step: step)
             .tint(tide.accentText)
-            .accessibilityLabel(Text("Default speed"))
-            .accessibilityValue(Text(verbatim: "\(prefs.wpm) words per minute"))
+            .accessibilityLabel(Text(verbatim: loc("Default speed")))
+            .accessibilityValue(Text(verbatim: loc.wordsPerMinuteSpoken(prefs.wpm)))
             .accessibilityIdentifier("settings.wpm")
     }
 
@@ -348,40 +418,39 @@ private struct SettingsSpeedRow: View {
 private struct SettingsWordsRow: View {
     @Bindable var prefs: Preferences
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         Stepper(value: $prefs.groupSize, in: ReaderLimits.groupRange) {
             HStack(alignment: .firstTextBaseline, spacing: TideSpace.s) {
-                SettingsRowTitle(text: "Words on screen")
+                SettingsRowTitle(text: loc("Words on screen"))
                 Spacer(minLength: TideSpace.s)
                 SettingsRowValue(text: "\(prefs.groupSize)")
             }
         }
         .modifier(SettingsRowFrame())
-        .accessibilityLabel(Text("Words on screen"))
-        .accessibilityValue(Text(verbatim: spokenValue))
+        .accessibilityLabel(Text(verbatim: loc("Words on screen")))
+        .accessibilityValue(Text(verbatim: loc.wordsOnScreenSpoken(prefs.groupSize)))
         .accessibilityIdentifier("settings.words")
-    }
-
-    private var spokenValue: String {
-        let count: Int = prefs.groupSize
-        return count == 1 ? "1 word on screen" : "\(count) words on screen"
     }
 }
 
 private struct SettingsFontSizeRow: View {
     @Bindable var prefs: Preferences
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpace.s) {
-            SettingsRowTitle(text: "Font size")
+            SettingsRowTitle(text: loc("Font size"))
                 .accessibilityHidden(true)
-            Picker("Font size", selection: $prefs.fontSize) {
+            Picker(loc("Font size"), selection: $prefs.fontSize) {
                 ForEach(ReaderFontSize.allCases) { (size: ReaderFontSize) in
-                    Text(verbatim: size.label).tag(size)
+                    Text(verbatim: loc(size.label)).tag(size)
                 }
             }
             .pickerStyle(.segmented)
-            .accessibilityLabel(Text("Reader font size"))
+            .accessibilityLabel(Text(verbatim: loc("Reader font size")))
             .accessibilityIdentifier("settings.fontSize")
         }
         .modifier(SettingsRowFrame())
@@ -391,16 +460,18 @@ private struct SettingsFontSizeRow: View {
 private struct SettingsSwipeRow: View {
     @Bindable var prefs: Preferences
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpace.s) {
-            SettingsRowTitle(text: "Swipe left means")
+            SettingsRowTitle(text: loc("Swipe left means"))
                 .accessibilityHidden(true)
-            Picker("Swipe left means", selection: $prefs.swipeLeftIsFaster) {
-                Text("Faster").tag(true)
-                Text("Slower").tag(false)
+            Picker(loc("Swipe left means"), selection: $prefs.swipeLeftIsFaster) {
+                Text(verbatim: loc("Faster")).tag(true)
+                Text(verbatim: loc("Slower")).tag(false)
             }
             .pickerStyle(.segmented)
-            .accessibilityLabel(Text("Swipe left means"))
+            .accessibilityLabel(Text(verbatim: loc("Swipe left means")))
             .accessibilityIdentifier("settings.swipeLeft")
         }
         .modifier(SettingsRowFrame())
@@ -413,6 +484,7 @@ private struct SettingsThemePicker: View {
     let prefs: Preferences
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         LazyVGrid(columns: columns, alignment: .center, spacing: TideSpace.s) {
@@ -421,7 +493,7 @@ private struct SettingsThemePicker: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Theme"))
+        .accessibilityLabel(Text(verbatim: loc("Theme")))
         .accessibilityIdentifier("settings.theme")
     }
 
@@ -439,7 +511,7 @@ private struct SettingsThemePicker: View {
             SettingsThemeTile(theme: theme, isSelected: isSelected)
         }
         .buttonStyle(TidePressScaleStyle())
-        .accessibilityLabel(Text(verbatim: theme.label + " theme"))
+        .accessibilityLabel(Text(verbatim: loc(theme.label)))
         .accessibilityAddTraits(isSelected ? AccessibilityTraits.isSelected : AccessibilityTraits())
         .accessibilityIdentifier("settings.theme." + theme.rawValue)
     }
@@ -450,11 +522,12 @@ private struct SettingsThemeTile: View {
     let isSelected: Bool
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(spacing: 6) {
             SettingsThemeSwatch(theme: theme)
-            Text(verbatim: theme.label)
+            Text(verbatim: loc(theme.label))
                 .font(Font.footnote.weight(.semibold))
                 .foregroundStyle(tide.primaryText)
                 .lineLimit(1)
@@ -522,6 +595,7 @@ private struct SettingsDataSection: View {
     let onDelete: () -> Void
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpace.s) {
@@ -533,11 +607,11 @@ private struct SettingsDataSection: View {
     /// The aqua card. Text on water is always `primaryText`.
     private var promise: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("All reading stays on this iPhone.")
+            Text(verbatim: loc("All reading stays on this iPhone."))
                 .tideDisplayFont(22, weight: .regular, italic: false, relativeTo: .title3)
                 .foregroundStyle(tide.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("No account, no tracking, no uploads. Deleting the app removes your texts unless you restore an iOS backup.")
+            Text(verbatim: loc("No account, no tracking, no uploads. Deleting the app removes your texts unless you restore an iOS backup."))
                 .font(Font.subheadline)
                 .foregroundStyle(tide.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -554,7 +628,7 @@ private struct SettingsDataSection: View {
 
     private var deleteButton: some View {
         Button(action: onDelete) {
-            Text("Delete all my texts and progress")
+            Text(verbatim: loc("Delete all my texts and progress"))
                 .font(Font.callout.weight(.semibold))
                 .foregroundStyle(tide.danger)
                 .multilineTextAlignment(.center)
@@ -568,7 +642,7 @@ private struct SettingsDataSection: View {
                 .contentShape(RoundedRectangle(cornerRadius: TideRadius.card, style: .continuous))
         }
         .buttonStyle(TidePressScaleStyle())
-        .accessibilityHint(Text("Asks for confirmation first"))
+        .accessibilityHint(Text(verbatim: loc("Asks for confirmation first")))
         .accessibilityIdentifier("settings.deleteAll")
     }
 }
@@ -582,6 +656,7 @@ private struct SettingsAboutSection: View {
     let onFeedback: () -> Void
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         TideCard(padding: 0) {
@@ -601,7 +676,7 @@ private struct SettingsAboutSection: View {
 
     private var howItWorksRow: some View {
         Button(action: onHowItWorks) {
-            SettingsLinkLabel(title: "How it works", symbol: "arrow.right")
+            SettingsLinkLabel(title: loc("How it works"), symbol: "arrow.right")
         }
         .buttonStyle(TidePressScaleStyle())
         .accessibilityIdentifier("settings.howItWorks")
@@ -609,15 +684,15 @@ private struct SettingsAboutSection: View {
 
     private var privacyRow: some View {
         Link(destination: SettingsLinks.privacyPolicyURL) {
-            SettingsLinkLabel(title: "Privacy policy", symbol: "arrow.up.right")
+            SettingsLinkLabel(title: loc("Privacy policy"), symbol: "arrow.up.right")
         }
-        .accessibilityHint(Text("Opens in your browser"))
+        .accessibilityHint(Text(verbatim: loc("Opens in your browser")))
         .accessibilityIdentifier("settings.privacy")
     }
 
     private var acknowledgementsRow: some View {
         Button(action: onAcknowledgements) {
-            SettingsLinkLabel(title: "Acknowledgements", symbol: "arrow.right")
+            SettingsLinkLabel(title: loc("Acknowledgements"), symbol: "arrow.right")
         }
         .buttonStyle(TidePressScaleStyle())
         .accessibilityIdentifier("settings.acknowledgements")
@@ -625,16 +700,16 @@ private struct SettingsAboutSection: View {
 
     private var feedbackRow: some View {
         Button(action: onFeedback) {
-            SettingsLinkLabel(title: "Send feedback", symbol: "arrow.up.right")
+            SettingsLinkLabel(title: loc("Send feedback"), symbol: "arrow.up.right")
         }
         .buttonStyle(TidePressScaleStyle())
-        .accessibilityHint(Text("Opens an email to the developer"))
+        .accessibilityHint(Text(verbatim: loc("Opens an email to the developer")))
         .accessibilityIdentifier("settings.feedback")
     }
 
     private var versionRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: TideSpace.s) {
-            SettingsRowTitle(text: "Version")
+            SettingsRowTitle(text: loc("Version"))
             Spacer(minLength: TideSpace.s)
             Text(verbatim: versionLabel)
                 .font(Font.subheadline)
@@ -673,6 +748,7 @@ struct SettingsAcknowledgementsView: View {
     let onDone: () -> Void
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         ScrollView {
@@ -680,11 +756,11 @@ struct SettingsAcknowledgementsView: View {
                 header
                 SettingsAcknowledgementCard(
                     title: "lottie-ios",
-                    detail: "Plays the app's animations. Copyright Airbnb, Inc. Licensed under the Apache License, Version 2.0."
+                    detail: loc("Plays the app's animations. Copyright Airbnb, Inc. Licensed under the Apache License, Version 2.0.")
                 )
                 SettingsAcknowledgementCard(
-                    title: "The built-in library",
-                    detail: "Every bundled text is an original work written for One Word at a Time. None is an excerpt, translation or adaptation of an existing work. See LICENSE_ORIGINAL_CONTENT.md in the project repository."
+                    title: loc("The built-in library"),
+                    detail: loc("Every English text is an original work written for One Word at a Time. The Latvian and Russian starter texts are works in the public domain, credited to their authors or marked as traditional. See LICENSE_ORIGINAL_CONTENT.md in the project repository.")
                 )
             }
             .padding(.horizontal, TideSpace.screenMargin)
@@ -709,7 +785,7 @@ struct SettingsAcknowledgementsView: View {
     }
 
     private var title: some View {
-        Text("Acknowledgements")
+        Text(verbatim: loc("Acknowledgements"))
             .tideDisplayFont(28, weight: .regular, italic: false, relativeTo: .title)
             .foregroundStyle(tide.primaryText)
             .fixedSize(horizontal: false, vertical: true)
@@ -718,7 +794,7 @@ struct SettingsAcknowledgementsView: View {
 
     private var doneButton: some View {
         Button(action: onDone) {
-            Text("Done")
+            Text(verbatim: loc("Done"))
         }
         .buttonStyle(TideTextButtonStyle())
         .accessibilityIdentifier("settings.acknowledgements.done")

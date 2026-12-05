@@ -20,6 +20,8 @@ final class Preferences {
         static let onboardingSeen = "pref.onboardingSeen"
         static let swipeLeftIsFaster = "pref.swipeLeftIsFaster"
         static let readerHintSeen = "pref.readerHintSeen"
+        static let appLanguage = "pref.appLanguage"
+        static let peekEnabled = "pref.peekEnabled"
     }
 
     private let defaults: UserDefaults
@@ -33,6 +35,8 @@ final class Preferences {
     private var storedOnboardingSeen: Bool = false
     private var storedSwipeLeftIsFaster: Bool = true
     private var storedReaderHintSeen: Bool = false
+    private var storedAppLanguage: AppLanguage = AppLanguage.en
+    private var storedPeekEnabled: Bool = true
 
     var wpm: Int {
         get { return storedWPM }
@@ -128,6 +132,28 @@ final class Preferences {
         }
     }
 
+    /// UI language and the language of the browsable content. Persisted; not cleared by resets.
+    var appLanguage: AppLanguage {
+        get { return storedAppLanguage }
+        set {
+            if newValue != storedAppLanguage {
+                storedAppLanguage = newValue
+            }
+            defaults.set(newValue.rawValue, forKey: Keys.appLanguage)
+        }
+    }
+
+    /// Hold-to-peek: press and hold the word to reveal the surrounding sentence. Default true.
+    var peekEnabled: Bool {
+        get { return storedPeekEnabled }
+        set {
+            if newValue != storedPeekEnabled {
+                storedPeekEnabled = newValue
+            }
+            defaults.set(newValue, forKey: Keys.peekEnabled)
+        }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
 
@@ -158,6 +184,15 @@ final class Preferences {
         if let value = defaults.object(forKey: Keys.readerHintSeen) as? Bool {
             storedReaderHintSeen = value
         }
+        if let raw = defaults.string(forKey: Keys.appLanguage), let value = AppLanguage(rawValue: raw) {
+            storedAppLanguage = value
+        } else {
+            // First launch: start in the device's language when it is one we support.
+            storedAppLanguage = AppLanguage.deviceDefault
+        }
+        if let value = defaults.object(forKey: Keys.peekEnabled) as? Bool {
+            storedPeekEnabled = value
+        }
     }
 
     /// wpm 250, group 1, font medium, theme system, pauses on, awake on, swipeLeftIsFaster true.
@@ -170,6 +205,7 @@ final class Preferences {
         punctuationPauses = true
         keepScreenAwake = true
         swipeLeftIsFaster = true
+        peekEnabled = true
     }
 
     /// Everything, including `onboardingSeen = false` and `readerHintSeen = false`.

@@ -9,6 +9,7 @@ struct LibraryScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(AppRouter.self) private var router
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     @State private var filter: LibraryFilter = LibraryFilter.myTexts
     @State private var query: String = ""
@@ -103,7 +104,7 @@ struct LibraryScreen: View {
         .scrollContentBackground(.hidden)
         .background(tide.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.immediately)
-        .searchable(text: $query, prompt: Text("Search your texts"))
+        .searchable(text: $query, prompt: Text(verbatim: loc("Search your texts")))
         // No bar title: the screen's own "Your library" headline is the title.
         .navigationTitle(Text(verbatim: ""))
         .navigationBarTitleDisplayMode(.inline)
@@ -113,19 +114,19 @@ struct LibraryScreen: View {
     private var withDialogs: some View {
         list
             .alert(
-                Text("Rename"),
+                Text(verbatim: loc("Rename")),
                 isPresented: $showRename,
                 actions: {
-                    TextField("Title", text: $renameDraft)
-                    Button("Cancel", role: .cancel) {
+                    TextField(loc("Title"), text: $renameDraft)
+                    Button(loc("Cancel"), role: .cancel) {
                         renameTarget = nil
                     }
-                    Button("Save") {
+                    Button(loc("Save")) {
                         commitRename()
                     }
                 },
                 message: {
-                    Text("Renaming keeps your place in the text.")
+                    Text(verbatim: loc("Renaming keeps your place in the text."))
                 }
             )
             .confirmationDialog(
@@ -133,15 +134,15 @@ struct LibraryScreen: View {
                 isPresented: $showDelete,
                 titleVisibility: .visible,
                 actions: {
-                    Button("Delete", role: .destructive) {
+                    Button(loc("Delete"), role: .destructive) {
                         confirmDelete()
                     }
-                    Button("Cancel", role: .cancel) {
+                    Button(loc("Cancel"), role: .cancel) {
                         deleteTarget = nil
                     }
                 },
                 message: {
-                    Text("This removes the text and its reading progress from this iPhone.")
+                    Text(verbatim: loc("This removes the text and its reading progress from this iPhone."))
                 }
             )
             .sheet(item: $shareItem) { (item: LibraryShareItem) in
@@ -156,7 +157,7 @@ struct LibraryScreen: View {
                 Text(verbatim: errorTitle),
                 isPresented: $showError,
                 actions: {
-                    Button("OK") {
+                    Button(loc("OK")) {
                     }
                 },
                 message: {
@@ -182,7 +183,7 @@ struct LibraryScreen: View {
                 .libraryPlainRow()
         }
         if isSearching {
-            Text("In your texts")
+            Text(verbatim: loc("In your texts"))
                 .tideEyebrow()
                 .libraryPlainRow(top: TideSpace.s, bottom: 2)
         } else {
@@ -192,13 +193,13 @@ struct LibraryScreen: View {
     }
 
     private var filterPicker: some View {
-        Picker("Filter", selection: $filter) {
+        Picker(loc("Filter"), selection: $filter) {
             ForEach(LibraryFilter.allCases) { (option: LibraryFilter) in
-                Text(verbatim: option.label).tag(option)
+                Text(verbatim: loc(option.label)).tag(option)
             }
         }
         .pickerStyle(.segmented)
-        .accessibilityLabel(Text("Filter"))
+        .accessibilityLabel(Text(verbatim: loc("Filter")))
         .accessibilityIdentifier("library.filter")
     }
 
@@ -213,7 +214,7 @@ struct LibraryScreen: View {
                 rowView(row)
             }
             if showsSwipeHint {
-                Text("Swipe a text for Rename, Edit and Delete. Everything here stays on this iPhone.")
+                Text(verbatim: loc("Swipe a text for Rename, Edit and Delete. Everything here stays on this iPhone."))
                     .font(Font.caption)
                     .foregroundStyle(tide.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -242,7 +243,7 @@ struct LibraryScreen: View {
         }
         .buttonStyle(TidePressScaleStyle())
         .accessibilityLabel(Text(verbatim: row.spokenLabel))
-        .accessibilityHint(Text("Opens the reader"))
+        .accessibilityHint(Text(verbatim: loc("Opens the reader")))
         .accessibilityIdentifier("library.text." + text.title)
         .libraryPlainRow()
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -261,19 +262,19 @@ struct LibraryScreen: View {
         Button {
             askDelete(text)
         } label: {
-            Label("Delete", systemImage: "trash")
+            Label(loc("Delete"), systemImage: "trash")
         }
         .tint(LibraryScreen.swipeDanger)
         Button {
             edit(text)
         } label: {
-            Label("Edit", systemImage: "pencil")
+            Label(loc("Edit"), systemImage: "pencil")
         }
         .tint(LibraryScreen.swipeAccent)
         Button {
             beginRename(text)
         } label: {
-            Label("Rename", systemImage: "character.cursor.ibeam")
+            Label(loc("Rename"), systemImage: "character.cursor.ibeam")
         }
         .tint(LibraryScreen.swipeNeutral)
     }
@@ -283,13 +284,13 @@ struct LibraryScreen: View {
         Button {
             open(text)
         } label: {
-            Label("Open", systemImage: "play.fill")
+            Label(loc("Open"), systemImage: "play.fill")
         }
         .tint(LibraryScreen.swipeAccent)
         Button {
             shareItem = LibraryShareItem(text: text.body)
         } label: {
-            Label("Share", systemImage: "square.and.arrow.up")
+            Label(loc("Share"), systemImage: "square.and.arrow.up")
         }
         .tint(LibraryScreen.swipeNeutral)
     }
@@ -299,26 +300,26 @@ struct LibraryScreen: View {
         Button {
             open(text)
         } label: {
-            Label("Open", systemImage: "play")
+            Label(loc("Open"), systemImage: "play")
         }
         Button {
             beginRename(text)
         } label: {
-            Label("Rename", systemImage: "character.cursor.ibeam")
+            Label(loc("Rename"), systemImage: "character.cursor.ibeam")
         }
         Button {
             edit(text)
         } label: {
-            Label("Edit", systemImage: "pencil")
+            Label(loc("Edit"), systemImage: "pencil")
         }
         ShareLink(item: text.body) {
-            Label("Share", systemImage: "square.and.arrow.up")
+            Label(loc("Share"), systemImage: "square.and.arrow.up")
         }
         Divider()
         Button(role: .destructive) {
             askDelete(text)
         } label: {
-            Label("Delete", systemImage: "trash")
+            Label(loc("Delete"), systemImage: "trash")
         }
     }
 
@@ -332,7 +333,7 @@ struct LibraryScreen: View {
         }
         .buttonStyle(TidePressScaleStyle())
         .accessibilityLabel(Text(verbatim: row.spokenLabel))
-        .accessibilityHint(Text("Opens the piece"))
+        .accessibilityHint(Text(verbatim: loc("Opens the piece")))
         .accessibilityIdentifier("library.item." + item.id)
         .libraryPlainRow()
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -349,7 +350,7 @@ struct LibraryScreen: View {
             Button {
                 removeFromSaved(item)
             } label: {
-                Label("Remove from saved", systemImage: "bookmark.slash")
+                Label(loc("Remove from saved"), systemImage: "bookmark.slash")
             }
             .tint(LibraryScreen.swipeNeutral)
         }
@@ -360,13 +361,13 @@ struct LibraryScreen: View {
         Button {
             openItem(item)
         } label: {
-            Label("Open", systemImage: "book")
+            Label(loc("Open"), systemImage: "book")
         }
         if model.library.isBookmarked(item.id) {
             Button {
                 removeFromSaved(item)
             } label: {
-                Label("Remove from saved", systemImage: "bookmark.slash")
+                Label(loc("Remove from saved"), systemImage: "bookmark.slash")
             }
         }
     }
@@ -413,7 +414,7 @@ struct LibraryScreen: View {
             return
         }
         if TextValidation.characterCount(newTitle) > ReaderLimits.maxTitleCharacters {
-            presentError(title: "That title is too long.", message: "Titles can be up to 100 characters.")
+            presentError(title: loc("That title is too long."), message: loc("Titles can be up to 100 characters."))
             return
         }
         guard let current: UserText = model.library.text(id: target.id) else {
@@ -432,8 +433,8 @@ struct LibraryScreen: View {
     }
 
     private var deleteDialogTitle: String {
-        let title: String = deleteTarget?.title ?? "this text"
-        return "Delete “\(title)”?"
+        let title: String = deleteTarget?.title ?? loc("this text")
+        return loc.fmt("Delete “%@”?", title)
     }
 
     private func confirmDelete() {
@@ -452,7 +453,7 @@ struct LibraryScreen: View {
 
     private func presentSaveError() {
         reportedError = model.library.lastError
-        presentError(title: "Couldn't save.", message: "Your iPhone may be low on storage.")
+        presentError(title: loc("Couldn't save."), message: loc("Your iPhone may be low on storage."))
     }
 
     /// Failures of the store's non-throwing operations (bookmarks, last-opened dates) only show
@@ -466,7 +467,7 @@ struct LibraryScreen: View {
             return
         }
         reportedError = failure
-        presentError(title: "Couldn't save.", message: "Your iPhone may be low on storage.")
+        presentError(title: loc("Couldn't save."), message: loc("Your iPhone may be low on storage."))
     }
 
     /// Waits a moment so an alert or dialog that is still closing does not swallow this one.

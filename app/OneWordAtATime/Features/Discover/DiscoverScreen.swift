@@ -71,6 +71,7 @@ enum DiscoverSort: String, CaseIterable, Identifiable {
 struct DiscoverScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(AppRouter.self) private var router
+    @Environment(Localization.self) private var loc
     @Environment(\.tide) private var tide
 
     @State private var query: String = ""
@@ -92,7 +93,7 @@ struct DiscoverScreen: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .background(tide.background.ignoresSafeArea())
-        .navigationTitle("Discover")
+        .navigationTitle(loc("Discover"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // The headline below is the visible title; "Discover" stays the back-button label.
@@ -114,12 +115,15 @@ struct DiscoverScreen: View {
         .task(id: query) {
             await runSearch()
         }
-        .alert("This piece could not be opened.", isPresented: $showsOpenError) {
-            Button("OK", role: .cancel) {}
+        .alert(loc("This piece could not be opened."), isPresented: $showsOpenError) {
+            Button(loc("OK"), role: .cancel) {}
         } message: {
-            Text("Please try another one.")
+            Text(verbatim: loc("Please try another one."))
         }
     }
+
+    /// Active content language code ("en", "lv", "ru").
+    private var lang: String { loc.language.catalogCode }
 
     // MARK: Content
 
@@ -145,10 +149,10 @@ struct DiscoverScreen: View {
         heroSection
         DiscoverLittleSomething(items: littleSomethingItems)
             .padding(.top, TideSpace.xxl)
-        DiscoverGenres(categories: model.catalog.categories, onOpen: openCategory)
+        DiscoverGenres(categories: model.catalog.categories(language: lang), onOpen: openCategory)
             .padding(.top, TideSpace.xxl)
         DiscoverAllReads(
-            items: sort.apply(to: model.catalog.items, catalog: model.catalog),
+            items: sort.apply(to: model.catalog.items(language: lang), catalog: model.catalog),
             sort: $sort,
             showsAll: $showsAllReads
         )
@@ -184,15 +188,15 @@ struct DiscoverScreen: View {
     }
 
     private var heroItem: CatalogItem? {
-        if let featured: CatalogItem = model.catalog.featured.first {
+        if let featured: CatalogItem = model.catalog.featured(language: lang).first {
             return featured
         }
-        return model.catalog.items.first
+        return model.catalog.items(language: lang).first
     }
 
     private var littleSomethingItems: [CatalogItem] {
         let day: Int = CatalogRepository.dayIndex()
-        return model.catalog.littleSomething(day: day, count: 4)
+        return model.catalog.littleSomething(day: day, count: 4, language: lang)
     }
 
     // MARK: Actions
@@ -254,7 +258,7 @@ struct DiscoverScreen: View {
         if Task.isCancelled {
             return
         }
-        results = model.catalog.search(needle)
+        results = model.catalog.search(needle, language: lang)
         searchedQuery = needle
     }
 }

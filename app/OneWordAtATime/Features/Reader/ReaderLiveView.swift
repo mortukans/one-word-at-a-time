@@ -33,6 +33,7 @@ struct ReaderLiveView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(Localization.self) private var loc
 
     @State private var controlsVisible: Bool = true
     @State private var interactionCount: Int = 0
@@ -45,6 +46,8 @@ struct ReaderLiveView: View {
     /// True after "Read again" until the reader is played or moved: leaving in that state must
     /// not overwrite the saved "completed" record with an empty one.
     @State private var keepsCompletionRecord: Bool = false
+    /// Non-nil while the hold-to-peek passage is on screen.
+    @State private var peekPassage: PeekPassage? = nil
 
     // MARK: Body
 
@@ -101,19 +104,19 @@ struct ReaderLiveView: View {
                 .tideTheme(preferences.theme)
             }
             .confirmationDialog(
-                Text(verbatim: "Start again from the first word?"),
+                Text(verbatim: loc("Start again from the first word?")),
                 isPresented: $isRestartConfirmPresented,
                 titleVisibility: .visible
             ) {
                 Button(role: .destructive) {
                     restartNow()
                 } label: {
-                    Text(verbatim: "Restart")
+                    Text(verbatim: loc("Restart"))
                 }
                 Button(role: .cancel) {
                     noteInteraction()
                 } label: {
-                    Text(verbatim: "Cancel")
+                    Text(verbatim: loc("Cancel"))
                 }
             }
     }
@@ -156,10 +159,13 @@ struct ReaderLiveView: View {
                 swipeLeftIsFaster: preferences.swipeLeftIsFaster,
                 spokenWords: session.words.joined(separator: " "),
                 isPlaying: session.state == ReaderState.playing,
+                peekEnabled: preferences.peekEnabled,
                 onTap: { togglePlay() },
                 onAxisLocked: { (axis: ReaderDragAxis) in axisLocked(axis) },
                 onSteps: { (steps: ReaderDragSteps) in applyDragSteps(steps) },
-                onDragEnded: { dragEnded() }
+                onDragEnded: { dragEnded() },
+                onPeekBegin: { peekBegin() },
+                onPeekEnd: { peekEnd() }
             )
             .ignoresSafeArea()
             .zIndex(0)
@@ -176,6 +182,11 @@ struct ReaderLiveView: View {
             // testing, so a tap on Done / play never falls through to the tap-to-pause layer.
             controls
                 .zIndex(1)
+            if let passage: PeekPassage = peekPassage {
+                ReaderPeekOverlay(passage: passage, fontSize: preferences.fontSize)
+                    .transition(.opacity)
+                    .zIndex(2)
+            }
         }
     }
 
@@ -441,6 +452,32 @@ struct ReaderLiveView: View {
         updateIdleTimer()
         showControls()
         isAdjustPresented = true
+        noteInteraction()
+    }
+
+    // MARK: Hold to peek
+
+    /// The word is held: pause playback and reveal the surrounding sentence(s).
+    private func peekBegin() {
+        if session.state == ReaderState.playing {
+            session.pause()
+        }
+        let passage: PeekPassage = session.peekPassage()
+        guard !passage.words.isEmpty else { return }
+        TideHaptics.lightImpact()
+        withAnimation(TideMotion.controls) {
+            peekPassage = passage
+        }
+        dismissHint()
+        noteInteraction()
+    }
+
+    /// The finger lifted: dismiss the passage. Playback does not resume on its own.
+    private func peekEnd() {
+        guard peekPassage != nil else { return }
+        withAnimation(TideMotion.controls) {
+            peekPassage = nil
+        }
         noteInteraction()
     }
 

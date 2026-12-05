@@ -12,17 +12,28 @@ struct ReaderGestureLayer: View {
     /// The visible words joined by spaces (the accessibility label).
     let spokenWords: String
     let isPlaying: Bool
+    /// Hold-to-peek is available (user preference).
+    let peekEnabled: Bool
     let onTap: () -> Void
     let onAxisLocked: (ReaderDragAxis) -> Void
     let onSteps: (ReaderDragSteps) -> Void
     /// Called when a drag that had locked an axis ends or is cancelled.
     let onDragEnded: () -> Void
+    /// A press that is held still past the threshold: reveal the surrounding text.
+    let onPeekBegin: () -> Void
+    /// The peek press ended (finger lifted or gesture cancelled).
+    let onPeekEnd: () -> Void
+
+    /// How long a still touch must be held before the peek passage appears.
+    static let peekHoldSeconds: Double = 0.32
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var interpreter: ReaderDragInterpreter = ReaderDragInterpreter()
     @State private var rippleTrigger: Int = 0
     @State private var ripplePoint: CGPoint = CGPoint.zero
+    @State private var peekTask: Task<Void, Never>? = nil
+    @State private var peekActive: Bool = false
     @GestureState private var isTouching: Bool = false
 
     var body: some View {
@@ -33,7 +44,11 @@ struct ReaderGestureLayer: View {
                 ReaderRippleView(trigger: rippleTrigger, point: ripplePoint)
             }
             .onChange(of: isTouching) { _, touching in
-                if !touching {
+                if touching {
+                    startPeekCountdown()
+                } else {
+                    cancelPeekCountdown()
+                    endPeekIfActive()
                     finishIfCancelled()
                 }
             }
@@ -62,6 +77,9 @@ struct ReaderGestureLayer: View {
     }
 
     private func handleChanged(_ value: DragGesture.Value) {
+        // While the peek passage is showing, the press is a hold: ignore travel entirely.
+        if peekActive { return }
+
         var working: ReaderDragInterpreter = interpreter
         if !working.isActive {
             working.begin(startX: value.startLocation.x, swipeLeftIsFaster: swipeLeftIsFaster)
@@ -72,6 +90,8 @@ struct ReaderGestureLayer: View {
         interpreter = working
 
         if axisBefore != axisAfter {
+            // The touch is travelling: it is a swipe, not a hold.
+            cancelPeekCountdown()
             onAxisLocked(axisAfter)
         }
         if !steps.isEmpty {
@@ -80,6 +100,13 @@ struct ReaderGestureLayer: View {
     }
 
     private func handleEnded(_ value: DragGesture.Value) {
+        // A peek was showing: lifting the finger just closes it (handled on isTouching=false).
+        // Do not let this release read as a tap (which would toggle playback).
+        if peekActive {
+            interpreter.end()
+            return
+        }
+
         var working: ReaderDragInterpreter = interpreter
         if !working.isActive {
             working.begin(startX: value.startLocation.x, swipeLeftIsFaster: swipeLeftIsFaster)
@@ -106,6 +133,33 @@ struct ReaderGestureLayer: View {
         } else if axisAfter != ReaderDragAxis.undecided {
             onDragEnded()
         }
+    }
+
+    // MARK: Hold to peek
+
+    private func startPeekCountdown() {
+        guard peekEnabled, !peekActive else { return }
+        peekTask?.cancel()
+        peekTask = Task { @MainActor in
+            let nanoseconds: UInt64 = UInt64(ReaderGestureLayer.peekHoldSeconds * 1_000_000_000)
+            try? await Task.sleep(nanoseconds: nanoseconds)
+            if Task.isCancelled { return }
+            // Still a motionless press? (A swipe cancels this task before it fires.)
+            guard isTouching, interpreter.axis == ReaderDragAxis.undecided else { return }
+            peekActive = true
+            onPeekBegin()
+        }
+    }
+
+    private func cancelPeekCountdown() {
+        peekTask?.cancel()
+        peekTask = nil
+    }
+
+    private func endPeekIfActive() {
+        guard peekActive else { return }
+        peekActive = false
+        onPeekEnd()
     }
 
     /// The system can take a touch away without calling `onEnded` (an alert, a system gesture).

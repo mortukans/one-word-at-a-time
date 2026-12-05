@@ -67,6 +67,7 @@ private struct CatalogRowFace: View {
     @Environment(AppModel.self) private var model
     @Environment(\.tide) private var tide
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(spacing: 0) {
@@ -119,7 +120,8 @@ private struct CatalogRowFace: View {
 
     private var metaText: String {
         let category: String = CatalogFormat.categoryName(for: item, model: model)
-        let time: String = CatalogFormat.readingTime(for: item, model: model)
+        let words: Int = model.catalog.wordCount(for: item)
+        let time: String = loc.readingTimeLabel(wordCount: words, wpm: model.preferences.wpm)
         return category + " · " + time
     }
 }

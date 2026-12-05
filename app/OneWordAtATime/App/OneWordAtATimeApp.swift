@@ -26,6 +26,7 @@ struct OneWordAtATimeApp: App {
             RootView()
                 .environment(model)
                 .environment(router)
+                .environment(model.localization)
         }
     }
 }

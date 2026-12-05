@@ -12,22 +12,24 @@ struct ReaderAdjustSheet: View {
     let onClose: () -> Void
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 ReaderSheetHeader(onClose: onClose)
                 ReaderSheetSpeedCard(wpm: session.wpm, onChange: { (value: Int) in setWPM(value) })
-                ReaderSheetSection(title: "Words on screen") {
+                ReaderSheetSection(title: loc("Words on screen")) {
                     ReaderSheetWordsPicker(selected: session.groupSize, onPick: { (value: Int) in setGroupSize(value) })
                 }
-                ReaderSheetSection(title: "Theme") {
+                ReaderSheetSection(title: loc("Theme")) {
                     ReaderSheetThemePicker(selected: preferences.theme, onPick: { (theme: ReaderTheme) in setTheme(theme) })
                 }
-                ReaderSheetSection(title: "Font size") {
+                ReaderSheetSection(title: loc("Font size")) {
                     ReaderSheetFontPicker(selected: preferences.fontSize, onPick: { (size: ReaderFontSize) in setFontSize(size) })
                 }
                 ReaderSheetPausesToggle(isOn: preferences.punctuationPauses, onChange: { (isOn: Bool) in setPunctuationPauses(isOn) })
+                ReaderSheetPeekToggle(isOn: preferences.peekEnabled, onChange: { (isOn: Bool) in setPeekEnabled(isOn) })
                 ReaderSheetResetButton(action: { resetToDefaults() })
             }
             .padding(.horizontal, TideSpace.screenMargin)
@@ -46,6 +48,10 @@ struct ReaderAdjustSheet: View {
     private func setPunctuationPauses(_ isOn: Bool) {
         preferences.punctuationPauses = isOn
         session.setPunctuationPauses(isOn)
+    }
+
+    private func setPeekEnabled(_ isOn: Bool) {
+        preferences.peekEnabled = isOn
     }
 
     private func setWPM(_ value: Int) {
@@ -79,12 +85,14 @@ struct ReaderAdjustSheet: View {
 private struct ReaderSheetHeader: View {
     let onClose: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         HStack(alignment: .center, spacing: TideSpace.m) {
-            TideHeadline("Make it yours", size: 32)
+            TideHeadline(loc("Make it yours"), size: 32)
                 .accessibilityIdentifier("sheet.title")
             Spacer(minLength: TideSpace.s)
-            TideRoundIconButton(systemName: "xmark", label: "Close", action: onClose)
+            TideRoundIconButton(systemName: "xmark", label: loc("Close"), action: onClose)
                 .accessibilityIdentifier("sheet.close")
         }
     }
@@ -98,6 +106,7 @@ private struct ReaderSheetSpeedCard: View {
     let onChange: (Int) -> Void
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     private var sliderValue: Binding<Double> {
         let current: Double = Double(wpm)
@@ -119,7 +128,7 @@ private struct ReaderSheetSpeedCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: TideSpace.xs) {
-                Text(verbatim: "Speed")
+                Text(verbatim: loc("Speed"))
                     .font(Font.footnote.weight(.semibold))
                     .foregroundStyle(tide.primaryText)
                     .accessibilityHidden(true)
@@ -128,9 +137,9 @@ private struct ReaderSheetSpeedCard: View {
                     .font(TideFont.display(40, weight: .regular))
                     .monospacedDigit()
                     .foregroundStyle(tide.primaryText)
-                    .accessibilityLabel(Text(verbatim: ReaderFormat.wpmSpoken(wpm)))
+                    .accessibilityLabel(Text(verbatim: loc.wordsPerMinuteSpoken(wpm)))
                     .accessibilityIdentifier("sheet.wpmValue")
-                Text(verbatim: "WPM")
+                Text(verbatim: loc("WPM"))
                     .font(Font.footnote.weight(.bold))
                     .foregroundStyle(tide.primaryText)
                     .accessibilityHidden(true)
@@ -138,8 +147,8 @@ private struct ReaderSheetSpeedCard: View {
             Slider(value: sliderValue, in: sliderRange, step: Double(ReaderLimits.wpmStep))
                 .tint(tide.primaryText)
                 .frame(minHeight: TideLayout.touchMin)
-                .accessibilityLabel(Text(verbatim: "Speed"))
-                .accessibilityValue(Text(verbatim: ReaderFormat.wpmSpoken(wpm)))
+                .accessibilityLabel(Text(verbatim: loc("Speed")))
+                .accessibilityValue(Text(verbatim: loc.wordsPerMinuteSpoken(wpm)))
                 .accessibilityIdentifier("sheet.wpmSlider")
         }
         .padding(.horizontal, 18)
@@ -183,6 +192,8 @@ private struct ReaderSheetWordsPicker: View {
     let selected: Int
     let onPick: (Int) -> Void
 
+    @Environment(Localization.self) private var loc
+
     private static let options: [Int] = Array(ReaderLimits.groupRange)
 
     var body: some View {
@@ -192,15 +203,15 @@ private struct ReaderSheetWordsPicker: View {
                     text: "\(count)",
                     pointSize: 22,
                     isSelected: count == selected,
-                    spokenLabel: ReaderFormat.wordsSpoken(count),
+                    spokenLabel: loc.wordsOnScreenSpoken(count),
                     identifier: "sheet.words.\(count)",
                     action: { onPick(count) }
                 )
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: "Words on screen"))
-        .accessibilityValue(Text(verbatim: ReaderFormat.wordsSpoken(selected)))
+        .accessibilityLabel(Text(verbatim: loc("Words on screen")))
+        .accessibilityValue(Text(verbatim: loc.wordsOnScreenSpoken(selected)))
     }
 }
 
@@ -210,6 +221,8 @@ private struct ReaderSheetFontPicker: View {
     let selected: ReaderFontSize
     let onPick: (ReaderFontSize) -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         HStack(spacing: TideSpace.s) {
             ForEach(ReaderFontSize.allCases) { (size: ReaderFontSize) in
@@ -217,15 +230,15 @@ private struct ReaderSheetFontPicker: View {
                     text: "Aa",
                     pointSize: ReaderSheetFontPicker.samplePointSize(size),
                     isSelected: size == selected,
-                    spokenLabel: size.label,
+                    spokenLabel: loc(size.label),
                     identifier: "sheet.font.\(size.rawValue)",
                     action: { onPick(size) }
                 )
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: "Font size"))
-        .accessibilityValue(Text(verbatim: selected.label))
+        .accessibilityLabel(Text(verbatim: loc("Font size")))
+        .accessibilityValue(Text(verbatim: loc(selected.label)))
     }
 
     private static func samplePointSize(_ size: ReaderFontSize) -> CGFloat {
@@ -283,6 +296,8 @@ private struct ReaderSheetThemePicker: View {
     let selected: ReaderTheme
     let onPick: (ReaderTheme) -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         HStack(spacing: TideSpace.s) {
             ForEach(ReaderTheme.allCases) { (theme: ReaderTheme) in
@@ -294,8 +309,8 @@ private struct ReaderSheetThemePicker: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: "Theme"))
-        .accessibilityValue(Text(verbatim: selected.label))
+        .accessibilityLabel(Text(verbatim: loc("Theme")))
+        .accessibilityValue(Text(verbatim: loc(selected.label)))
     }
 }
 
@@ -306,6 +321,7 @@ private struct ReaderSheetThemeButton: View {
     let action: () -> Void
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     private var traits: AccessibilityTraits {
         if isSelected {
@@ -318,7 +334,7 @@ private struct ReaderSheetThemeButton: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 ReaderThemeSwatch(theme: theme)
-                Text(verbatim: theme.label)
+                Text(verbatim: loc(theme.label))
                     .font(Font.footnote.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -337,7 +353,7 @@ private struct ReaderSheetThemeButton: View {
             .contentShape(RoundedRectangle(cornerRadius: TideRadius.control, style: .continuous))
         }
         .buttonStyle(TidePressScaleStyle())
-        .accessibilityLabel(Text(verbatim: theme.label + " theme"))
+        .accessibilityLabel(Text(verbatim: loc(theme.label)))
         .accessibilityAddTraits(traits)
         .accessibilityIdentifier("sheet.theme.\(theme.rawValue)")
     }
@@ -402,6 +418,7 @@ private struct ReaderSheetPausesToggle: View {
     let onChange: (Bool) -> Void
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     private var binding: Binding<Bool> {
         let current: Bool = isOn
@@ -416,7 +433,7 @@ private struct ReaderSheetPausesToggle: View {
 
     var body: some View {
         Toggle(isOn: binding) {
-            Text(verbatim: "Pause at punctuation")
+            Text(verbatim: loc("Pause at punctuation"))
                 .font(TideFont.label)
                 .foregroundStyle(tide.primaryText)
         }
@@ -426,12 +443,49 @@ private struct ReaderSheetPausesToggle: View {
     }
 }
 
+/// Hold-to-peek on/off, with a one-line explanation under it.
+private struct ReaderSheetPeekToggle: View {
+    let isOn: Bool
+    let onChange: (Bool) -> Void
+
+    @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
+
+    private var binding: Binding<Bool> {
+        let current: Bool = isOn
+        let report: (Bool) -> Void = onChange
+        return Binding<Bool>(
+            get: { return current },
+            set: { (newValue: Bool) in report(newValue) }
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle(isOn: binding) {
+                Text(verbatim: loc("Peek at the full text"))
+                    .font(TideFont.label)
+                    .foregroundStyle(tide.primaryText)
+            }
+            .tint(tide.accentText)
+            .frame(minHeight: TideLayout.touchMin)
+            .accessibilityIdentifier("sheet.peek")
+            Text(verbatim: loc("Hold the word to see the sentence around it."))
+                .font(TideFont.meta)
+                .foregroundStyle(tide.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 private struct ReaderSheetResetButton: View {
     let action: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         Button(action: action) {
-            Text(verbatim: "Reset to defaults")
+            Text(verbatim: loc("Reset to defaults"))
         }
         .buttonStyle(TideTextButtonStyle(underlined: true))
         .frame(maxWidth: .infinity)

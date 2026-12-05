@@ -11,6 +11,7 @@ struct HowItWorksScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.tide) private var tide
     @Environment(\.dismiss) private var dismiss
+    @Environment(Localization.self) private var loc
 
     /// - Parameters:
     ///   - showsClose: `true` in a sheet: shows a Close button and the "Got it" button.
@@ -47,7 +48,7 @@ struct HowItWorksScreen: View {
     private var startButton: some View {
         if showsClose {
             Button(action: gotIt) {
-                Text("Got it — start reading")
+                Text(verbatim: loc("Got it — start reading"))
             }
             .buttonStyle(TidePrimaryButtonStyle())
             .padding(.top, 28)
@@ -75,19 +76,21 @@ private struct HowItWorksHeader: View {
     let showsClose: Bool
     let onClose: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpace.m) {
             HStack(alignment: .center, spacing: TideSpace.m) {
-                Text("How it works")
+                Text(verbatim: loc("How it works"))
                     .tideEyebrow()
                 Spacer(minLength: 0)
                 if showsClose {
-                    TideRoundIconButton(systemName: "xmark", label: "Close", action: onClose)
+                    TideRoundIconButton(systemName: "xmark", label: loc("Close"), action: onClose)
                         .accessibilityIdentifier("how.close")
                 }
             }
             .frame(minHeight: TideLayout.touchMin)
-            TideHeadline("Three small things, then just read.", size: 36)
+            TideHeadline(loc("Three small things, then just read."), size: 36)
         }
     }
 }
@@ -95,26 +98,28 @@ private struct HowItWorksHeader: View {
 // MARK: - The three steps
 
 private struct HowItWorksSteps: View {
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         VStack(spacing: 14) {
             HowItWorksStepCard(
-                ordinal: "one",
-                title: "Choose text",
-                message: "A story, a poem, or something you paste in."
+                ordinal: loc("one"),
+                title: loc("Choose text"),
+                message: loc("A story, a poem, or something you paste in.")
             ) {
                 HowItWorksChooseArt()
             }
             HowItWorksStepCard(
-                ordinal: "two",
-                title: "Press play",
-                message: "Words arrive at one fixed point. Tap anywhere to pause."
+                ordinal: loc("two"),
+                title: loc("Press play"),
+                message: loc("Words arrive at one fixed point. Tap anywhere to pause.")
             ) {
                 HowItWorksPlayArt()
             }
             HowItWorksStepCard(
-                ordinal: "three",
-                title: "Swipe to set your pace",
-                message: "Left is faster, right is slower. Up shows more words, down fewer."
+                ordinal: loc("three"),
+                title: loc("Swipe to set your pace"),
+                message: loc("Left is faster, right is slower. Up shows more words, down fewer.")
             ) {
                 HowItWorksSwipeArt()
             }
@@ -256,32 +261,33 @@ private struct HowItWorksSwipeArt: View {
 
 private struct HowItWorksDetails: View {
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Prefer buttons? Every gesture has a button twin under “Adjust reading”.")
+            Text(verbatim: loc("Prefer buttons? Every gesture has a button twin under “Adjust reading”."))
                 .font(TideFont.meta)
                 .foregroundStyle(tide.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
             HowItWorksParagraph(
-                title: "What words per minute means",
+                title: loc("What words per minute means"),
                 message: HowItWorksCopy.wpm
             )
             HowItWorksParagraph(
-                title: "Two gestures, and a button for each",
+                title: loc("Two gestures, and a button for each"),
                 message: HowItWorksCopy.gestures
             )
             HowItWorksParagraph(
-                title: "Your own text",
+                title: loc("Your own text"),
                 message: HowItWorksCopy.limit
             )
             HowItWorksParagraph(
-                title: "Everything stays on this iPhone",
+                title: loc("Everything stays on this iPhone"),
                 message: HowItWorksCopy.privacy
             )
             HowItWorksParagraph(
-                title: "An honest note",
+                title: loc("An honest note"),
                 message: HowItWorksCopy.disclaimer
             )
         }
