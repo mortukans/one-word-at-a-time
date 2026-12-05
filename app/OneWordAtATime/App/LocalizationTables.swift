@@ -201,6 +201,18 @@ extension Localization {
         "Hold the word to see the sentence around it.": "Turi vārdu, lai redzētu teikumu ap to.",
         "Hold to peek": "Turi, lai ieskatītos",
 
+        // Narration (Listen)
+        "Listen": "Klausīties",
+        "Listen to the narration": "Klausīties ierakstu",
+        "Voice": "Balss",
+        "Woman": "Sieviete",
+        "Man": "Vīrietis",
+        "Play narration": "Atskaņot ierakstu",
+        "Pause narration": "Pauzēt ierakstu",
+        "Skip back 15 seconds": "Atpakaļ par 15 sekundēm",
+        "Skip forward 15 seconds": "Uz priekšu par 15 sekundēm",
+        "This narration couldn't be played.": "Šo ierakstu neizdevās atskaņot.",
+
         // Reader controls / overlays
         "Adjust reading": "Pielāgot lasīšanu",
         "Skip back one group": "Atpakaļ par vienu grupu",
@@ -483,6 +495,18 @@ extension Localization {
         "Peek at the full text": "Заглянуть в полный текст",
         "Hold the word to see the sentence around it.": "Удерживайте слово, чтобы увидеть предложение вокруг него.",
         "Hold to peek": "Удерживайте, чтобы заглянуть",
+
+        // Narration (Listen)
+        "Listen": "Слушать",
+        "Listen to the narration": "Прослушать запись",
+        "Voice": "Голос",
+        "Woman": "Женский",
+        "Man": "Мужской",
+        "Play narration": "Воспроизвести запись",
+        "Pause narration": "Пауза записи",
+        "Skip back 15 seconds": "Назад на 15 секунд",
+        "Skip forward 15 seconds": "Вперёд на 15 секунд",
+        "This narration couldn't be played.": "Не удалось воспроизвести эту запись.",
 
         // Reader controls / overlays
         "Adjust reading": "Настроить чтение",

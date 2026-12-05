@@ -102,9 +102,11 @@ private struct ContentDetailLoadedView: View {
     @Environment(AppModel.self) private var model
     @Environment(AppRouter.self) private var router
     @Environment(Localization.self) private var loc
+    @Environment(\.tide) private var tide
 
     @State private var showsAbout: Bool = false
     @State private var confirmsRestart: Bool = false
+    @State private var showsNarration: Bool = false
 
     var body: some View {
         ScrollView {
@@ -125,6 +127,10 @@ private struct ContentDetailLoadedView: View {
                     onRestart: askRestart
                 )
                 .padding(.top, 20)
+                if NarrationCatalog.hasNarration(item.id) {
+                    listenButton
+                        .padding(.top, TideSpace.s)
+                }
                 ContentDetailPreview(source: content.body)
                     .padding(.top, TideSpace.xl)
                 ContentDetailSummary(summary: item.summary)
@@ -147,6 +153,37 @@ private struct ContentDetailLoadedView: View {
         } message: {
             Text(verbatim: loc("Your saved position in this text will be replaced."))
         }
+        .sheet(isPresented: $showsNarration) {
+            NarrationPlayerView(
+                title: item.title,
+                itemID: item.id,
+                voices: NarrationCatalog.voices(for: item.id),
+                onClose: { showsNarration = false }
+            )
+            .environment(loc)
+            .tideTheme(model.preferences.theme)
+        }
+    }
+
+    private var listenButton: some View {
+        Button(action: { showsNarration = true }) {
+            HStack(spacing: 10) {
+                Image(systemName: "headphones")
+                    .accessibilityHidden(true)
+                Text(verbatim: loc("Listen"))
+            }
+            .font(Font.callout.weight(.semibold))
+            .foregroundStyle(tide.accentText)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(
+                RoundedRectangle(cornerRadius: TideRadius.card, style: .continuous)
+                    .fill(tide.surfaceElevated)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: TideRadius.card, style: .continuous))
+        }
+        .buttonStyle(TidePressScaleStyle())
+        .accessibilityLabel(Text(verbatim: loc("Listen to the narration")))
+        .accessibilityIdentifier("detail.listen")
     }
 
     // MARK: State
