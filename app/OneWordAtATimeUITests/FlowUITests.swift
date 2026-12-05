@@ -100,6 +100,12 @@ final class FlowUITests: XCTestCase {
         XCTAssertNotEqual(before, after, "Reader did not advance while playing")
         shot("08-reader-paused-midway")
 
+        let doneElement: XCUIElement = element("reader.done")
+        print("DIAG done frame=(doneElement.frame) hittable=(doneElement.isHittable) count=(app.descendants(matching: .any).matching(identifier: "reader.done").count)")
+        print("DIAG word frame=(element("reader.word").frame) status=(element("reader.status").label)")
+        print("DIAG TREE BEGIN
+(app.debugDescription)
+DIAG TREE END")
         tap("reader.done")
         sleep(2)
         shot("08b-after-done")
