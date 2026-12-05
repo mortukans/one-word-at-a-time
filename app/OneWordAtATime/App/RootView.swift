@@ -49,6 +49,17 @@ struct RootTabShell: View {
         return max(reserve - max(safeBottom, 0), 0)
     }
 
+    private var isEditorOnTop: Bool {
+        let path: [Route]
+        switch router.tab {
+        case .discover: path = router.discoverPath
+        case .library: path = router.libraryPath
+        case .settings: path = router.settingsPath
+        }
+        if let last: Route = path.last, case Route.editor = last { return true }
+        return false
+    }
+
     var body: some View {
         GeometryReader { (proxy: GeometryProxy) in
             RootTabs(
@@ -57,7 +68,10 @@ struct RootTabShell: View {
             )
         }
         .overlay {
-            RootTabBarHost(selection: $router.tab)
+            // The editor owns the bottom edge (Save buttons): no tab bar over it.
+            if !isEditorOnTop {
+                RootTabBarHost(selection: $router.tab)
+            }
         }
         .fullScreenCover(item: $router.reader) { (request: ReaderRequest) in
             RootReaderCover(request: request, model: model, router: router)
