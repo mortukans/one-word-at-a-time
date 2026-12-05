@@ -94,6 +94,9 @@ struct DiscoverScreen: View {
         .background(tide.background.ignoresSafeArea())
         .navigationTitle("Discover")
         .navigationBarTitleDisplayMode(.inline)
+        // Opaque bar: the always-visible search field must not float over scrolled content.
+        .toolbarBackground(tide.background, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             // The headline below is the visible title; "Discover" stays the back-button label.
             ToolbarItem(placement: .principal) {
