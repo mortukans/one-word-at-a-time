@@ -1,0 +1,78 @@
+{
+  "catalogItemId": "fairy-tales-the-borrowed-crown",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "What were the smith's terms for lending the crown?",
+      "answers": ["Carry it back up the mountain every seven years", "Pay a pearl in rent each year", "Never let anyone else touch it", "Return it polished every spring"],
+      "correctIndex": 0,
+      "quote": "Every seven years, the one who wears the crown must carry it back up the mountain, alone and on foot, and give an account of how it has been used.",
+      "recap": "The terms of the loan"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What did Linnet use the crown for on the first day?",
+      "answers": ["To carry water up to a dying mule", "To buy bread for a family", "To prop up a sagging ladder", "To light her way in the dark"],
+      "correctIndex": 0,
+      "quote": "She went down the bank four times and came up four times with the crown held level in both hands, and the mule drank and got to its feet.",
+      "recap": "What the crown did for the mule"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "How did the smith respond to the battered crown?",
+      "answers": ["She set it on Linnet's head with her own hands", "She refused to lend it again", "She hammered it straight at once", "She demanded a new pearl"],
+      "correctIndex": 0,
+      "quote": "she set the crown on Linnet’s head with her own two hands, which she had never done for the old king.",
+      "recap": "How the smith responded"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "How had Linnet's grandfather kept the crown between journeys?",
+      "answers": ["In a wool-lined box, worn twice a year", "On a stand beside his throne", "Buried away for safekeeping", "Wrapped in his travelling cloak"],
+      "correctIndex": 0,
+      "quote": "He kept it in a box lined with wool, and wore it twice a year.",
+      "recap": "How the grandfather kept the crown"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "Why did one side of the crown end up bent flat?",
+      "answers": ["It was wedged under a too-short ladder", "It fell from the mountain path", "The mule trod on it", "The smith struck it"],
+      "correctIndex": 0,
+      "quote": "Linnet wedged the crown under its foot. It bore the weight, but when the work was done, one side of it was bent flat.",
+      "recap": "Why the crown was bent"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "What one word did Linnet give for where the missing pearl went?",
+      "answers": ["Bread", "Water", "Rent", "Nothing"],
+      "correctIndex": 0,
+      "quote": "“Bread.”",
+      "recap": "What the pearl paid for"
+    },
+    {
+      "id": "q7", "set": 3, "position": "beginning",
+      "question": "How old was Queen Linnet when the seventh year fell due?",
+      "answers": ["Nineteen", "Seven", "Thirty", "Twelve"],
+      "correctIndex": 0,
+      "quote": "She was nineteen.",
+      "recap": "Linnet's age"
+    },
+    {
+      "id": "q8", "set": 3, "position": "middle",
+      "question": "How did Linnet help the family short of the miller's price?",
+      "answers": ["She pried a pearl from the crown with her knife", "She gave them her own boots", "She carried their grain herself", "She fetched the king's purse"],
+      "correctIndex": 0,
+      "quote": "She prised the smallest pearl from the front of the crown with her knife, and they ate.",
+      "recap": "How she helped the family"
+    },
+    {
+      "id": "q9", "set": 3, "position": "end",
+      "question": "What did the smith say as she sent Linnet off again?",
+      "answers": ["“See if you can bring it back worse.”", "“Next time, keep it clean.”", "“You have failed the crown.”", "“Do not come back late.”"],
+      "correctIndex": 0,
+      "quote": "“See if you can bring it back worse.”",
+      "recap": "The smith's parting words"
+    }
+  ]
+}

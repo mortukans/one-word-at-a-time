@@ -1,0 +1,30 @@
+{
+  "catalogItemId": "lv-dainas-dabas-dziesmas",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "Kur saulīte vēlu vakarā sēž?",
+      "answers": ["Ābeļu dārziņā", "Jūras malā", "Kalna galā", "Pie avota"],
+      "correctIndex": 0,
+      "quote": "Sēž' ābeļu dārziņā;",
+      "recap": "Kur sēž saulīte"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "Ar ko māmuliņa gaidīja saulīti?",
+      "answers": ["Ar sudraba gredzentiņu", "Ar maizes klaipu", "Ar baltu villaini", "Ar medus podu"],
+      "correctIndex": 0,
+      "quote": "Ar sudraba gredzentiņ'.",
+      "recap": "Ar ko gaidīja"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "Kas dziedāja vakarā bez saulītes?",
+      "answers": ["Tēva arāji, darbu pabeiguši", "Māmuliņa", "Jāņa bērni", "Gani ganībās"],
+      "correctIndex": 0,
+      "quote": "Tie bij' tēva arājiņi,",
+      "recap": "Kas dziedāja vakarā"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "catalogItemId": "lv-tautasdziesmas-put-vejini",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "Kurp vējiņam lai aizdzen laiviņu?",
+      "answers": ["Uz Kurzemi", "Uz Vidzemi", "Uz jūru", "Uz mājām"],
+      "correctIndex": 0,
+      "quote": "Aizdzen mani Kurzemē.",
+      "recap": "Kurp dzen laiviņu"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "Par ko ļaudis nepatiesi aprunā dziedātāju?",
+      "answers": ["Par lielu dzērāju", "Par slinku puisi", "Par bagātnieku", "Par ceļinieku"],
+      "correctIndex": 0,
+      "quote": "Teic man' lielu dzērājiņ',",
+      "recap": "Par ko viņu apsūdz"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "Kas dziedātājs patiesībā ir?",
+      "answers": ["Tēva arājs un strādnieks", "Liels dzērājs", "Kumeļa skrējējs", "Kurzemnieks"],
+      "correctIndex": 0,
+      "quote": "Es bij' tēva arājiņš,",
+      "recap": "Kas viņš patiesībā ir"
+    }
+  ]
+}

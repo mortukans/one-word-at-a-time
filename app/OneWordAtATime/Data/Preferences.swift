@@ -22,6 +22,7 @@ final class Preferences {
         static let readerHintSeen = "pref.readerHintSeen"
         static let appLanguage = "pref.appLanguage"
         static let peekEnabled = "pref.peekEnabled"
+        static let lastQuizLength = "pref.lastQuizLength"
     }
 
     private let defaults: UserDefaults
@@ -37,6 +38,7 @@ final class Preferences {
     private var storedReaderHintSeen: Bool = false
     private var storedAppLanguage: AppLanguage = AppLanguage.en
     private var storedPeekEnabled: Bool = true
+    private var storedLastQuizLength: Int = 3
 
     var wpm: Int {
         get { return storedWPM }
@@ -154,6 +156,18 @@ final class Preferences {
         }
     }
 
+    /// The quiz length (3/6/9) the user last chose; the quiz defaults to it. Clamped to {3,6,9}.
+    var lastQuizLength: Int {
+        get { return storedLastQuizLength }
+        set {
+            let clamped: Int = (newValue == 6 || newValue == 9) ? newValue : 3
+            if clamped != storedLastQuizLength {
+                storedLastQuizLength = clamped
+            }
+            defaults.set(clamped, forKey: Keys.lastQuizLength)
+        }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
 
@@ -196,6 +210,9 @@ final class Preferences {
         }
         if let value = defaults.object(forKey: Keys.peekEnabled) as? Bool {
             storedPeekEnabled = value
+        }
+        if let value = defaults.object(forKey: Keys.lastQuizLength) as? Int {
+            storedLastQuizLength = (value == 6 || value == 9) ? value : 3
         }
     }
 

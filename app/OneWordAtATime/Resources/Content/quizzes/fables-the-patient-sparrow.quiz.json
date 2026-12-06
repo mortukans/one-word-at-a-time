@@ -1,0 +1,54 @@
+{
+  "catalogItemId": "fables-the-patient-sparrow",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "How did the other birds get the old woman's crumbs?",
+      "answers": ["By fighting and snatching under her feet", "By waiting politely in a row", "By singing for her", "By landing on her hand"],
+      "correctIndex": 0,
+      "quote": "and what she dropped, the birds fought over.",
+      "recap": "How the birds got crumbs"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What did the one sparrow do differently?",
+      "answers": ["She sat still and crept one hop closer each day", "She ate faster than the rest", "She fought the pigeons off", "She found a second bench"],
+      "correctIndex": 0,
+      "quote": "The day after, she sat one hop closer.",
+      "recap": "What the sparrow did"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "How did the old woman finally feed the patient sparrow?",
+      "answers": ["She held bread in her open palm on the bench", "She scattered extra crumbs for her", "She chased the other birds away", "She left bread in the hedge"],
+      "correctIndex": 0,
+      "quote": "The sparrow stepped onto her thumb and ate.",
+      "recap": "How the sparrow was fed"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "What did the sparrow's brother predict?",
+      "answers": ["That she would starve doing it her way", "That the woman would never return", "That the winter would be mild", "That she would grow fat"],
+      "correctIndex": 0,
+      "quote": "“You’ll starve, doing it that way,” said her brother, with his beak full.",
+      "recap": "The brother's warning"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "What setback did the sparrow sometimes face?",
+      "answers": ["The woman shifted her bag and she lost ground", "A cat chased her off the bench", "The bread ran out early", "The pigeons blocked her path"],
+      "correctIndex": 0,
+      "quote": "Some days the woman shifted her bag, and the sparrow lost a week’s ground in a flutter.",
+      "recap": "The sparrow's setback"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "What did the brother do the following noon?",
+      "answers": ["He landed far off on the bench and kept still", "He fought harder than before", "He stayed in the hedge", "He flew away for good"],
+      "correctIndex": 0,
+      "quote": "landed on the far end of the bench, as far away as he could get, and kept very still.",
+      "recap": "What the brother did next"
+    }
+  ]
+}

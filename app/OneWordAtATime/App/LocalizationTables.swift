@@ -12,6 +12,31 @@ import Foundation
 extension Localization {
 
     static let lvStrings: [String: String] = [
+        // Quiz ("What was it about?")
+        "What was it about?": "Par ko tas bija?",
+        "What was it about? Take a short quiz.": "Par ko tas bija? Īss tests.",
+        "A few quiet questions about what you just read. No timer. Nothing is shared.": "Daži klusi jautājumi par tikko izlasīto. Bez taimera. Nekas netiek kopīgots.",
+        "How many questions?": "Cik jautājumu?",
+        "A glance": "Īss ieskats",
+        "A closer look": "Tuvāks skatiens",
+        "The whole story": "Viss stāsts",
+        "Begin · %d questions": "Sākt · %d jautājumi",
+        "Question %d of %d": "Jautājums %d no %d",
+        "That’s it.": "Tieši tā.",
+        "Not quite. It was “%@”.": "Ne gluži. Tas bija “%@”.",
+        "Next question": "Nākamais jautājums",
+        "See how it went": "Apskatīt rezultātu",
+        "Try other questions": "Mēģināt citus jautājumus",
+        "correct answer": "pareizā atbilde",
+        "your answer": "tava atbilde",
+        "All of it stayed.": "Viss palika prātā.",
+        "Most of it stayed.": "Lielākā daļa palika prātā.",
+        "Worth a second read.": "Vērts izlasīt vēlreiz.",
+        "Read at %d WPM, one word at a time.": "Lasīts ar %d vārdiem minūtē, pa vienam vārdam.",
+        "of %d": "no %d",
+        "%d of %d correct": "%d no %d pareizi",
+        "It was “%@”.": "Tas bija “%@”.",
+
         // Tabs
         "Discover": "Atklāj",
         "My Library": "Mana bibliotēka",
@@ -317,6 +342,31 @@ extension Localization {
     ]
 
     static let ruStrings: [String: String] = [
+        // Quiz ("What was it about?")
+        "What was it about?": "О чём это было?",
+        "What was it about? Take a short quiz.": "О чём это было? Короткий тест.",
+        "A few quiet questions about what you just read. No timer. Nothing is shared.": "Несколько тихих вопросов о прочитанном. Без таймера. Ничего не передаётся.",
+        "How many questions?": "Сколько вопросов?",
+        "A glance": "Беглый взгляд",
+        "A closer look": "Взгляд поближе",
+        "The whole story": "Вся история",
+        "Begin · %d questions": "Начать · %d вопросов",
+        "Question %d of %d": "Вопрос %d из %d",
+        "That’s it.": "Именно так.",
+        "Not quite. It was “%@”.": "Не совсем. Это было «%@».",
+        "Next question": "Следующий вопрос",
+        "See how it went": "Посмотреть результат",
+        "Try other questions": "Попробовать другие вопросы",
+        "correct answer": "правильный ответ",
+        "your answer": "ваш ответ",
+        "All of it stayed.": "Всё запомнилось.",
+        "Most of it stayed.": "Почти всё запомнилось.",
+        "Worth a second read.": "Стоит перечитать.",
+        "Read at %d WPM, one word at a time.": "Прочитано со скоростью %d сл/мин, по одному слову.",
+        "of %d": "из %d",
+        "%d of %d correct": "%d из %d верно",
+        "It was “%@”.": "Это было «%@».",
+
         // Tabs
         "Discover": "Обзор",
         "My Library": "Моя библиотека",

@@ -1,0 +1,78 @@
+{
+  "catalogItemId": "mysteries-room-seven",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "What was odd about the ring of keys Clara was given?",
+      "answers": ["They were numbered one to six, and then eight", "They were numbered one to eight", "They were all unmarked", "There were only six of them"],
+      "correctIndex": 0,
+      "quote": "Seven of the keys were numbered: one to six, and then eight.",
+      "recap": "How the keys were numbered"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What did Clara find when she reached into the linen cupboard?",
+      "answers": ["Four paces of house behind the back wall", "A second ring of keys", "A bricked-up window", "Only folded sheets"],
+      "correctIndex": 0,
+      "quote": "Behind the linen there were four paces of house that she had bought and never seen.",
+      "recap": "What was behind the linen cupboard"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What was written on the card left on the pillow in Room Seven?",
+      "answers": ["“You are welcome. Breakfast is at eight.”", "“Do not enter this room.”", "“Room let by the week.”", "“Please ring for service.”"],
+      "correctIndex": 0,
+      "quote": "“You are welcome. Breakfast is at eight.”",
+      "recap": "What the card on the pillow said"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "When did the seventh bell first ring?",
+      "answers": ["At a quarter past nine", "On the stroke of midnight", "At ten in the morning", "At three in the afternoon"],
+      "correctIndex": 0,
+      "quote": "At a quarter past nine, with the inn empty and an east wind getting up, the seventh bell rang.",
+      "recap": "When the seventh bell first rang"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "What did Clara notice counting the upstairs windows from the lane?",
+      "answers": ["The seventh shutter hung loose from its catch", "Only six windows in all", "Every shutter freshly painted", "The seventh window bricked up"],
+      "correctIndex": 0,
+      "quote": "One shutter, the seventh along, hung loose from its catch.",
+      "recap": "What the windows showed"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "Why had the seventh bell been ringing by itself?",
+      "answers": ["A loose bell-pull wire caught on the shutter bar", "A draught coming up from the cellar", "A guest no one had seen", "The wind moaning in the chimney"],
+      "correctIndex": 0,
+      "quote": "a bell pull whose wire had worked loose and caught on the shutter bar.",
+      "recap": "Why the bell rang by itself"
+    },
+    {
+      "id": "q7", "set": 3, "position": "beginning",
+      "question": "What did the lawyer say about Room Seven?",
+      "answers": ["There had never been one, to his knowledge", "It was kept aside for the owner", "It had burned down years before", "It was the finest room in the inn"],
+      "correctIndex": 0,
+      "quote": "“There’s no seven,” said the lawyer.",
+      "recap": "What the lawyer said about room seven"
+    },
+    {
+      "id": "q8", "set": 3, "position": "middle",
+      "question": "What did the marbled exercise book reveal about Room Seven?",
+      "answers": ["Guests were given it, but charged nothing", "It was the inn's most costly room", "It had been shut after a death", "It was used only for storage"],
+      "correctIndex": 0,
+      "quote": "The column for the money was empty from the first page to the last.",
+      "recap": "What the marbled book recorded"
+    },
+    {
+      "id": "q9", "set": 3, "position": "end",
+      "question": "Why had Mrs. Arkwright hidden Room Seven away?",
+      "answers": ["To go on giving it, free, to those in need", "To keep from paying tax on it", "Because a guest had died in it", "To store the inn's old furniture"],
+      "correctIndex": 0,
+      "quote": "So his mother had taken the number off the door, and the door out of the corridor, and the room out of the books, and gone on exactly as before.",
+      "recap": "Why the room was hidden"
+    }
+  ]
+}

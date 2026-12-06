@@ -1,0 +1,78 @@
+{
+  "catalogItemId": "fairy-tales-the-glass-orchard",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "Why did the king order an orchard made of glass?",
+      "answers": ["A frost had killed his real orchard overnight", "He wanted to sell the glass fruit", "The real trees gave no shade", "A glassblower had tricked him"],
+      "correctIndex": 0,
+      "quote": "a late frost came down on the royal orchard and killed the blossom in a single night.",
+      "recap": "Why he wanted a glass orchard"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What did the apprentice Odile secretly plant?",
+      "answers": ["An apple pip from her own lunch", "A cutting from a glass tree", "A seed the king had given her", "A pear stolen from the kitchen"],
+      "correctIndex": 0,
+      "quote": "She pressed one pip into the ground with her thumb, behind the largest glass tree, where the king did not walk.",
+      "recap": "What Odile planted"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What did the king finally do with a pip of his own?",
+      "answers": ["He planted it himself", "He locked it in a box", "He gave it to Odile", "He had it cast in glass"],
+      "correctIndex": 0,
+      "quote": "He planted that one himself.",
+      "recap": "What the king did with the pip"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "How long did it take the glassblower to finish the orchard?",
+      "answers": ["Seven years", "A single winter", "Twelve years", "Three springs"],
+      "correctIndex": 0,
+      "quote": "It took the glassblower seven years.",
+      "recap": "How long the orchard took"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "What happened the first time the little real tree blossomed?",
+      "answers": ["A bee came over the wall after twelve years", "The glass trees all shattered", "The king had it pulled up", "It bore ripe fruit at once"],
+      "correctIndex": 0,
+      "quote": "for the first time in twelve years a bee came over the wall.",
+      "recap": "What the blossom brought back"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "How did Odile explain the falling petals to the king?",
+      "answers": ["The tree drops flowers to make room for apples", "The petals meant the tree was dying", "The wind had damaged it", "It was thirsty for water"],
+      "correctIndex": 0,
+      "quote": "It has to let go of them, or there’s no room for the apples.",
+      "recap": "Why the petals fell"
+    },
+    {
+      "id": "q7", "set": 3, "position": "beginning",
+      "question": "What was wrong with the apples served at the palace table?",
+      "answers": ["They were shipped in and tasted of the journey", "They were made of red glass", "They were always sour", "There were never enough"],
+      "correctIndex": 0,
+      "quote": "the apples were brought in from other kingdoms, and tasted of the journey.",
+      "recap": "What was wrong with the palace apples"
+    },
+    {
+      "id": "q8", "set": 3, "position": "middle",
+      "question": "What was Odile's job in the glass orchard?",
+      "answers": ["Dusting the trees with a goose feather", "Polishing the glass apples", "Guarding the orchard gate", "Watering the glass roots"],
+      "correctIndex": 0,
+      "quote": "whose task was to dust the trees with a goose feather.",
+      "recap": "Odile's job"
+    },
+    {
+      "id": "q9", "set": 3, "position": "end",
+      "question": "What did the first real apple the king ate look like?",
+      "answers": ["Imperfect, with a brown scar on one cheek", "Flawless and bright red", "Small and still green", "Shaped out of yellow glass"],
+      "correctIndex": 0,
+      "quote": "It had a brown scar on one cheek where a branch had rubbed it.",
+      "recap": "The first real apple"
+    }
+  ]
+}

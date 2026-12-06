@@ -34,6 +34,7 @@ struct ReaderLiveView: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(Localization.self) private var loc
+    @Environment(AppModel.self) private var model
 
     @State private var controlsVisible: Bool = true
     @State private var interactionCount: Int = 0
@@ -48,6 +49,8 @@ struct ReaderLiveView: View {
     @State private var keepsCompletionRecord: Bool = false
     /// Non-nil while the hold-to-peek passage is on screen.
     @State private var peekPassage: PeekPassage? = nil
+    /// True while the "What was it about?" quiz cover is on screen.
+    @State private var showsQuiz: Bool = false
 
     // MARK: Body
 
@@ -119,6 +122,9 @@ struct ReaderLiveView: View {
                     Text(verbatim: loc("Cancel"))
                 }
             }
+            .fullScreenCover(isPresented: $showsQuiz) {
+                quizCover
+            }
     }
 
     private var stage: some View {
@@ -144,8 +150,41 @@ struct ReaderLiveView: View {
             title: session.content.title,
             elapsedLabel: ReaderFormat.elapsedLabel(seconds: session.elapsedReadSeconds),
             onReadAgain: { readAgain() },
-            onBack: { close() }
+            onBack: { close() },
+            onQuiz: quizFile != nil ? { showsQuiz = true } : nil
         )
+    }
+
+    /// The bundled quiz for this piece, if any (nil for user texts or texts without a quiz).
+    private var quizFile: QuizFile? {
+        guard model.quiz.hasQuiz(forContentKey: session.content.key, contentVersion: session.content.revision) else {
+            return nil
+        }
+        return model.quiz.quiz(forContentKey: session.content.key, contentVersion: session.content.revision)
+    }
+
+    @ViewBuilder
+    private var quizCover: some View {
+        if let file: QuizFile = quizFile {
+            QuizFlowView(
+                quizFile: file,
+                pieceTitle: session.content.title,
+                contentKey: session.content.key,
+                wpm: session.wpm,
+                onReadAgain: {
+                    showsQuiz = false
+                    readAgain()
+                },
+                onBackToLibrary: {
+                    showsQuiz = false
+                    close()
+                },
+                onClose: { showsQuiz = false }
+            )
+            .environment(model)
+            .environment(loc)
+            .tideTheme(preferences.theme)
+        }
     }
 
     private var readingLayers: some View {

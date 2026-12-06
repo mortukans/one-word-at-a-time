@@ -1,0 +1,30 @@
+{
+  "catalogItemId": "lv-tautasdziesmas-aija-zuzu",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "Kam dzied šo šūpuļdziesmu?",
+      "answers": ["Lāča bērniem", "Zaķa bērniem", "Putniņiem", "Gaņiem"],
+      "correctIndex": 0,
+      "quote": "Aijā, žūžū, lāča bērni,",
+      "recap": "Kam dzied"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "Kurp aizgāja tēvs?",
+      "answers": ["Uz bišu dravu", "Ogas lasīt", "Medībās", "Malku cirst"],
+      "correctIndex": 0,
+      "quote": "Tēvs aizgāja bišu dravu,",
+      "recap": "Kurp gāja tēvs"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "Ko atnesa pilnā rociņā?",
+      "answers": ["Saldu, gardu medu", "Ogas", "Sēnes", "Maizi"],
+      "correctIndex": 0,
+      "quote": "Saldu, gardu medutiņ'.",
+      "recap": "Ko atnesa"
+    }
+  ]
+}

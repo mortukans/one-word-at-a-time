@@ -1,0 +1,30 @@
+{
+  "catalogItemId": "lv-dainas-ligo",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "Ko Jāņu māte sēja?",
+      "answers": ["Sieru", "Maizi", "Alus mucu", "Vainagu"],
+      "correctIndex": 0,
+      "quote": "Jāņu māte sieru sēja",
+      "recap": "Ko sēja Jāņu māte"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "Cik stūrīšu bija sieram?",
+      "answers": ["Deviņi", "Trīs", "Pieci", "Septiņi"],
+      "correctIndex": 0,
+      "quote": "Deviņiem stūrīšiem;",
+      "recap": "Cik stūrīšu sieram"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "Kur Jāņu naktī dedzināja uguntiņu?",
+      "answers": ["Kalniņā, lejiņā, zem ozoliņa", "Istabā pie krāsns", "Jūras krastā", "Uz tilta"],
+      "correctIndex": 0,
+      "quote": "Zem kuplā ozoliņa.",
+      "recap": "Kur dedzināja uguni"
+    }
+  ]
+}

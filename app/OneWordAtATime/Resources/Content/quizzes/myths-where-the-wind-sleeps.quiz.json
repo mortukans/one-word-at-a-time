@@ -1,0 +1,54 @@
+{
+  "catalogItemId": "myths-where-the-wind-sleeps",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "At the beginning, what did the wind lack that others had?",
+      "answers": ["A place to rest at night", "A voice of its own", "A name among the elements", "The strength to move things"],
+      "correctIndex": 0,
+      "quote": "In the first days, everything was given a place to rest except the wind.",
+      "recap": "What the wind lacked"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What question did Tamsi ask the wind?",
+      "answers": ["When did you last sleep?", "Why do you scatter my goats?", "What is your name?", "Where do you come from?"],
+      "correctIndex": 0,
+      "quote": "“When did you last sleep?” she asked.",
+      "recap": "Tamsi's question"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What did Tamsi do once the wind lay down in the hollow?",
+      "answers": ["Hummed a lullaby until the air went still", "Rolled a stone across the mouth", "Drove her goats back home", "Thanked the mountain aloud"],
+      "correctIndex": 0,
+      "quote": "Tamsi sat at the entrance and hummed the tune she used for newborn kids, the one with no words and only four notes.",
+      "recap": "What Tamsi did at the hollow"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "What reason did the river give for turning the wind away?",
+      "answers": ["The wind would wrinkle it and scare its fish", "The river had no room to spare", "The wind was too cold", "It feared being swallowed"],
+      "correctIndex": 0,
+      "quote": "You would wrinkle me,",
+      "recap": "Why the river refused"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "Why was the wind so rough with everything it touched?",
+      "answers": ["It was not wicked, only worn out from never resting", "It enjoyed causing harm", "The mountain had angered it", "It was hunting for the goats"],
+      "correctIndex": 0,
+      "quote": "It was only worn out, and worn-out things are rough with whatever they touch.",
+      "recap": "Why the wind was rough"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "Where was the bed the wind had unknowingly made?",
+      "answers": ["A smooth hollow worn into the mountain's side", "A cave dug by the goat girl", "A nest in the plum trees", "A hearth beside the fire"],
+      "correctIndex": 0,
+      "quote": "the rock was worn into a deep, smooth hollow, with a mouth no wider than a doorway.",
+      "recap": "Where the wind's bed was"
+    }
+  ]
+}

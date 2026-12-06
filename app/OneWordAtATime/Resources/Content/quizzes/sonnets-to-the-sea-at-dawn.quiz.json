@@ -1,0 +1,30 @@
+{
+  "catalogItemId": "sonnets-to-the-sea-at-dawn",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "How does the speaker describe the sea at dawn?",
+      "answers": ["Awake before the gulls, turning over stones", "Asleep beneath a grey mist", "Raging against the shore", "Silent and frozen still"],
+      "correctIndex": 0,
+      "quote": "You were awake before the gulls and me,",
+      "recap": "The sea at dawn"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What does the speaker say he brought to the sea?",
+      "answers": ["All his worries in a sack", "A shell and a feather", "A fishing boat painted red", "A single spoken word"],
+      "correctIndex": 0,
+      "quote": "I brought you all my worries in a sack.",
+      "recap": "What he brought the sea"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What did the wave leave behind as its reply?",
+      "answers": ["A shell, a feather, and the sky", "A sack full of worries", "Footprints in the sand", "A patch of morning red"],
+      "correctIndex": 0,
+      "quote": "And left a shell, a feather, and the sky.",
+      "recap": "The wave's reply"
+    }
+  ]
+}

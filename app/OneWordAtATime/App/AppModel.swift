@@ -10,9 +10,11 @@ final class AppModel {
     let library: LibraryStore
     let preferences: Preferences
     let localization: Localization
+    let quiz: QuizRepository
 
-    init(catalog: CatalogRepository = CatalogRepository(), library: LibraryStore? = nil, preferences: Preferences? = nil) {
+    init(catalog: CatalogRepository = CatalogRepository(), library: LibraryStore? = nil, preferences: Preferences? = nil, quiz: QuizRepository? = nil) {
         self.catalog = catalog
+        self.quiz = quiz ?? QuizRepository()
         if let library {
             self.library = library
         } else {

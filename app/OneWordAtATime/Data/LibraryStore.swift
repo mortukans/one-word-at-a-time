@@ -19,19 +19,22 @@ private struct LibraryFile: Codable {
     var texts: [UserText]
     var progress: [String: ReadingProgress]
     var bookmarks: [String: Date]
+    var quizRecords: [String: QuizRecord]
 
     enum CodingKeys: String, CodingKey {
         case schemaVersion
         case texts
         case progress
         case bookmarks
+        case quizRecords
     }
 
-    init(schemaVersion: Int, texts: [UserText], progress: [String: ReadingProgress], bookmarks: [String: Date]) {
+    init(schemaVersion: Int, texts: [UserText], progress: [String: ReadingProgress], bookmarks: [String: Date], quizRecords: [String: QuizRecord]) {
         self.schemaVersion = schemaVersion
         self.texts = texts
         self.progress = progress
         self.bookmarks = bookmarks
+        self.quizRecords = quizRecords
     }
 
     init(from decoder: Decoder) throws {
@@ -40,6 +43,7 @@ private struct LibraryFile: Codable {
         self.texts = try container.decodeIfPresent([UserText].self, forKey: .texts) ?? []
         self.progress = try container.decodeIfPresent([String: ReadingProgress].self, forKey: .progress) ?? [:]
         self.bookmarks = try container.decodeIfPresent([String: Date].self, forKey: .bookmarks) ?? [:]
+        self.quizRecords = try container.decodeIfPresent([String: QuizRecord].self, forKey: .quizRecords) ?? [:]
     }
 
     func encode(to encoder: Encoder) throws {
@@ -48,6 +52,7 @@ private struct LibraryFile: Codable {
         try container.encode(texts, forKey: .texts)
         try container.encode(progress, forKey: .progress)
         try container.encode(bookmarks, forKey: .bookmarks)
+        try container.encode(quizRecords, forKey: .quizRecords)
     }
 }
 
@@ -111,6 +116,8 @@ final class LibraryStore: ReaderProgressSink {
     private(set) var progress: [String: ReadingProgress] = [:]
     /// Catalog item id → createdAt.
     private(set) var bookmarks: [String: Date] = [:]
+    /// Content key → quiz history.
+    private(set) var quizRecords: [String: QuizRecord] = [:]
     private(set) var lastError: LibraryError? = nil
     /// True when an existing file was unreadable; it was renamed to
     /// `store.corrupt-<timestamp>.json` and the store started empty.
@@ -339,17 +346,46 @@ final class LibraryStore: ReaderProgressSink {
         persistIgnoringThrow()
     }
 
+    // MARK: Quiz records
+
+    func quizRecord(for key: String) -> QuizRecord? {
+        return quizRecords[key]
+    }
+
+    /// Records one finished quiz attempt. The best score is the highest fraction seen so far;
+    /// "last" always reflects the most recent attempt.
+    func saveQuizRecord(for key: String, correct: Int, total: Int, length: QuizLength, setsShown: [Int], takenAt: Date = Date()) {
+        var bestCorrect: Int = correct
+        var bestTotal: Int = total
+        if let existing = quizRecords[key] {
+            let existingBest: Double = existing.bestTotal > 0 ? Double(existing.bestCorrect) / Double(existing.bestTotal) : 0
+            let thisScore: Double = total > 0 ? Double(correct) / Double(total) : 0
+            if existingBest >= thisScore {
+                bestCorrect = existing.bestCorrect
+                bestTotal = existing.bestTotal
+            }
+        }
+        quizRecords[key] = QuizRecord(
+            bestCorrect: bestCorrect, bestTotal: bestTotal,
+            lastCorrect: correct, lastTotal: total,
+            lastLength: length, lastSetsShown: setsShown, lastTakenAt: takenAt
+        )
+        persistIgnoringThrow()
+    }
+
     // MARK: Reset
 
-    /// Removes texts, progress and bookmarks.
+    /// Removes texts, progress, bookmarks and quiz records.
     func deleteEverything() throws {
         let previousTexts: [UserText] = texts
         let previousProgress: [String: ReadingProgress] = progress
         let previousBookmarks: [String: Date] = bookmarks
+        let previousQuizRecords: [String: QuizRecord] = quizRecords
 
         texts = []
         progress = [:]
         bookmarks = [:]
+        quizRecords = [:]
 
         do {
             try persist()
@@ -357,6 +393,7 @@ final class LibraryStore: ReaderProgressSink {
             texts = previousTexts
             progress = previousProgress
             bookmarks = previousBookmarks
+            quizRecords = previousQuizRecords
             throw error
         }
     }
@@ -414,10 +451,12 @@ final class LibraryStore: ReaderProgressSink {
             texts = LibraryStore.sortedNewestFirst(file.texts)
             progress = file.progress
             bookmarks = file.bookmarks
+            quizRecords = file.quizRecords
         } catch {
             texts = []
             progress = [:]
             bookmarks = [:]
+            quizRecords = [:]
             loadFailed = true
             quarantineUnreadableFile()
         }
@@ -446,7 +485,8 @@ final class LibraryStore: ReaderProgressSink {
             schemaVersion: LibraryStore.schemaVersion,
             texts: texts,
             progress: progress,
-            bookmarks: bookmarks
+            bookmarks: bookmarks,
+            quizRecords: quizRecords
         )
         do {
             let data: Data = try LibraryDateCoding.makeEncoder().encode(file)

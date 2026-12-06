@@ -1,0 +1,78 @@
+{
+  "catalogItemId": "mysteries-the-missing-key",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "What reason did the typed notice give for stopping the play?",
+      "answers": ["The hall roof was unsound", "A storm was coming that night", "The king had fallen ill", "The play was moved to Saturday"],
+      "correctIndex": 0,
+      "quote": "Hall roof is unsound.",
+      "recap": "What the notice claimed"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "Which single letter never appeared anywhere in the notice?",
+      "answers": ["E", "A", "S", "T"],
+      "correctIndex": 0,
+      "quote": "the letter E, the commonest in the language, did not appear once.",
+      "recap": "The letter missing from the notice"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "Who did Miss Voss realise had really written the notice?",
+      "answers": ["Peter, the boy playing the king", "Mr. Garrow, the stationmaster", "Mr. Dunmore, the caretaker", "A member of the school board"],
+      "correctIndex": 0,
+      "quote": "Miss Voss thought of a cardboard crown, and of Saturdays.",
+      "recap": "Who wrote the false notice"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "How did Miss Voss learn the roof excuse was untrue?",
+      "answers": ["The caretaker said the roof was sound", "The board denied writing the notice", "She climbed up and checked it", "It had just been repaired"],
+      "correctIndex": 0,
+      "quote": "“Unsound?” said Mr. Dunmore. “I was up on that roof in September. It’ll see us both out.”",
+      "recap": "How she knew the roof was fine"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "Why did Miss Voss rule out the school-office typewriter?",
+      "answers": ["Every letter it typed came up clean", "It was locked away for the holidays", "Its owner was at the seaside", "It had no ribbon left"],
+      "correctIndex": 0,
+      "quote": "Miss Voss typed “The Queen sees eleven geese” on it, and every letter came up clean.",
+      "recap": "Why the school typewriter was ruled out"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "What did Miss Voss see on the parcel-office typewriter?",
+      "answers": ["A missing key with a bare metal stalk", "A fresh ribbon still in its box", "A jammed carriage return", "A cracked letter E"],
+      "correctIndex": 0,
+      "quote": "One of the round keys was gone from its top row, leaving a bare metal stalk.",
+      "recap": "What she saw on the parcel typewriter"
+    },
+    {
+      "id": "q7", "set": 3, "position": "beginning",
+      "question": "What had happened to Peter at rehearsal on Wednesday?",
+      "answers": ["He froze and could not say his own name", "He refused to wear the crown", "He did not come at all", "He quarrelled with the beggar"],
+      "correctIndex": 0,
+      "quote": "On Wednesday he had stood in his cardboard crown, the colour of candle wax, unable to say his own name.",
+      "recap": "What happened to Peter on Wednesday"
+    },
+    {
+      "id": "q8", "set": 3, "position": "middle",
+      "question": "What first made Miss Voss suspect the wording was deliberate?",
+      "answers": ["The notice dodged several ordinary words", "A misspelling in the word 'unsound'", "The drawing pin was her own", "The paper matched the school's"],
+      "correctIndex": 0,
+      "quote": "Miss Voss wrote the absent words in a column at the back of her register",
+      "recap": "The clue in the wording"
+    },
+    {
+      "id": "q9", "set": 3, "position": "end",
+      "question": "How did Miss Voss quietly help Peter in the end?",
+      "answers": ["She cut his longest speeches to ease him", "She gave his part to another child", "She cancelled the play after all", "She told his father everything"],
+      "correctIndex": 0,
+      "quote": "Would it spoil things for you if I cut the second speech and gave half of the third to the beggar?",
+      "recap": "How she helped Peter"
+    }
+  ]
+}
