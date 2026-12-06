@@ -78,12 +78,19 @@ struct QuizFlowView: View {
                 QuizResultView(
                     attempt: finished,
                     wpm: wpm,
+                    canTryOther: canTryOther,
                     onReadAgain: onReadAgain,
                     onTryOther: { tryOther() },
                     onBackToLibrary: onBackToLibrary
                 )
             }
         }
+    }
+
+    /// "Try other questions" is only meaningful when the text has more complete sets than the
+    /// chosen length uses — otherwise a re-plan would just repeat the same questions.
+    private var canTryOther: Bool {
+        return QuizPlanner.completeSets(in: quizFile).count > chosenLength.setsNeeded
     }
 
     private var initialLength: QuizLength {
@@ -503,6 +510,7 @@ private struct StepDroplets: View {
 private struct QuizResultView: View {
     let attempt: QuizAttempt
     let wpm: Int
+    let canTryOther: Bool
     let onReadAgain: () -> Void
     let onTryOther: () -> Void
     let onBackToLibrary: () -> Void
@@ -605,11 +613,13 @@ private struct QuizResultView: View {
             .buttonStyle(TidePrimaryButtonStyle())
             .accessibilityIdentifier("quiz.readAgain")
 
-            Button { onTryOther() } label: {
-                Text(verbatim: loc("Try other questions"))
+            if canTryOther {
+                Button { onTryOther() } label: {
+                    Text(verbatim: loc("Try other questions"))
+                }
+                .buttonStyle(TideSecondaryButtonStyle())
+                .accessibilityIdentifier("quiz.tryOther")
             }
-            .buttonStyle(TideSecondaryButtonStyle())
-            .accessibilityIdentifier("quiz.tryOther")
 
             Button { onBackToLibrary() } label: {
                 Text(verbatim: loc("Back to library"))
