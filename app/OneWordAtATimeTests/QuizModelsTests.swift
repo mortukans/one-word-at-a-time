@@ -103,6 +103,16 @@ final class QuizModelsTests: XCTestCase {
         XCTAssertEqual(attempt.picks[0], 0)
     }
 
+    func testSingleSetOffersNoOtherQuestions() {
+        // A sonnet-style file has one set; a length-three quiz uses it all, so "Try other
+        // questions" has nothing fresh to show (completeSets count == setsNeeded).
+        let f = file(sets: 1)
+        XCTAssertFalse(QuizPlanner.completeSets(in: f).count > QuizLength.three.setsNeeded)
+        // A three-set file at length three does have other sets to offer.
+        let big = file(sets: 3)
+        XCTAssertTrue(QuizPlanner.completeSets(in: big).count > QuizLength.three.setsNeeded)
+    }
+
     func testHeadlineThresholds() {
         XCTAssertEqual(QuizCopy.headline(score: 1.0), "All of it stayed.")
         XCTAssertEqual(QuizCopy.headline(score: 0.5), "Most of it stayed.")
