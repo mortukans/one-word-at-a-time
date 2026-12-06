@@ -1,6 +1,6 @@
 // ListenReadView.swift — "listen & read": the narration plays and the text appears one word at a
-// time, at the pivot, in sync with the voice (captions in the one-word format). The word index is
-// driven by the audio clock via NarrationTiming, not by a WPM setting.
+// time, at the pivot, in sync with the voice. The word index is driven by the audio clock via
+// NarrationTiming (bundled). The audio itself is downloaded on first use and cached on the device.
 
 import SwiftUI
 
@@ -10,6 +10,12 @@ struct ListenReadView: View {
     let bodyText: String
     let voices: [NarrationVoice]
     let onClose: () -> Void
+
+    private enum Phase {
+        case loading
+        case ready
+        case failed
+    }
 
     @Environment(\.tide) private var tide
     @Environment(Localization.self) private var loc
@@ -21,7 +27,8 @@ struct ListenReadView: View {
     @State private var tokens: [String]
     @State private var scrubbing: Bool = false
     @State private var scrubTime: Double = 0
-    @State private var available: Bool = true
+    @State private var phase: Phase = .loading
+    @State private var downloadTask: Task<Void, Never>? = nil
 
     init(title: String, itemID: String, bodyText: String, voices: [NarrationVoice], onClose: @escaping () -> Void) {
         self.title = title
@@ -39,29 +46,70 @@ struct ListenReadView: View {
     var body: some View {
         ZStack {
             TideView(progress: progressFraction, wpm: 300, isAnimating: player.isPlaying)
-            ReaderWordArea(words: [currentWord], fontSize: model.preferences.fontSize)
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            // Tap anywhere to play / pause.
-            Color.clear
-                .contentShape(Rectangle())
-                .ignoresSafeArea()
-                .onTapGesture { player.togglePlay() }
-                .accessibilityElement()
-                .accessibilityLabel(Text(verbatim: loc("Listen and read")))
-                .accessibilityValue(Text(verbatim: player.isPlaying ? loc("Playing") : loc("Paused")))
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { player.togglePlay() }
-                .accessibilityIdentifier("listenRead.surface")
+            if phase == .ready {
+                ReaderWordArea(words: [currentWord], fontSize: model.preferences.fontSize)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                Color.clear
+                    .contentShape(Rectangle())
+                    .ignoresSafeArea()
+                    .onTapGesture { player.togglePlay() }
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(verbatim: loc("Listen and read")))
+                    .accessibilityValue(Text(verbatim: player.isPlaying ? loc("Playing") : loc("Paused")))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { player.togglePlay() }
+                    .accessibilityIdentifier("listenRead.surface")
+            } else {
+                centerStatus
+            }
             controls
         }
         .background(tide.background.ignoresSafeArea())
         .onAppear { loadVoice(selectedVoice, autoplay: true) }
-        .onDisappear { player.stop() }
-        .onChange(of: selectedVoice) { _, _ in
-            loadVoice(selectedVoice, autoplay: player.isPlaying)
+        .onDisappear {
+            downloadTask?.cancel()
+            player.stop()
         }
+        .onChange(of: selectedVoice) { _, _ in
+            loadVoice(selectedVoice, autoplay: player.isPlaying || phase != .ready)
+        }
+    }
+
+    // MARK: Center (loading / failed)
+
+    @ViewBuilder
+    private var centerStatus: some View {
+        VStack(spacing: TideSpace.m) {
+            switch phase {
+            case .loading:
+                ProgressView()
+                    .tint(tide.accentText)
+                Text(verbatim: loc("Downloading the recording…"))
+                    .font(TideFont.body)
+                    .foregroundStyle(tide.secondaryText)
+            case .failed:
+                Text(verbatim: loc("Couldn't download the recording."))
+                    .font(TideFont.label)
+                    .foregroundStyle(tide.primaryText)
+                Text(verbatim: loc("Check your connection and try again."))
+                    .font(TideFont.body)
+                    .foregroundStyle(tide.secondaryText)
+                    .multilineTextAlignment(.center)
+                Button(action: { loadVoice(selectedVoice, autoplay: true) }) {
+                    Text(verbatim: loc("Try again"))
+                }
+                .buttonStyle(TidePrimaryButtonStyle(fullWidth: false))
+                .padding(.top, TideSpace.s)
+                .accessibilityIdentifier("listenRead.retry")
+            case .ready:
+                EmptyView()
+            }
+        }
+        .padding(.horizontal, TideSpace.xl)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Controls
@@ -70,7 +118,9 @@ struct ListenReadView: View {
         VStack(spacing: 0) {
             topBar
             Spacer(minLength: 0)
-            bottomBar
+            if phase == .ready {
+                bottomBar
+            }
         }
     }
 
@@ -104,11 +154,6 @@ struct ListenReadView: View {
 
     private var bottomBar: some View {
         VStack(spacing: TideSpace.s) {
-            if !available {
-                Text(verbatim: loc("This narration couldn't be played."))
-                    .font(TideFont.body)
-                    .foregroundStyle(tide.secondaryText)
-            }
             scrubber
             HStack {
                 Text(verbatim: NarrationPlayerTime.string(displayTime))
@@ -175,7 +220,7 @@ struct ListenReadView: View {
     }
 
     private var currentWord: String {
-        guard syncable, let timing else {
+        guard phase == .ready, syncable, let timing else {
             return tokens.first ?? ""
         }
         let index: Int = min(timing.index(at: displayTime), tokens.count - 1)
@@ -186,12 +231,22 @@ struct ListenReadView: View {
 
     private func loadVoice(_ voice: NarrationVoice, autoplay: Bool) {
         timing = NarrationTiming.load(itemID: itemID, voice: voice)
-        let ok: Bool = player.load(itemID: itemID, voice: voice)
-        available = ok
         scrubbing = false
         scrubTime = 0
-        if ok, autoplay {
-            player.play()
+        phase = .loading
+        downloadTask?.cancel()
+        let wantsPlay: Bool = autoplay
+        downloadTask = Task { @MainActor in
+            do {
+                let url: URL = try await NarrationStore.ensureLocal(itemID: itemID, voice: voice)
+                if Task.isCancelled { return }
+                let ok: Bool = player.loadFile(url, voice: voice)
+                if Task.isCancelled { return }
+                phase = ok ? .ready : .failed
+                if ok, wantsPlay { player.play() }
+            } catch {
+                if !Task.isCancelled { phase = .failed }
+            }
         }
     }
 }

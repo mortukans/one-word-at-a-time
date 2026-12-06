@@ -16,12 +16,14 @@ final class NarrationCatalogTests: XCTestCase {
         XCTAssertEqual(NarrationCatalog.resourceBaseName(itemID: "abc", voice: .female), "abc-f")
     }
 
-    /// Every declared narration must have its .mp3 bundled, in every declared voice.
-    func testNarrationFilesAreBundled() {
+    /// Audio is downloaded on demand, so every declared narration must have a well-formed remote URL.
+    func testRemoteURLsResolve() {
         for (itemID, voices) in NarrationCatalog.voicesByItem {
             for voice in voices {
-                let base = NarrationCatalog.resourceBaseName(itemID: itemID, voice: voice)
-                XCTAssertNotNil(AudioNarrationPlayer.url(forBaseName: base), "Missing bundled audio: \(base).mp3")
+                let url = NarrationRemote.remoteURL(itemID: itemID, voice: voice)
+                XCTAssertNotNil(url, "No remote URL for \(itemID)-\(voice.rawValue)")
+                XCTAssertEqual(url?.scheme, "https")
+                XCTAssertEqual(url?.lastPathComponent, "\(itemID)-\(voice.rawValue).mp3")
             }
         }
     }

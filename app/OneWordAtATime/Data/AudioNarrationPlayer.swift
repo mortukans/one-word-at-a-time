@@ -24,17 +24,13 @@ final class AudioNarrationPlayer: NSObject, AVAudioPlayerDelegate {
 
     // MARK: Loading
 
-    /// Loads `itemID` in `voice`. Returns false when the file is missing or cannot be decoded.
-    /// A no-op (returns true) when that exact file is already loaded.
+    /// Loads a local audio file (a cached narration download). Returns false when it cannot be
+    /// decoded. A no-op (returns true) when that exact file is already loaded.
     @discardableResult
-    func load(itemID: String, voice: NarrationVoice) -> Bool {
-        let key: String = NarrationCatalog.resourceBaseName(itemID: itemID, voice: voice)
+    func loadFile(_ url: URL, voice: NarrationVoice) -> Bool {
+        let key: String = url.path
         if loadedKey == key, isLoaded {
             return true
-        }
-        guard let url: URL = AudioNarrationPlayer.url(forBaseName: key) else {
-            reset()
-            return false
         }
         do {
             let created: AVAudioPlayer = try AVAudioPlayer(contentsOf: url)
@@ -147,16 +143,5 @@ final class AudioNarrationPlayer: NSObject, AVAudioPlayerDelegate {
     private func deactivateSession() {
         let session: AVAudioSession = AVAudioSession.sharedInstance()
         try? session.setActive(false, options: [.notifyOthersOnDeactivation])
-    }
-
-    /// Looks for "<baseName>.mp3" across the ways the Content/audio folder may be bundled.
-    static func url(forBaseName baseName: String) -> URL? {
-        let subdirectories: [String?] = ["Content/audio", "audio", "Resources/Content/audio", nil]
-        for subdirectory in subdirectories {
-            if let url = Bundle.main.url(forResource: baseName, withExtension: "mp3", subdirectory: subdirectory) {
-                return url
-            }
-        }
-        return nil
     }
 }
