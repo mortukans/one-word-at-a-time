@@ -165,13 +165,13 @@ final class FlowUITests: XCTestCase {
     }
 
     /// J5: finish a very short piece and see the completion screen.
-    func testCompleteAHaiku() {
+    func testCompleteAShortPiece() {
         launch(skipOnboarding: true)
-        scrollTo("genre.haikus")
-        tap("genre.haikus")
-        waitFor("row.haikus-first-snow")
-        shot("16-category-haikus")
-        tap("row.haikus-first-snow")
+        scrollTo("genre.microfiction")
+        tap("genre.microfiction")
+        waitFor("row.microfiction-the-receipt")
+        shot("16-category-microfiction")
+        tap("row.microfiction-the-receipt")
         waitFor("detail.start")
         shot("17-detail")
         tap("detail.start")

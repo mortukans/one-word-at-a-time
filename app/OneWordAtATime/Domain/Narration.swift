@@ -22,9 +22,9 @@ enum NarrationCatalog {
     /// Item id → voices available, in display order. Only these items show a "Listen" control.
     static let voicesByItem: [String: [NarrationVoice]] = [
         "microfiction-the-receipt": [.female],
-        "parables-a-cup-of-water": [.female],
         "fables-the-fox-and-the-bell": [.female, .male],
-        "short-stories-the-other-door": [.female, .male],
+        // "parables-a-cup-of-water" and "short-stories-the-other-door" were dropped with their
+        // genres; their audio files remain in the repo but are no longer offered.
     ]
 
     static func voices(for itemID: String) -> [NarrationVoice] {

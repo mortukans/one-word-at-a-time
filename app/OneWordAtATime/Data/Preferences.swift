@@ -190,6 +190,10 @@ final class Preferences {
             // First launch: start in the device's language when it is one we support.
             storedAppLanguage = AppLanguage.deviceDefault
         }
+        // Never sit in a language that is not currently offered (e.g. Russian while hidden).
+        if !AppLanguage.selectable.contains(storedAppLanguage) {
+            storedAppLanguage = AppLanguage.en
+        }
         if let value = defaults.object(forKey: Keys.peekEnabled) as? Bool {
             storedPeekEnabled = value
         }

@@ -184,6 +184,7 @@ enum LibraryEmptyKind {
     case noTexts
     case noSaved
     case noInProgress
+    case noHistory
     case noMatches
 }
 
@@ -222,6 +223,12 @@ struct LibraryEmptyView: View {
                 title: loc("Nothing in progress."),
                 message: loc("Start a piece and it will keep your place here.")
             )
+        case .noHistory:
+            EmptyStateView(
+                lottie: nil,
+                title: loc("Nothing read yet."),
+                message: loc("Start reading and your history shows up here.")
+            )
         case .noMatches:
             LibraryBoatState(
                 title: loc("No matches yet."),
@@ -244,6 +251,8 @@ struct LibraryEmptyView: View {
         case .noSaved:
             EmptyView()
         case .noInProgress:
+            EmptyView()
+        case .noHistory:
             EmptyView()
         case .noMatches:
             EmptyView()

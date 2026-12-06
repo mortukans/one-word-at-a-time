@@ -31,11 +31,15 @@ enum AppLanguage: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    /// Best supported match for the device's preferred languages; `.en` when none match.
+    /// Languages offered in the picker right now. Russian is built but hidden until its content
+    /// is ready; its tables and catalog entries stay in place for when it is re-enabled.
+    static var selectable: [AppLanguage] { [.en, .lv] }
+
+    /// Best supported, currently-offered match for the device's preferred languages; `.en` otherwise.
     static var deviceDefault: AppLanguage {
         for identifier in Locale.preferredLanguages {
             let code: String = String(identifier.prefix(2)).lowercased()
-            if let match = AppLanguage(rawValue: code) {
+            if let match = AppLanguage(rawValue: code), AppLanguage.selectable.contains(match) {
                 return match
             }
         }

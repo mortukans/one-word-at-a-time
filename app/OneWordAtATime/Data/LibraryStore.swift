@@ -310,6 +310,20 @@ final class LibraryStore: ReaderProgressSink {
         return sortedInProgress().map { (entry: ReadingProgress) -> String in entry.contentKey }
     }
 
+    /// Everything read — started or finished — latest `lastReadAt` first.
+    func historyKeys() -> [String] {
+        let candidates: [ReadingProgress] = progress.values.filter { (entry: ReadingProgress) -> Bool in
+            entry.isStarted
+        }
+        let sorted: [ReadingProgress] = candidates.sorted { (a: ReadingProgress, b: ReadingProgress) -> Bool in
+            if a.lastReadAt != b.lastReadAt {
+                return a.lastReadAt > b.lastReadAt
+            }
+            return a.contentKey < b.contentKey
+        }
+        return sorted.map { (entry: ReadingProgress) -> String in entry.contentKey }
+    }
+
     // MARK: Bookmarks
 
     func isBookmarked(_ itemID: String) -> Bool {
