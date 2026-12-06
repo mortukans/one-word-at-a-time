@@ -1,0 +1,30 @@
+{
+  "catalogItemId": "lv-dainas-dziedot-dzimu",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "Kā dziedātājs pavadīja visu mūžu?",
+      "answers": ["Dziedot", "Strādājot", "Raudot", "Klusējot"],
+      "correctIndex": 0,
+      "quote": "Dziedot mūžu nodzīvoju;",
+      "recap": "Kā pavadīts mūžs"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "Caur ko dziedātājs gāja tautiņās?",
+      "answers": ["Caur sudraba birztaliņu", "Caur tumšu mežu", "Caur ziedošu pļavu", "Caur dziļu upi"],
+      "correctIndex": 0,
+      "quote": "Caur sudraba birztaliņu.",
+      "recap": "Caur ko gāja"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "Kur dziedātājs dziedāja un gavilēja?",
+      "answers": ["Liela ceļa malā", "Istabā", "Jūras krastā", "Kalnā"],
+      "correctIndex": 0,
+      "quote": "Liela ceļa maliņā;",
+      "recap": "Kur dziedāja"
+    }
+  ]
+}

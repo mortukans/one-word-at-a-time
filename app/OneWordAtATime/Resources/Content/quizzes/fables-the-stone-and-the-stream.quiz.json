@@ -1,0 +1,54 @@
+{
+  "catalogItemId": "fables-the-stone-and-the-stream",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "What was the stone so proud of?",
+      "answers": ["Staying put while the stream hurried away", "Being the oldest thing in the valley", "Knowing the way to the sea", "Its smooth, shining surface"],
+      "correctIndex": 0,
+      "quote": "A stone sat in the middle of a stream and was proud of it.",
+      "recap": "What the stone was proud of"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What happened the summer without rain?",
+      "answers": ["The stream shrank to puddles, then damp pebbles", "The stone cracked in the heat", "The stream flooded its banks", "The frog left for the sea"],
+      "correctIndex": 0,
+      "quote": "The stream grew thin, then thinner, until it was a string of puddles, and then a dampness under the pebbles.",
+      "recap": "The summer drought"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What saved the minnows during the drought?",
+      "answers": ["A shaded pool behind the stone held water", "The wagtails carried them off", "A sudden autumn flood", "The stone rolled aside"],
+      "correctIndex": 0,
+      "quote": "In that one place a pool held on, cool and dark, the size of a tabletop.",
+      "recap": "What saved the minnows"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "Where did the stream say it was going?",
+      "answers": ["To the sea", "Nowhere in particular", "Back up the hill", "To the next valley"],
+      "correctIndex": 0,
+      "quote": "“To the sea,” said the stream.",
+      "recap": "Where the stream was going"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "How had the shaded pool come to be there?",
+      "answers": ["The current had dug a hollow behind the stone", "The frog had dug it out", "Rain had filled a crack", "The stone had sunk into it"],
+      "correctIndex": 0,
+      "quote": "where the old current had spent years digging at the bed in its annoyance, there was a hollow.",
+      "recap": "How the pool formed"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "What did the stone and the stream say at the end?",
+      "answers": ["“You stayed,” and “You dug.”", "“You were right all along.”", "“Farewell for good.”", "Nothing at all"],
+      "correctIndex": 0,
+      "quote": "“You stayed,” said the water, rising around the stone.",
+      "recap": "Their final words"
+    }
+  ]
+}

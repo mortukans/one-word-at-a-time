@@ -1,0 +1,30 @@
+{
+  "catalogItemId": "lv-tautasdziesmas-kur-tu-teci",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "Kam dziesmā uzdod jautājumu?",
+      "answers": ["Gailītim", "Zaķītim", "Vistiņai", "Lapsai"],
+      "correctIndex": 0,
+      "quote": "Gailīti mans?",
+      "recap": "Kam jautā"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "Kurp gailītis tek?",
+      "answers": ["Uz avotu dzert ūdeni", "Uz mežu", "Uz māju", "Uz dārzu"],
+      "correctIndex": 0,
+      "quote": "Uz avotu, uz avotu",
+      "recap": "Kurp tek gailītis"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "Kāpēc gailītim nevajag vēl dzert?",
+      "answers": ["Tur atnāks viltīgā lapsa", "Ūdens ir netīrs", "Nāk lietus", "Avots izžuvis"],
+      "correctIndex": 0,
+      "quote": "Lapsa viltniece.",
+      "recap": "Kāpēc nedzert vēl"
+    }
+  ]
+}

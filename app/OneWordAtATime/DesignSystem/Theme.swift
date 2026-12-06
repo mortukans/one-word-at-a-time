@@ -81,6 +81,8 @@ struct TidePaletteHex: Equatable {
     let pivot: UInt32
     let border: UInt32
     let danger: UInt32
+    /// Fill of a chosen wrong answer in the quiz.
+    let missTint: UInt32
 }
 
 struct TidePalette: Equatable {
@@ -117,6 +119,8 @@ struct TidePalette: Equatable {
     let pivot: Color
     let border: Color
     let danger: Color
+    /// Fill of a chosen wrong answer in the quiz (soft coral; never colour-only — paired with an icon).
+    let missTint: Color
 
     init(kind: Kind, hex: TidePaletteHex) {
         self.kind = kind
@@ -136,6 +140,7 @@ struct TidePalette: Equatable {
         self.pivot = Color(hex: hex.pivot)
         self.border = Color(hex: hex.border)
         self.danger = Color(hex: hex.danger)
+        self.missTint = Color(hex: hex.missTint)
     }
 
     var isDark: Bool {
@@ -161,7 +166,8 @@ struct TidePalette: Equatable {
             background: 0xF3FBFB, surface: 0xFFFFFF, surfaceElevated: 0xDDF1F2, tint: 0xBFE6E8,
             water: 0x85CED1, waterDeep: 0x6DC0C4, waterCrest: 0xBFE6E8,
             primaryText: 0x082830, secondaryText: 0x3F5F66, accentText: 0x1C6F76,
-            actionFill: 0x082830, onAction: 0xF3FBFB, pivot: 0xD93A1E, border: 0xDDF1F2, danger: 0xB3261E
+            actionFill: 0x082830, onAction: 0xF3FBFB, pivot: 0xD93A1E, border: 0xDDF1F2, danger: 0xB3261E,
+            missTint: 0xFBE4DE
         )
     )
 
@@ -171,7 +177,8 @@ struct TidePalette: Equatable {
             background: 0x06191E, surface: 0x0B2A31, surfaceElevated: 0x103940, tint: 0x14505A,
             water: 0x14505A, waterDeep: 0x0B333B, waterCrest: 0x1C6F76,
             primaryText: 0xF3FBFB, secondaryText: 0xA9C7CB, accentText: 0x85CED1,
-            actionFill: 0x85CED1, onAction: 0x082830, pivot: 0xFF7A5C, border: 0x14505A, danger: 0xFF8A80
+            actionFill: 0x85CED1, onAction: 0x082830, pivot: 0xFF7A5C, border: 0x14505A, danger: 0xFF8A80,
+            missTint: 0x3A1A14
         )
     )
 
@@ -181,7 +188,8 @@ struct TidePalette: Equatable {
             background: 0xF5ECDD, surface: 0xFBF6EC, surfaceElevated: 0xEADFCB, tint: 0xBFE6E8,
             water: 0x85CED1, waterDeep: 0x6DC0C4, waterCrest: 0xBFE6E8,
             primaryText: 0x2A2118, secondaryText: 0x5E5142, accentText: 0x1C6F76,
-            actionFill: 0x2A2118, onAction: 0xF5ECDD, pivot: 0xC2371C, border: 0xEADFCB, danger: 0xB3261E
+            actionFill: 0x2A2118, onAction: 0xF5ECDD, pivot: 0xC2371C, border: 0xEADFCB, danger: 0xB3261E,
+            missTint: 0xF3D9CC
         )
     )
 

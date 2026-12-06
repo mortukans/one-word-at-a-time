@@ -1,0 +1,78 @@
+{
+  "catalogItemId": "fairy-tales-the-tailor-and-the-star",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "How did the tailor do his work at the start of the tale?",
+      "answers": ["By the light of other people's windows", "By a single tallow candle", "Only in broad daylight", "By the glow of his hearth"],
+      "correctIndex": 0,
+      "quote": "worked by the light of other people’s windows",
+      "recap": "How the tailor worked"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What finally worked to stitch the star's tear?",
+      "answers": ["One of the tailor's own white hairs", "His best white wedding silk", "A length of silver wire", "A thread of pure gold"],
+      "correctIndex": 0,
+      "quote": "a hair came away in his fingers.",
+      "recap": "What mended the star"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What did the tailor ask the star for in payment?",
+      "answers": ["A needle's worth of light to work by", "A chest of buried gold", "Youth and a full head of hair", "A coat that never wears out"],
+      "correctIndex": 0,
+      "quote": "Leave me a needle’s worth of light.",
+      "recap": "The tailor's price"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "How did the star come to be on the tailor's roof?",
+      "answers": ["It caught itself on the weathercock", "It fell asleep and dropped", "A storm blew it down", "The tailor wished it down"],
+      "correctIndex": 0,
+      "quote": "I caught myself on the weathercock,",
+      "recap": "How the star fell"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "What happened when the tailor tried his best white silk?",
+      "answers": ["It burned away to nothing", "It held for the whole night", "It turned to silver beads", "It glowed like the star"],
+      "correctIndex": 0,
+      "quote": "It went through the edges of the tear and burned away to nothing, with a smell of singed feathers.",
+      "recap": "The silk thread"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "What gift did the star leave in the tailor's work?",
+      "answers": ["His needle shone and his seams glowed faintly", "A pot of gold by the door", "A new, grander workshop", "A full head of hair"],
+      "correctIndex": 0,
+      "quote": "From that night on the tailor’s needle shone like a lit pin.",
+      "recap": "The star's gift"
+    },
+    {
+      "id": "q7", "set": 3, "position": "beginning",
+      "question": "Where was the tailor's shop?",
+      "answers": ["A single room under the eaves of a tall house", "A stall in the market square", "A cellar below the inn", "A hut at the town's edge"],
+      "correctIndex": 0,
+      "quote": "His shop was a single room under the eaves of a tall house, with a skylight he could not afford to curtain.",
+      "recap": "Where the shop was"
+    },
+    {
+      "id": "q8", "set": 3, "position": "middle",
+      "question": "Why did the tailor say the hair could hold?",
+      "answers": ["It had held on to him through sixty winters", "The star had blessed it", "It was stronger than wire", "He had waxed it well"],
+      "correctIndex": 0,
+      "quote": "It has held on to me through sixty winters,",
+      "recap": "Why the hair would hold"
+    },
+    {
+      "id": "q9", "set": 3, "position": "end",
+      "question": "What did the tailor do with his gift afterwards?",
+      "answers": ["Made glowing coats for children", "Hoarded his light alone", "Sold fine coats to the rich", "Travelled over the mountains"],
+      "correctIndex": 0,
+      "quote": "He gave up mending for officers and made coats for children.",
+      "recap": "What the tailor did after"
+    }
+  ]
+}

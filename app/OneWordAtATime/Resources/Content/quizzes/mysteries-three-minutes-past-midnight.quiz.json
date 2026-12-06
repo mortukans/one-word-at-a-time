@@ -1,0 +1,78 @@
+{
+  "catalogItemId": "mysteries-three-minutes-past-midnight",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "What had been taken from the East Gallery?",
+      "answers": ["A silver compass", "A ship's telescope", "A gold pocket watch", "A model schooner"],
+      "correctIndex": 0,
+      "quote": "The velvet inside still showed a round dent where the silver compass of the first harbour master had rested for a hundred and ten years.",
+      "recap": "What was stolen"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What did Mr. Fenn offer as his alibi?",
+      "answers": ["A coffee-stall receipt stamped 12:01", "A neighbour who had seen him pass", "A telephone call he had made", "That he was asleep in bed"],
+      "correctIndex": 0,
+      "quote": "It was a till receipt for one coffee and one bun, stamped 12:01.",
+      "recap": "Fenn's alibi"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "How did the inspector show the gallery clock could not be trusted?",
+      "answers": ["Her own watch proved it 23 minutes fast", "The town-hall clock had stopped", "Pruett admitted winding it", "The log was written in pen"],
+      "correctIndex": 0,
+      "quote": "The difficulty is that this clock is twenty-three minutes fast.",
+      "recap": "How the clock was shown to be fast"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "Why did Mr. Pruett go by the gallery clock for the time?",
+      "answers": ["His own watch was at the mender's", "He had never owned a watch", "The porter's room had no window", "The clock gave the only light"],
+      "correctIndex": 0,
+      "quote": "It’s at the mender’s, ma’am. Has been since Monday.",
+      "recap": "Why Pruett used the gallery clock"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "What did Mrs. Dey across the lane remember about that night?",
+      "answers": ["The town hall struck midnight after the crash", "She saw a figure run down the lane", "She heard two crashes, not one", "The baby had slept right through"],
+      "correctIndex": 0,
+      "quote": "And then the town hall struck midnight, and I thought, is that all it is?",
+      "recap": "What the neighbour remembered"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "Where was the stolen compass finally found?",
+      "answers": ["In Fenn's tool bag, wrapped in a duster", "Hidden inside the porter's flask", "Beneath the velvet of the case", "Down in the museum cellar"],
+      "correctIndex": 0,
+      "quote": "It was in the bag, wrapped in a yellow duster.",
+      "recap": "Where the compass was found"
+    },
+    {
+      "id": "q7", "set": 3, "position": "beginning",
+      "question": "How many people held keys to the side door?",
+      "answers": ["Only three", "Everyone on the staff", "Just the watchman", "Two: curator and watchman"],
+      "correctIndex": 0,
+      "quote": "Only three people held keys to the side door.",
+      "recap": "Who held side-door keys"
+    },
+    {
+      "id": "q8", "set": 3, "position": "middle",
+      "question": "What was Mr. Fenn's regular Thursday task at the museum?",
+      "answers": ["Dusting the cases and winding the clocks", "Repainting the ship models", "Counting the ticket money", "Guarding the East Gallery"],
+      "correctIndex": 0,
+      "quote": "came in each Thursday to dust the cases and wind the museum’s clocks.",
+      "recap": "Fenn's Thursday job"
+    },
+    {
+      "id": "q9", "set": 3, "position": "end",
+      "question": "How had Fenn tried to manufacture his alibi?",
+      "answers": ["By setting the gallery clock ahead", "By bribing the watchman", "By cutting the telephone line", "By faking the night log"],
+      "correctIndex": 0,
+      "quote": "Yesterday you wound it, as you do every Thursday, and you put it forward.",
+      "recap": "How Fenn built his alibi"
+    }
+  ]
+}

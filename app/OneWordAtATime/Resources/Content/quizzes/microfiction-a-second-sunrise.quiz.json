@@ -1,0 +1,30 @@
+{
+  "catalogItemId": "microfiction-a-second-sunrise",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "What did the father do on the narrator's birthday?",
+      "answers": ["Woke them in the dark to watch the sunrise", "Baked a cake before dawn", "Took them fishing at the beach", "Carried them to school"],
+      "correctIndex": 0,
+      "quote": "On my birthday, my father used to wake me in the dark.",
+      "recap": "The birthday tradition"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "How did they manage to see the sunrise twice?",
+      "answers": ["By running down the cliff steps to the beach", "By climbing a taller hill", "By waiting a whole day", "By watching from a boat"],
+      "correctIndex": 0,
+      "quote": "Then he would swing me onto his shoulders and run down the hundred steps to the beach, in time to see it rise all over again out of the sea.",
+      "recap": "How they saw two sunrises"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What has changed by the end of the story?",
+      "answers": ["The narrator now lifts and carries the father", "The beach has washed away", "They skip the second sunrise", "The father walks again"],
+      "correctIndex": 0,
+      "quote": "Then I lift him. He weighs less than I did.",
+      "recap": "What has changed"
+    }
+  ]
+}

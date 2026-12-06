@@ -1,0 +1,30 @@
+{
+  "catalogItemId": "microfiction-one-more-word",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "What did the child ask for after being refused one more page?",
+      "answers": ["One more word", "One more story", "A glass of water", "The light left on"],
+      "correctIndex": 0,
+      "quote": "“One more word, then.”",
+      "recap": "What the child asked for"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What \"word\" did the father claim was in every book?",
+      "answers": ["Goodnight, in tiny print at the very end", "The End, in large letters", "The reader's own name", "A secret only he knew"],
+      "correctIndex": 0,
+      "quote": "The last word, at the very end, in tiny print.",
+      "recap": "The word in every book"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What does the narrator do thirty years later?",
+      "answers": ["Passes the trick on to another child at bedtime", "Finally finds the real last word", "Throws the old book away", "Reads the whole book again"],
+      "correctIndex": 0,
+      "quote": "Thirty years later, beside another bed, a small voice asked her for one more word.",
+      "recap": "Thirty years later"
+    }
+  ]
+}

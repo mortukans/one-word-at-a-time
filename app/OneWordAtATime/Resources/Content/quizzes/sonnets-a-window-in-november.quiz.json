@@ -1,0 +1,30 @@
+{
+  "catalogItemId": "sonnets-a-window-in-november",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "What is the single leaf doing at the start of the sonnet?",
+      "answers": ["Letting go of its branch and blowing away", "Clinging to the frosted glass", "Floating on the garden pond", "Turning from green to gold"],
+      "correctIndex": 0,
+      "quote": "A single leaf lets go its branch and slips",
+      "recap": "The single leaf"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "How are the rooks described as they pass over?",
+      "answers": ["Ragged, two by two", "In a great black cloud", "Silent and alone", "Circling the chimney"],
+      "correctIndex": 0,
+      "quote": "The rooks go over, ragged, two by two;",
+      "recap": "How the rooks pass"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What comfort does the speaker name at the close?",
+      "answers": ["A room, a lamp, a kettle, and a chair", "A fire, a book, a dog, and bread", "The gold of the summer garden", "The sound of the evening rooks"],
+      "correctIndex": 0,
+      "quote": "A room, a lamp, a kettle, and a chair.",
+      "recap": "The speaker's comfort"
+    }
+  ]
+}

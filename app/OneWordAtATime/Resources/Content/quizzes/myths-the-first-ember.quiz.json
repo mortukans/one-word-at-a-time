@@ -1,0 +1,54 @@
+{
+  "catalogItemId": "myths-the-first-ember",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "What first gave Ilu the idea to call after the sun?",
+      "answers": ["A flat rock still warm after the air turned cold", "A spark from two struck stones", "A dream she had the night before", "The glow of a fallen star"],
+      "correctIndex": 0,
+      "quote": "she felt that the rock was still warm underneath her, although the air had turned.",
+      "recap": "What gave Ilu the idea"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What did the sun give the people instead of a piece of itself?",
+      "answers": ["A seed, which it said was work, not a gift", "A lantern that never dims", "A warm stone for each night", "A song to keep off the cold"],
+      "correctIndex": 0,
+      "quote": "But I will give you a seed. Understand that a seed is not a gift. A seed is work.",
+      "recap": "What the sun gave"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "How did the first story come to be told?",
+      "answers": ["Two kept each other awake telling what they'd seen", "The sun whispered it to Ilu", "A traveller brought it from afar", "The ember spoke in the night"],
+      "correctIndex": 0,
+      "quote": "one would say, “Listen. Once, when I was young, I saw…” That was the first story.",
+      "recap": "How the first story began"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "How did the people spend the nights before the ember?",
+      "answers": ["Huddled under hides while the cold touched them", "Singing until the sun returned", "Keeping watch in shifts", "Sheltering deep in caves"],
+      "correctIndex": 0,
+      "quote": "they lay down close together under hides and waited, and the cold walked among them, touching each one on the feet.",
+      "recap": "Nights before the ember"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "What were the sun's three rules for the ember?",
+      "answers": ["Feed it, shelter it, never leave it alone", "Hide it, cool it, and share it", "Carry it, bury it, and name it", "Watch it only by daylight"],
+      "correctIndex": 0,
+      "quote": "It must be fed, or it will starve. It must be sheltered, or it will run away and eat everything. And it must never be left alone.",
+      "recap": "The sun's three rules"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "What do you still see in the embers of any fire?",
+      "answers": ["The colour of the hour the seed was planted", "The face of the child Ilu", "The shape of the fallen oak", "The red finger of the sun"],
+      "correctIndex": 0,
+      "quote": "you will see the colour of the hour the seed was planted.",
+      "recap": "What the embers still show"
+    }
+  ]
+}

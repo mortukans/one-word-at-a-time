@@ -189,6 +189,42 @@ final class FlowUITests: XCTestCase {
         shot("19-detail-completed")
     }
 
+    /// J6: finish a short piece, then take the "What was it about?" quiz end to end.
+    func testQuizFlowAfterCompletion() {
+        launch(skipOnboarding: true)
+        scrollTo("genre.microfiction")
+        tap("genre.microfiction")
+        waitFor("row.microfiction-the-receipt")
+        tap("row.microfiction-the-receipt")
+        waitFor("detail.start")
+        tap("detail.start")
+        waitFor("reader.playPause")
+        if element("reader.hintDismiss").exists { tap("reader.hintDismiss") }
+        for _ in 0..<26 { tap("reader.wpmUp") }
+        for _ in 0..<4 { tap("reader.wordsUp") }
+        tap("reader.playPause")
+        waitFor("completion.title", timeout: 40)
+        sleep(1)
+
+        tap("completion.quiz")
+        waitFor("quiz.title")
+        shot("29-quiz-choose-length")
+        tap("quiz.begin")
+
+        // The Receipt has one set of three questions.
+        for i in 0..<3 {
+            waitFor("quiz.answer.0")
+            tap("quiz.answer.0")
+            waitFor("quiz.next")
+            shot("30-quiz-question-\(i + 1)")
+            tap("quiz.next")
+        }
+
+        waitFor("quiz.result")
+        shot("31-quiz-result")
+        tap("quiz.backToLibrary")
+    }
+
     /// J3: add a custom text, read it, find it in the library, delete nothing (data-loss check is in unit tests).
     func testAddCustomTextAndLibrary() {
         launch(skipOnboarding: true)

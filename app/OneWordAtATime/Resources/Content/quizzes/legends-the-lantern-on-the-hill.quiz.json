@@ -1,0 +1,54 @@
+{
+  "catalogItemId": "legends-the-lantern-on-the-hill",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "Why did Maud first carry the lantern up Hob's Hill?",
+      "answers": ["To guide her husband home through the fog", "To signal the next village", "To warn of a coming storm", "To mark her husband's grave"],
+      "correctIndex": 0,
+      "quote": "His wife Maud put a lantern in the window, and when that seemed too little, she carried it up Hob’s Hill and stood with it until morning.",
+      "recap": "Why Maud first lit the lantern"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "Why did Maud keep lighting it after her husband was lost?",
+      "answers": ["It might be of use to somebody else", "She still hoped he was alive", "The village paid her to", "She was afraid of the dark"],
+      "correctIndex": 0,
+      "quote": "If it is no use to him, it may as well be of use to somebody.",
+      "recap": "Why Maud kept lighting it"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What happens on Hob's Hill on foggy nights now?",
+      "answers": ["The lantern burns, though no one admits to it", "The hill stays completely dark", "A bell is rung instead", "The shelter is locked up"],
+      "correctIndex": 0,
+      "quote": "It has burned on every foggy night since.",
+      "recap": "The lantern today"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "What was Edwin Ellery carrying when he set out?",
+      "answers": ["A load of salt", "A cart of firewood", "Barrels of oil", "A flock of sheep"],
+      "correctIndex": 0,
+      "quote": "a carter named Edwin Ellery set out across it one October afternoon with a load of salt.",
+      "recap": "Edwin's load"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "Who did the lantern bring safely in over forty years?",
+      "answers": ["Shepherds, a doctor, tinkers, a child, a tax man", "No one at all, in truth", "Only her lost husband's horse", "A single stranded sailor"],
+      "correctIndex": 0,
+      "quote": "the lantern brought in two shepherds, a doctor, a party of tinkers, a child who had strayed after a lamb, and a tax collector",
+      "recap": "Who the lantern saved"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "What did the valley build for Maud on the hill?",
+      "answers": ["A little stone shelter with a bench", "A tall stone lighthouse", "A chapel for the lost", "A new cart road"],
+      "correctIndex": 0,
+      "quote": "They built her a little stone shelter up there with a bench in it, and you can still see the shelter.",
+      "recap": "What was built for Maud"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One Word at a Time — quiz file",
+  "type": "object",
+  "required": ["catalogItemId", "contentVersion", "questions"],
+  "properties": {
+    "catalogItemId": { "type": "string" },
+    "contentVersion": { "type": "integer", "minimum": 1, "description": "Must equal the catalog item's contentVersion; a mismatch hides the quiz." },
+    "questions": {
+      "type": "array", "minItems": 3, "maxItems": 9,
+      "items": {
+        "type": "object",
+        "required": ["id", "set", "position", "question", "answers", "correctIndex", "quote", "recap"],
+        "properties": {
+          "id": { "type": "string" },
+          "set": { "type": "integer", "minimum": 1, "maximum": 3 },
+          "position": { "enum": ["beginning", "middle", "end"] },
+          "question": { "type": "string", "minLength": 8, "maxLength": 120 },
+          "answers": { "type": "array", "minItems": 4, "maxItems": 4, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
+          "correctIndex": { "type": "integer", "minimum": 0, "maximum": 3 },
+          "quote": { "type": "string", "description": "Appears verbatim in the text." },
+          "recap": { "type": "string", "maxLength": 48 }
+        }
+      }
+    }
+  }
+}

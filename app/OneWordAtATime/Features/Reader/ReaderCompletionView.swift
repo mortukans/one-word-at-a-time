@@ -16,6 +16,8 @@ struct ReaderCompletionView: View {
     let elapsedLabel: String?
     let onReadAgain: () -> Void
     let onBack: () -> Void
+    /// Non-nil only when this text has a quiz: shows the "What was it about?" button.
+    var onQuiz: (() -> Void)? = nil
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -39,7 +41,8 @@ struct ReaderCompletionView: View {
                 title: title,
                 elapsedLabel: elapsedLabel,
                 onReadAgain: onReadAgain,
-                onBack: onBack
+                onBack: onBack,
+                onQuiz: onQuiz
             )
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -220,6 +223,7 @@ private struct ReaderCompletionContent: View {
     let elapsedLabel: String?
     let onReadAgain: () -> Void
     let onBack: () -> Void
+    let onQuiz: (() -> Void)?
 
     var body: some View {
         GeometryReader { proxy in
@@ -230,6 +234,7 @@ private struct ReaderCompletionContent: View {
                 elapsedLabel: elapsedLabel,
                 onReadAgain: onReadAgain,
                 onBack: onBack,
+                onQuiz: onQuiz,
                 size: proxy.size,
                 insets: proxy.safeAreaInsets
             )
@@ -244,6 +249,7 @@ private struct ReaderCompletionLayout: View {
     let elapsedLabel: String?
     let onReadAgain: () -> Void
     let onBack: () -> Void
+    let onQuiz: (() -> Void)?
     let size: CGSize
     let insets: EdgeInsets
 
@@ -277,7 +283,7 @@ private struct ReaderCompletionLayout: View {
                 alignment: HorizontalAlignment.center
             )
             Spacer(minLength: TideSpace.s)
-            ReaderCompletionButtons(isCompact: false, onReadAgain: onReadAgain, onBack: onBack)
+            ReaderCompletionButtons(isCompact: false, onReadAgain: onReadAgain, onBack: onBack, onQuiz: onQuiz)
                 .padding(.bottom, TideSpace.s)
         }
         .padding(.horizontal, TideSpace.screenMargin)
@@ -295,7 +301,7 @@ private struct ReaderCompletionLayout: View {
                     headlineSize: 34,
                     alignment: HorizontalAlignment.leading
                 )
-                ReaderCompletionButtons(isCompact: true, onReadAgain: onReadAgain, onBack: onBack)
+                ReaderCompletionButtons(isCompact: true, onReadAgain: onReadAgain, onBack: onBack, onQuiz: onQuiz)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -347,6 +353,7 @@ private struct ReaderCompletionButtons: View {
     let isCompact: Bool
     let onReadAgain: () -> Void
     let onBack: () -> Void
+    let onQuiz: (() -> Void)?
 
     @Environment(Localization.self) private var loc
 
@@ -354,16 +361,36 @@ private struct ReaderCompletionButtons: View {
         Group {
             if isCompact {
                 HStack(alignment: .center, spacing: TideSpace.l) {
+                    if let onQuiz: () -> Void = onQuiz {
+                        quiz(onQuiz, fullWidth: false)
+                    }
                     readAgain(fullWidth: false)
                     back
                 }
             } else {
-                VStack(alignment: .center, spacing: 6) {
+                VStack(alignment: .center, spacing: 10) {
+                    if let onQuiz: () -> Void = onQuiz {
+                        quiz(onQuiz, fullWidth: true)
+                    }
                     readAgain(fullWidth: true)
                     back
                 }
             }
         }
+    }
+
+    private func quiz(_ action: @escaping () -> Void, fullWidth: Bool) -> some View {
+        Button(action: action) {
+            Label {
+                Text(verbatim: loc("What was it about?"))
+            } icon: {
+                Image(systemName: "drop.fill")
+                    .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(TideSecondaryButtonStyle(fullWidth: fullWidth))
+        .accessibilityLabel(Text(verbatim: loc("What was it about? Take a short quiz.")))
+        .accessibilityIdentifier("completion.quiz")
     }
 
     private func readAgain(fullWidth: Bool) -> some View {

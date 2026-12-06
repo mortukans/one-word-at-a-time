@@ -47,6 +47,78 @@ def stanzas(text):
     return blocks
 
 
+def validate_quizzes(quizzes_dir, bodies_by_item_id, valid_item_ids, item_versions):
+    """Every <id>.quiz.json: 4 distinct answers, valid correctIndex, verbatim quote,
+    complete sets of three (beginning/middle/end), matching contentVersion."""
+    if not quizzes_dir.is_dir():
+        return
+    for qpath in sorted(quizzes_dir.glob("*.quiz.json")):
+        name = qpath.name
+        raw = qpath.read_bytes()
+        if raw.startswith(b"\xef\xbb\xbf"):
+            problem(f"{name}: starts with a UTF-8 BOM")
+            raw = raw[3:]
+        try:
+            quiz = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            problem(f"{name}: does not parse ({exc})")
+            continue
+        if not isinstance(quiz, dict):
+            problem(f"{name}: root must be an object")
+            continue
+
+        cid = quiz.get("catalogItemId")
+        if cid not in valid_item_ids:
+            problem(f"{name}: catalogItemId '{cid}' is not a catalog item")
+        version = quiz.get("contentVersion")
+        if cid in item_versions and version != item_versions[cid]:
+            problem(f"{name}: contentVersion {version} does not match the catalog item ({item_versions[cid]})")
+
+        body = bodies_by_item_id.get(cid)
+        questions = quiz.get("questions")
+        if not isinstance(questions, list) or not (3 <= len(questions) <= 9):
+            problem(f"{name}: 'questions' must be a list of 3 to 9 items")
+            continue
+
+        sets = {}
+        for q in questions:
+            qid = q.get("id") if nonempty_string(q.get("id")) else "?"
+            tag = f"{name}/{qid}"
+            answers = q.get("answers")
+            if not isinstance(answers, list) or len(answers) != 4:
+                problem(f"{tag}: needs exactly 4 answers")
+            elif len(set(answers)) != 4:
+                problem(f"{tag}: answers must be distinct")
+            ci = q.get("correctIndex")
+            if not isinstance(ci, int) or isinstance(ci, bool) or not (0 <= ci <= 3):
+                problem(f"{tag}: correctIndex must be 0-3")
+            if not nonempty_string(q.get("question")):
+                problem(f"{tag}: 'question' is missing or empty")
+            if not nonempty_string(q.get("recap")):
+                problem(f"{tag}: 'recap' is missing or empty")
+            quote = q.get("quote")
+            if not nonempty_string(quote):
+                problem(f"{tag}: 'quote' is missing or empty")
+            elif body is not None:
+                norm_quote = quote.replace("\r\n", "\n").replace("\r", "\n").strip()
+                if norm_quote not in body:
+                    problem(f"{tag}: quote does not appear verbatim in the text: \"{quote[:50]}...\"")
+            s = q.get("set")
+            pos = q.get("position")
+            if s not in (1, 2, 3):
+                problem(f"{tag}: 'set' must be 1, 2 or 3")
+            if pos not in ("beginning", "middle", "end"):
+                problem(f"{tag}: 'position' must be beginning/middle/end")
+            sets.setdefault(s, []).append(pos)
+
+        for s in sorted(k for k in sets.keys() if k in (1, 2, 3)):
+            if sorted(sets[s]) != ["beginning", "end", "middle"]:
+                problem(f"{name}: set {s} must have one beginning, one middle and one end question")
+        ordered = sorted(k for k in sets.keys() if k in (1, 2, 3))
+        if ordered and ordered != list(range(1, len(ordered) + 1)):
+            problem(f"{name}: sets must be numbered 1..n with no gaps, found {ordered}")
+
+
 def main():
     default_root = (pathlib.Path(__file__).resolve().parent.parent
                     / "app" / "OneWordAtATime" / "Resources" / "Content")
@@ -110,6 +182,8 @@ def main():
     rows = []
     paragraphs_seen = {}
     total_words = 0
+    bodies_by_item_id = {}
+    item_versions = {}
 
     for index, item in enumerate(items):
         if not isinstance(item, dict):
@@ -134,6 +208,8 @@ def main():
         if item_id in seen_ids:
             problem(f"duplicate item id: {item_id}")
         seen_ids.add(item_id)
+        if isinstance(item.get("contentVersion"), int) and not isinstance(item.get("contentVersion"), bool):
+            item_versions[item_id] = item["contentVersion"]
 
         category_id = item.get("categoryId")
         if category_id in per_category:
@@ -183,6 +259,9 @@ def main():
             if word in lowered:
                 problem(f"{content_file}: contains placeholder text '{word}'")
 
+        # Normalized body, matching the Swift loader (CRLF→LF, BOM already stripped, trimmed).
+        bodies_by_item_id[item_id] = text.replace("\r\n", "\n").replace("\r", "\n").strip()
+
         words = len(text.split())
         nonempty_lines = [line for line in lines if line.strip()]
         blocks = stanzas(text.replace("\r", ""))
@@ -214,6 +293,9 @@ def main():
             problem(f"category {category_id}: only {count} items (minimum {MIN_PER_CATEGORY})")
     if featured_count < 1:
         problem("no featured item: at least one item must have featured = true")
+
+    # Quizzes ("What was it about?") — optional per item, but any present must be well-formed.
+    validate_quizzes(root / "quizzes", bodies_by_item_id, seen_ids, item_versions)
 
     # Report
     width = max([len(row[0]) for row in rows] + [2])

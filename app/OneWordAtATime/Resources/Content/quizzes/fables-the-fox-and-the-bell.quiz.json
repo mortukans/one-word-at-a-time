@@ -1,0 +1,54 @@
+{
+  "catalogItemId": "fables-the-fox-and-the-bell",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "Where did the fox find the little bell?",
+      "answers": ["In the bracken, dropped from a goat's collar", "Hanging in a farmer's barn", "Round a sleeping cat's neck", "Washed up by the stream"],
+      "correctIndex": 0,
+      "quote": "A fox found a small brass bell in the bracken, where it had dropped from the collar of some wandering goat.",
+      "recap": "Where the bell was found"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "Why did the fox go hungry while wearing the bell?",
+      "answers": ["Its ringing warned every creature he hunted", "He was too busy showing it off", "The other animals shared no food", "He forgot how to hunt"],
+      "correctIndex": 0,
+      "quote": "Every mouse heard him coming from two fields off.",
+      "recap": "Why the fox went hungry"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What did the fox finally do with the bell?",
+      "answers": ["Hung it on a branch for the wind to ring", "Buried it beneath a thorn bush", "Gave it back to the goat", "Swallowed it whole"],
+      "correctIndex": 0,
+      "quote": "he hung the bell on a low branch at the edge of the wood, where the wind could ring it for anyone who cared to stop.",
+      "recap": "What the fox did with the bell"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "How did the other animals react to the bell at first?",
+      "answers": ["They stopped to listen and admired it", "They fled from the sound", "They ignored it entirely", "They tried to steal it"],
+      "correctIndex": 0,
+      "quote": "The rabbits stood up to listen.",
+      "recap": "The animals' first reaction"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "What did the bell give away at the last step of the hunt?",
+      "answers": ["“Here he is.”", "Nothing at all", "“Run away.”", "“Too slow.”"],
+      "correctIndex": 0,
+      "quote": "the bell said, quite clearly, here he is.",
+      "recap": "What the bell gave away"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "What did the fox conclude about the bell?",
+      "answers": ["He could be admired or fed, but not both", "It was worth going hungry for", "It belonged to the goat", "The wind played it better"],
+      "correctIndex": 0,
+      "quote": "It seems the bell cannot arrange both.",
+      "recap": "The fox's conclusion"
+    }
+  ]
+}

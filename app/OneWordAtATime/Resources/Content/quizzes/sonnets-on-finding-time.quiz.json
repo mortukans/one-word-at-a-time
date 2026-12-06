@@ -1,0 +1,30 @@
+{
+  "catalogItemId": "sonnets-on-finding-time",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "How does the speaker look for time at the start?",
+      "answers": ["The way one looks for lost keys", "By racing against the clock", "By asking the calendar", "By waking before dawn"],
+      "correctIndex": 0,
+      "quote": "I looked for time the way one looks for keys:",
+      "recap": "How the speaker looks for time"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "How did the busy people respond when asked to lend an hour?",
+      "answers": ["They only laughed and left him cold", "They gave him a whole day", "They offered to help later", "They never answered at all"],
+      "correctIndex": 0,
+      "quote": "They only laughed, and left me cold.",
+      "recap": "The busy people's answer"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What happened once the speaker gave up and sat on the stair?",
+      "answers": ["Time sat down too, with nowhere else to go", "He finally fell asleep on the stair", "The dog chased the time away", "The song next door stopped"],
+      "correctIndex": 0,
+      "quote": "Sat down as well, with nowhere else to go.",
+      "recap": "The sonnet's turn"
+    }
+  ]
+}

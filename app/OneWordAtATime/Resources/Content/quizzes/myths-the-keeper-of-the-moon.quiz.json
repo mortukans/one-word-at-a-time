@@ -1,0 +1,54 @@
+{
+  "catalogItemId": "myths-the-keeper-of-the-moon",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "What was the moon, before it learned its road?",
+      "answers": ["A shallow bowl of cool light, carried nightly", "A silver shell left on the shore", "A lamp hung from the sky's edge", "A stone that glowed by itself"],
+      "correctIndex": 0,
+      "quote": "It was a shallow bowl in those days, white as a river shell and filled to the brim with cool light.",
+      "recap": "What the moon was"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What did the sea ask Naruen for?",
+      "answers": ["Something to reach for, being too heavy to move", "A streak to paint its waves", "Enough light to fill its depths", "To be left alone at night"],
+      "correctIndex": 0,
+      "quote": "Give me something to reach for.",
+      "recap": "What the sea asked for"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "According to the myth, what are the stars?",
+      "answers": ["Drops flung wide when she pours in haste", "Holes in the bridge of the sky", "The eyes of the night owls", "Sparks from the well's water"],
+      "correctIndex": 0,
+      "quote": "Where she pours in a hurry, drops fly wide and stay where they land; those are the stars.",
+      "recap": "What the stars are"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "Who was the keeper of the moon?",
+      "answers": ["Naruen, who had never spilled a drop", "The owl with two bright eyes", "The old woman of the well", "The fox with the painted tail"],
+      "correctIndex": 0,
+      "quote": "Its keeper was Naruen, who had long arms and a level stride and had never spilled a drop of anything.",
+      "recap": "Who kept the moon"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "Where did Naruen refill the empty bowl?",
+      "answers": ["At a ropeless well beyond the western edge", "In the eastern sea at dawn", "From the morning dew on flowers", "At the bridge of the sky"],
+      "correctIndex": 0,
+      "quote": "Beyond the western edge there is a well with no rope, which fills from underneath.",
+      "recap": "Where the bowl was refilled"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "What happened the month Naruen hoarded the light?",
+      "answers": ["The night world suffered and the light went heavy", "The bowl overflowed with light", "The stars doubled in number", "Nothing changed at all"],
+      "correctIndex": 0,
+      "quote": "the light itself, with nowhere to go, turned thick and yellow like old milk",
+      "recap": "What hoarding the light did"
+    }
+  ]
+}

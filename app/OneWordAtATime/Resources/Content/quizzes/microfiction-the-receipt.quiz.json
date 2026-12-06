@@ -1,0 +1,30 @@
+{
+  "catalogItemId": "microfiction-the-receipt",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "What did the narrator find clearing their mother's kitchen?",
+      "answers": ["Three pet-shop receipts pinned together", "A child's old drawings", "A tank of live goldfish", "A box of photographs"],
+      "correctIndex": 0,
+      "quote": "I found three receipts from the pet shop, pinned together at the back of a drawer.",
+      "recap": "What was found in the drawer"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "What did the three receipts quietly reveal?",
+      "answers": ["The goldfish was secretly replaced more than once", "The mother never liked pets", "The fish had won a prize", "They were all bought in one day"],
+      "correctIndex": 0,
+      "quote": "One book, “Keeping Goldfish Alive.”",
+      "recap": "What the receipts revealed"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What did the narrator believe about Admiral as a child?",
+      "answers": ["The cleverest fish, able to change his spots", "That he would live forever", "That he could hear their voice", "That he was secretly two fish"],
+      "correctIndex": 0,
+      "quote": "Admiral was the cleverest fish in the world, because he could change his spots.",
+      "recap": "What the child believed"
+    }
+  ]
+}

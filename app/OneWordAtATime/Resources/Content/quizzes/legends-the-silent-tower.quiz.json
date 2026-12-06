@@ -1,0 +1,54 @@
+{
+  "catalogItemId": "legends-the-silent-tower",
+  "contentVersion": 1,
+  "questions": [
+    {
+      "id": "q1", "set": 1, "position": "beginning",
+      "question": "Where does the bell's clapper hang now?",
+      "answers": ["On two iron hooks in the town hall", "High up inside the tower", "In the doctor's surgery", "Buried with Tobiah Wren"],
+      "correctIndex": 0,
+      "quote": "the clapper hangs on two iron hooks in the town hall, where anyone may see it.",
+      "recap": "Where the clapper hangs"
+    },
+    {
+      "id": "q2", "set": 1, "position": "middle",
+      "question": "Why did the doctor say Lisbet could not recover?",
+      "answers": ["The bell woke her each time she fell asleep", "The fever was too far gone", "She would take no medicine", "The house was too cold"],
+      "correctIndex": 0,
+      "quote": "Every time she sinks, that bell hauls her up again.",
+      "recap": "Why Lisbet couldn't sleep"
+    },
+    {
+      "id": "q3", "set": 1, "position": "end",
+      "question": "What does \"I'll take the clapper out for you\" mean there?",
+      "answers": ["I'll keep things quiet and help till you're well", "I'll ring the bell in your honour", "I'll fix whatever is broken", "I'll take your place at work"],
+      "correctIndex": 0,
+      "quote": "I will mind your children, bring your bread, and keep the world quiet till you are well.",
+      "recap": "What the saying means"
+    },
+    {
+      "id": "q4", "set": 2, "position": "beginning",
+      "question": "What was the bell Great Agnes once famous for?",
+      "answers": ["Striking every hour, heard in three valleys", "Ringing only at festivals", "Never once being silent", "Its cracked, mournful note"],
+      "correctIndex": 0,
+      "quote": "it was claimed she could be heard in three valleys.",
+      "recap": "Great Agnes's fame"
+    },
+    {
+      "id": "q5", "set": 2, "position": "middle",
+      "question": "What did Tobiah Wren carry up the tower that night?",
+      "answers": ["A lantern and a spanner", "A rope and a hammer", "The doctor's medicine", "A new bell clapper"],
+      "correctIndex": 0,
+      "quote": "he climbed the hundred and eight steps with a lantern and a spanner",
+      "recap": "What Tobiah carried up"
+    },
+    {
+      "id": "q6", "set": 2, "position": "end",
+      "question": "What did Tobiah realise after silencing the bell?",
+      "answers": ["His ringing had troubled many sickbeds before", "He had grown too old to ring", "The bell had been broken for years", "The town no longer needed him"],
+      "correctIndex": 0,
+      "quote": "I have rung over a deal of sickbeds in thirty-one years. I never thought of it till tonight.",
+      "recap": "What Tobiah realised"
+    }
+  ]
+}
