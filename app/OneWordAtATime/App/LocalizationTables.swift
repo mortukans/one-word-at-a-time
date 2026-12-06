@@ -285,6 +285,9 @@ extension Localization {
         "Bookmark a piece in Discover and it will wait for you here.": "Atzīmē tekstu sadaļā Atklāj, un tas tevi gaidīs šeit.",
         "Nothing in progress.": "Nekas nav iesākts.",
         "Start a piece and it will keep your place here.": "Sāc lasīt, un tava vieta tiks saglabāta šeit.",
+        "History": "Vēsture",
+        "Nothing read yet.": "Vēl nekas nav lasīts.",
+        "Start reading and your history shows up here.": "Sāc lasīt, un tava vēsture parādīsies šeit.",
 
         // Enum labels (sort / filter / category)
         "My texts": "Mani teksti",
@@ -583,6 +586,9 @@ extension Localization {
         "Bookmark a piece in Discover and it will wait for you here.": "Добавьте текст в закладки в «Обзоре», и он будет ждать здесь.",
         "Nothing in progress.": "Ничего не начато.",
         "Start a piece and it will keep your place here.": "Начните текст, и ваше место сохранится здесь.",
+        "History": "История",
+        "Nothing read yet.": "Пока ничего не прочитано.",
+        "Start reading and your history shows up here.": "Начните читать, и ваша история появится здесь.",
 
         // Enum labels (sort / filter / category)
         "My texts": "Мои тексты",

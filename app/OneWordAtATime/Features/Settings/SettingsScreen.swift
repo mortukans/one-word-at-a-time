@@ -261,8 +261,8 @@ private struct SettingsLanguageSection: View {
     var body: some View {
         TideCard(padding: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(AppLanguage.allCases) { (language: AppLanguage) in
-                    if language != AppLanguage.allCases.first {
+                ForEach(AppLanguage.selectable) { (language: AppLanguage) in
+                    if language != AppLanguage.selectable.first {
                         SettingsDivider()
                     }
                     SettingsLanguageRow(

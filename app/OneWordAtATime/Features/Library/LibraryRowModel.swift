@@ -9,6 +9,7 @@ enum LibraryFilter: String, CaseIterable, Identifiable {
     case myTexts
     case saved
     case inProgress
+    case history
 
     var id: String {
         return rawValue
@@ -22,6 +23,8 @@ enum LibraryFilter: String, CaseIterable, Identifiable {
             return "Saved"
         case .inProgress:
             return "In progress"
+        case .history:
+            return "History"
         }
     }
 }
@@ -278,6 +281,33 @@ enum LibraryRowBuilder {
             } else if let itemID: String = ContentKey.builtInID(from: key) {
                 if let item: CatalogItem = model.catalog.item(id: itemID) {
                     rows.append(catalogRow(item, model: model, showTimeLeft: true))
+                }
+            }
+        }
+        return rows
+    }
+
+    /// Everything read — started or finished — latest first. Personal texts and bundled pieces.
+    /// Entries that no longer resolve, or whose progress belongs to an older revision, are skipped.
+    static func historyRows(model: AppModel, cache: LibraryWordCountCache) -> [LibraryRowModel] {
+        var rows: [LibraryRowModel] = []
+        for key in model.library.historyKeys() {
+            guard let content: ReadableContent = model.readable(for: key) else {
+                continue
+            }
+            guard let saved: ReadingProgress = model.library.progress(for: key, revision: content.revision) else {
+                continue
+            }
+            guard saved.isStarted else {
+                continue
+            }
+            if let textID: UUID = ContentKey.userID(from: key) {
+                if let text: UserText = model.library.text(id: textID) {
+                    rows.append(userRow(text, model: model, cache: cache, showTimeLeft: false))
+                }
+            } else if let itemID: String = ContentKey.builtInID(from: key) {
+                if let item: CatalogItem = model.catalog.item(id: itemID) {
+                    rows.append(catalogRow(item, model: model, showTimeLeft: false))
                 }
             }
         }

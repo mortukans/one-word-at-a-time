@@ -8,10 +8,10 @@ final class NarrationCatalogTests: XCTestCase {
 
     func testCatalogShape() {
         XCTAssertTrue(NarrationCatalog.hasNarration("fables-the-fox-and-the-bell"))
-        XCTAssertFalse(NarrationCatalog.hasNarration("short-stories-paper-lanterns"))
+        XCTAssertFalse(NarrationCatalog.hasNarration("myths-the-first-ember"))
         XCTAssertEqual(NarrationCatalog.voices(for: "fables-the-fox-and-the-bell"), [.female, .male])
         XCTAssertEqual(NarrationCatalog.voices(for: "microfiction-the-receipt"), [.female])
-        XCTAssertEqual(NarrationCatalog.defaultVoice(for: "short-stories-the-other-door"), .female)
+        XCTAssertEqual(NarrationCatalog.defaultVoice(for: "fables-the-fox-and-the-bell"), .female)
         XCTAssertEqual(NarrationCatalog.resourceBaseName(itemID: "abc", voice: .male), "abc-m")
         XCTAssertEqual(NarrationCatalog.resourceBaseName(itemID: "abc", voice: .female), "abc-f")
     }

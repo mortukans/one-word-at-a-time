@@ -246,11 +246,11 @@ final class CatalogRepositoryTests: XCTestCase {
         let repository = CatalogRepository(bundle: Bundle.main)
         XCTAssertNil(repository.loadError, "catalog.json failed to load: \(String(describing: repository.loadError))")
 
-        // 12 English categories, plus the Latvian and Russian starter categories.
-        XCTAssertEqual(repository.categories(language: "en").count, 12)
-        XCTAssertGreaterThanOrEqual(repository.categories.count, 12)
-        XCTAssertGreaterThanOrEqual(repository.items.count, 36)
-        XCTAssertGreaterThanOrEqual(repository.items(language: "en").count, 36)
+        // 7 English categories, plus the Latvian and Russian starter categories.
+        XCTAssertEqual(repository.categories(language: "en").count, 7)
+        XCTAssertGreaterThanOrEqual(repository.categories.count, 7)
+        XCTAssertGreaterThanOrEqual(repository.items.count, 30)
+        XCTAssertEqual(repository.items(language: "en").count, 21)
 
         let categoryIDs: [String] = repository.categories.map { $0.id }
         XCTAssertEqual(Set(categoryIDs).count, categoryIDs.count, "Category ids must be unique")

@@ -64,6 +64,8 @@ struct LibraryScreen: View {
             return LibraryRowBuilder.savedRows(model: model)
         case .inProgress:
             return LibraryRowBuilder.inProgressRows(model: model, cache: wordCache)
+        case .history:
+            return LibraryRowBuilder.historyRows(model: model, cache: wordCache)
         }
     }
 
@@ -78,6 +80,8 @@ struct LibraryScreen: View {
             return LibraryEmptyKind.noSaved
         case .inProgress:
             return LibraryEmptyKind.noInProgress
+        case .history:
+            return LibraryEmptyKind.noHistory
         }
     }
 
