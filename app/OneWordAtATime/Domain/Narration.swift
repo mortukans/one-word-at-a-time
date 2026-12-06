@@ -23,6 +23,17 @@ enum NarrationCatalog {
     static let voicesByItem: [String: [NarrationVoice]] = [
         "microfiction-the-receipt": [.female],
         "fables-the-fox-and-the-bell": [.female, .male],
+        "fables-the-stone-and-the-stream": [.male],
+        "fables-the-patient-sparrow": [.male],
+        "sonnets-a-window-in-november": [.male],
+        "sonnets-to-the-sea-at-dawn": [.male],
+        "sonnets-on-finding-time": [.male],
+        "myths-the-keeper-of-the-moon": [.male],
+        "myths-where-the-wind-sleeps": [.male],
+        "myths-the-first-ember": [.male],
+        "legends-the-lantern-on-the-hill": [.male],
+        "legends-the-silent-tower": [.male],
+        "legends-the-rivers-name": [.male],
         // "parables-a-cup-of-water" and "short-stories-the-other-door" were dropped with their
         // genres; their audio files remain in the repo but are no longer offered.
     ]
