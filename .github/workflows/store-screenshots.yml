@@ -1,0 +1,77 @@
+name: Store screenshots
+
+# Manual: captures the nine App Store screenshots from the real app on a 6.9" iPhone
+# (1320 × 2868) and uploads them as the "store-captures" artifact.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner + Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$X" ] && X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+
+      - name: Generate Xcode project
+        working-directory: app
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Boot a 6.9-inch iPhone with a clean status bar
+        id: sim
+        run: |
+          xcrun simctl list devices available | grep -E "Pro Max" || true
+          NAME=$(xcrun simctl list devices available | grep -oE "iPhone 1[6-9] Pro Max" | sort -u | sort -V | tail -1)
+          [ -z "$NAME" ] && { echo "No 6.9-inch Pro Max simulator on this image"; exit 1; }
+          echo "Using: $NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$NAME" || true
+          xcrun simctl bootstatus "$NAME" -b
+          xcrun simctl ui "$NAME" appearance light || true
+          xcrun simctl status_bar "$NAME" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+
+      - name: Capture
+        working-directory: app
+        env:
+          TEST_RUNNER_STORE_SHOTS: "1"
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ runner.temp }}/store-captures
+        run: |
+          mkdir -p "$RUNNER_TEMP/store-captures"
+          xcodebuild test -project OneWordAtATime.xcodeproj -scheme OneWordAtATime -configuration Debug \
+            -destination "platform=iOS Simulator,name=${{ steps.sim.outputs.name }}" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            -only-testing:OneWordAtATimeUITests/StoreScreenshotsUITests \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/shots.log" 2>&1 || true
+          grep -E "error:|Test Case .* (failed|passed)|Executed [0-9]+ tests|[*][*] (TEST|BUILD)" "$RUNNER_TEMP/shots.log" | sort -u | head -80 || true
+          cd "$RUNNER_TEMP/store-captures" && for f in *.png; do echo "$f $(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/{printf $2" "}')"; done
+          grep -qF "** TEST SUCCEEDED **" "$RUNNER_TEMP/shots.log"
+
+      - name: Keep captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-captures
+          path: ${{ runner.temp }}/store-captures
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Keep log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-shots-log
+          path: ${{ runner.temp }}/shots.log
+          retention-days: 7
