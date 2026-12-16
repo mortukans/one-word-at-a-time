@@ -57,7 +57,6 @@ def capture(path):
 # number, board, theme panel, headline, italic part, subline, background, text colour, bezel
 SHOTS = [
     (1, "ReaderPlaying", None, "Read one word", "at a time.", "A calmer way to get lost in a text.", "#85CED1", "#082830", "#082830"),
-    (2, "ReaderPlaying", None, "Listen, and", "read along.", "Human narration, synced word by word.", "#082830", "#F3FBFB", "#14505A"),
     (3, "Completion", None, "What was it", "about?", "A short, private quiz after each piece.", "#BFE6E8", "#082830", "#082830"),
     (4, "Category", None, "Fables, myths,", "mysteries.", "Original stories and sonnets, read offline.", "#F3FBFB", "#082830", "#082830"),
     (5, "ReaderGroup", None, "One word, or", "up to five.", "Swipe up for more, down for fewer.", "#85CED1", "#082830", "#082830"),
@@ -67,7 +66,7 @@ SHOTS = [
     (9, "Completion", None, "The end.", "For now.", "No account. No ads. No tracking.", "#BFE6E8", "#082830", "#082830"),
 ]
 
-SLUGS = {1: "reader", 2: "listen", 3: "quiz", 4: "genre", 5: "words", 6: "pace", 7: "addtext", 8: "dark", 9: "completion"}
+SLUGS = {1: "reader", 3: "quiz", 4: "genre", 5: "words", 6: "pace", 7: "addtext", 8: "dark", 9: "completion"}
 
 def page_html(w, h, bg, css, content):
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>{FONTS}{css}
