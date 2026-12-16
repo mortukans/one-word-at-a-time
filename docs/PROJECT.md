@@ -2,8 +2,8 @@
 
 A calm, premium **RSVP reader** for iPhone: text is shown one word (or a few) at a
 time at a fixed point on the screen, so you read with your eyes still. Native
-SwiftUI, "Tide" design system, original and public-domain content, and optional
-**synced human narration** ("listen & read").
+SwiftUI, "Tide" design system, original and public-domain content, and an optional
+short quiz after each piece. Fully offline (narration was removed in 1.1).
 
 - **Bundle id:** `lv.oneword.app` · **Display name:** "One Word"
 - **App Store Connect app id:** 6843278923 · **Current build:** 1.0.0 (9)
@@ -29,7 +29,7 @@ release runs on GitHub Actions `macos-26` runners.
 
 ### Tests (all green at build 9)
 - **311 unit tests** + **5 XCUITest journeys** (first-launch/read/resume, controls+sheet, complete a short piece, add custom text, settings).
-- Notable safety nets: catalog validity, localization key **parity** (LV ≡ RU) and format-placeholder parity, `ReaderPeek`, and `NarrationTiming` (every timing file is bundled and its `starts.count` equals the Swift tokenizer's token count — so audio sync can't silently drift).
+- Notable safety nets: catalog validity, localization key **parity** (LV ≡ RU) and format-placeholder parity, `ReaderPeek`, and quiz validity (verbatim quotes, complete sets).
 
 ---
 
@@ -40,15 +40,15 @@ SwiftUI + `@Observable`, one `AppModel` injected into the environment. Clean lay
 ```
 app/OneWordAtATime/
   App/          OneWordAtATimeApp, AppModel, AppRouter, RootView, Localization(+Tables)
-  Domain/       Models, Narration, NarrationTiming, ReaderEngine/ (Tokenizer, ReaderCore,
+  Domain/       Models, Quiz/, ReaderEngine/ (Tokenizer, ReaderCore,
                 ReaderSession, ReaderTiming, ReaderPeek)
   Data/         CatalogRepository, LibraryStore, Preferences, TextImporter/Validation,
-                AudioNarrationPlayer, NarrationStore
+                QuizRepository
   DesignSystem/ Theme (tokens), Typography, Haptics, Components/ (TideView, PivotWordView,
                 WaveViews, TideTabBar, Cards, TideButtons, LottiePlayer)
   Features/     Discover, Category, ContentDetail, Reader, Library, Settings, Onboarding,
-                TextEditor, Narration
-  Resources/Content/  catalog.json, texts/*.txt, audio/*.align.json
+                TextEditor, Quiz
+  Resources/Content/  catalog.json, texts/*.txt, quizzes/*.quiz.json
 ```
 
 **Key types**
@@ -70,7 +70,6 @@ app/OneWordAtATime/
 
 - **Reader (RSVP):** one word at the pivot (plumb line at 39% width, focal line at 34% height). Tap to play/pause; **swipe** sideways = speed, up/down = words on screen; a rising "tide" tracks progress. Every gesture has a button twin in **Adjust reading**.
 - **Hold to peek:** press and hold the word → the surrounding sentence(s) fade in with the current word emphasised; release to return (playback pauses). Toggle in Adjust + Settings.
-- **Listen & read (narration):** on narrated texts, **Listen** plays a human recording and shows the text one word at a time **in sync with the voice** (see §6).
 - **Discover:** continue-reading card, featured hero, "A little something" (daily pick), genre grid, "All reads", on-device search.
 - **Category / Detail:** genre shelves; per-text detail with reading-time estimate, preview, about.
 - **My Library:** your pasted texts + filters **My texts / Saved / In progress / History**. Swipe to rename/edit/delete; share.
@@ -91,7 +90,7 @@ app/OneWordAtATime/
 
 **Adding a text:** add a `texts/<id>.txt` (LF, UTF-8), add its item + category to `catalog.json`, keep ≥3 items per category, run the validator.
 
-> Genres removed during curation (Short Stories, Poems, Haikus, Philosophical Reflections, Parables) and two dropped texts live on in git history / `recordings-archive/`; they are not shipped.
+> Genres removed during curation (Short Stories, Poems, Haikus, Philosophical Reflections, Parables) and two dropped texts live on in git history; they are not shipped.
 
 ---
 
@@ -111,34 +110,16 @@ alerts, library-row meta strings, and the reader's bottom status line.
 
 ---
 
-## 6. Narration — "listen & read" (the signature feature)
+## 6. Narration — removed in 1.1
 
-Human recordings play while the text advances **one word at a time, locked to the
-voice** — captions in the one-word format.
+v1.0 shipped "listen & read": human recordings with per-word timing from forced
+alignment, mp3s downloaded on demand from GitHub Release `audio-v1`. It was removed
+in 1.1 (2026-12-16) along with all audio files, timing data and the network code;
+the app is now fully offline. Everything is recoverable from git history (last
+commit with narration: `624a160`).
 
-**Per-word timing (forced alignment).** We never guess timing. Offline, each
-recording is aligned to its *known* text at phoneme level (WhisperX / wav2vec2),
-producing a start time for every token. The result is `<id>-<voice>.align.json`
-(an array `starts[]` whose length equals the app's tokenizer output). At runtime
-`NarrationTiming.index(at:)` picks the visible word from the audio clock.
-`AudioNarrationPlayer` ticks at 20 Hz for smooth word changes.
-
-**On-demand audio.** The app does **not** bundle mp3s (install stays tiny — ~68 KB
-of timing data). Recordings live on a **GitHub Release** (`audio-<version>`) and are
-downloaded on first Listen, then **cached** on the device (`Caches/Narration/<version>`).
-`NarrationRemote.version` keys both the URL and the cache; bumping it forces a clean
-re-download. Timing (`.align.json`) stays bundled, so the synced view is instant and
-only the audio needs the network the first time.
-
-**Currently narrated (13 texts):** all Sonnets, Fables, Myths, Legends (man voice),
-plus The Receipt and The Fox and the Bell (also woman).
-
-### Workflow to add / change a recording
-1. Record `mp3`; name it `<id>-<voice>.mp3` (`f`/`m`).
-2. Run the forced-alignment script (`faster-whisper`/`whisperx` locally) → writes `<id>-<voice>.align.json` into `app/OneWordAtATime/Resources/Content/audio/` (bundled). Confirm `starts.count` == tokenizer count (a CI test also checks this).
-3. Add the item+voice to `NarrationCatalog.voicesByItem`.
-4. `gh release upload audio-v1 <id>-<voice>.mp3 --clobber` (upload **one file at a time**; bulk upload has timed out). Keep the mp3 in `recordings-archive/` (repo, not bundled).
-5. If an **existing** recording changed, bump `NarrationRemote.version` and publish a new `audio-vN` release so caches refresh.
+**Keep the `audio-v1` GitHub release online** until v1.0 is no longer in use —
+installed copies of 1.0 still download from it.
 
 ---
 
@@ -147,14 +128,13 @@ plus The Receipt and The Fox and the Bell (also woman).
 ```
 app/            the iOS app + its tests + fastlane + project.yml
 docs/           this documentation, DESIGN_SPEC, REQUIREMENTS, status, brandbook, roadmap,
-                all-texts.md, audio-reading-set.md
+                all-texts.md
 scripts/        validate_catalog.py, ci-wait.sh
 site/           GitHub Pages (privacy.html, index.html)
-recordings-archive/   source mp3s (uploaded to the GitHub release; not bundled)
 .github/workflows/    ios-ci.yml, testflight.yml, pages
 ```
 
 ## 8. Privacy
 Everything stays on the iPhone: no account, no tracking, no uploads of user text.
-The only network use is downloading narration audio on demand. Deleting the app
+From 1.1 the app makes no network requests at all. Deleting the app
 removes user texts (unless restored from an iOS backup).

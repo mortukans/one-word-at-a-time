@@ -1,4 +1,4 @@
-// StoreScreenshotsUITests.swift — real App Store captures (01.png … 09.png).
+// StoreScreenshotsUITests.swift — real App Store captures (01, 03 … 09.png; 02 was narration, removed).
 //
 // Runs only when STORE_SHOTS=1 (the "Store screenshots" workflow sets TEST_RUNNER_STORE_SHOTS),
 // on a 6.9" iPhone so the captures are 1320 × 2868. Each test launches fresh and saves one
@@ -100,15 +100,6 @@ final class StoreScreenshotsUITests: XCTestCase {
         tap("reader.playPause")
         sleep(6)
         save(1)
-    }
-
-    /// 02 — listen & read: the narration playing with the synced word.
-    func test02ListenAndRead() {
-        openItem(genre: "fables", item: "fables-the-fox-and-the-bell")
-        tap("detail.listen")
-        tap("listenRead.playPause", timeout: 90)
-        sleep(7)
-        save(2)
     }
 
     /// 03 — the quiz: first question, before answering.

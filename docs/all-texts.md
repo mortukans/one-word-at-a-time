@@ -1,8 +1,6 @@
 # One Word at a Time — all current texts
 
-Everything in the app right now, grouped by genre. For each piece: suggested audio filename, length, and whether it already has a recording. Record at a calm pace; I'll align any new mp3 to the text automatically.
-
-Audio filename convention: `<id>-f.mp3` (woman) / `<id>-m.mp3` (man).
+Everything in the app right now, grouped by genre. For each piece: its id and length.
 
 
 ---
@@ -13,7 +11,7 @@ Audio filename convention: `<id>-f.mp3` (woman) / `<id>-m.mp3` (man).
 ## Sonnets
 
 ### A Window in November
-*One Word at a Time Originals* · 117 words · ~50 sec · `sonnets-a-window-in-november` · **NO AUDIO YET**
+*One Word at a Time Originals* · 117 words · ~50 sec · `sonnets-a-window-in-november`
 
 The glass is cold beneath my fingertips;
 The garden’s gold has faded into grey.
@@ -34,7 +32,7 @@ I breathe a little cloud upon the pane
 And through it watch the first slow drops of rain.
 
 ### To the Sea at Dawn
-*One Word at a Time Originals* · 114 words · ~49 sec · `sonnets-to-the-sea-at-dawn` · **NO AUDIO YET**
+*One Word at a Time Originals* · 114 words · ~49 sec · `sonnets-to-the-sea-at-dawn`
 
 You were awake before the gulls and me,
 Still turning over stones along the shore,
@@ -55,7 +53,7 @@ So I go home with pockets full of sand,
 And lighter by whatever left my hand.
 
 ### On Finding Time
-*One Word at a Time Originals* · 118 words · ~51 sec · `sonnets-on-finding-time` · **NO AUDIO YET**
+*One Word at a Time Originals* · 118 words · ~51 sec · `sonnets-on-finding-time`
 
 I looked for time the way one looks for keys:
 In every coat, among the unread post,
@@ -79,7 +77,7 @@ Sat down as well, with nowhere else to go.
 ## Fables
 
 ### The Fox and the Bell
-*One Word at a Time Originals* · 271 words · ~1:56 · `fables-the-fox-and-the-bell` · **audio: woman, man**
+*One Word at a Time Originals* · 271 words · ~1:56 · `fables-the-fox-and-the-bell`
 
 A fox found a small brass bell in the bracken, where it had dropped from the collar of some wandering goat. He shook it. It gave out a sound so bright and clean that he sat down in surprise.
 
@@ -98,7 +96,7 @@ He bit through the bramble stem. Then, because he could not bring himself to bur
 He still went by sometimes at dusk to listen. But he went on quiet feet, and he did not stay for the applause.
 
 ### The Stone and the Stream
-*One Word at a Time Originals* · 279 words · ~1:60 · `fables-the-stone-and-the-stream` · **NO AUDIO YET**
+*One Word at a Time Originals* · 279 words · ~1:60 · `fables-the-stone-and-the-stream`
 
 A stone sat in the middle of a stream and was proud of it.
 
@@ -129,7 +127,7 @@ When the rain returned in autumn, the first trickle off the hill found that pool
 Neither mentioned the sea, or being in the way. There was a frog to consider now.
 
 ### The Patient Sparrow
-*One Word at a Time Originals* · 265 words · ~1:54 · `fables-the-patient-sparrow` · **NO AUDIO YET**
+*One Word at a Time Originals* · 265 words · ~1:54 · `fables-the-patient-sparrow`
 
 An old woman came to the same bench each noon and ate her bread there, and what she dropped, the birds fought over.
 
@@ -155,7 +153,7 @@ Her brother watched from the hedge for a long time. The following noon he landed
 ## Myths
 
 ### The Keeper of the Moon
-*One Word at a Time Originals* · 472 words · ~3:22 · `myths-the-keeper-of-the-moon` · **NO AUDIO YET**
+*One Word at a Time Originals* · 472 words · ~3:22 · `myths-the-keeper-of-the-moon`
 
 Before the moon learned its road, it had to be carried.
 
@@ -180,7 +178,7 @@ On the last night of that month she stopped in the middle of the sky and tipped 
 Since then she has not kept count. The bowl empties and the bowl fills. Where she pours in a hurry, drops fly wide and stay where they land; those are the stars. And on the one dark night in every month, do not be troubled. The keeper is only kneeling at the well.
 
 ### Where the Wind Sleeps
-*One Word at a Time Originals* · 495 words · ~3:32 · `myths-where-the-wind-sleeps` · **NO AUDIO YET**
+*One Word at a Time Originals* · 495 words · ~3:32 · `myths-where-the-wind-sleeps`
 
 In the first days, everything was given a place to rest except the wind.
 
@@ -217,7 +215,7 @@ The wind went into the hollow the way a dog goes into straw, turning twice. Tams
 That is why there are calm days. That is why caves breathe, and why the high passes moan a little when you walk by them. And that is why the goat herds, even now, cross the ridges without shouting. Someone up there is finally asleep.
 
 ### The First Ember
-*One Word at a Time Originals* · 435 words · ~3:06 · `myths-the-first-ember` · **NO AUDIO YET**
+*One Word at a Time Originals* · 435 words · ~3:06 · `myths-the-first-ember`
 
 There was a time when the people had the sun by day and nothing by night.
 
@@ -247,7 +245,7 @@ The cold still walks at night, but it stays outside the circle now. And if you l
 ## Legends
 
 ### The Lantern on the Hill
-*One Word at a Time Originals* · 429 words · ~3:04 · `legends-the-lantern-on-the-hill` · **NO AUDIO YET**
+*One Word at a Time Originals* · 429 words · ~3:04 · `legends-the-lantern-on-the-hill`
 
 If you come into Corran Vale by the moor road on a foggy night, you will see a light on Hob’s Hill, a little to the left of where the path forks. People there will tell you not to make too much of it. Then, if you buy the next round, they will tell you the rest.
 
@@ -268,7 +266,7 @@ It has burned on every foggy night since. No one in Corran Vale has ever admitte
 But it is also said that most households in the valley keep a can of lamp oil that goes down faster than their own lamps can account for. And nobody asks why a neighbour’s boots are muddy on a morning after fog.
 
 ### The River’s Name
-*One Word at a Time Originals* · 473 words · ~3:23 · `legends-the-rivers-name` · **NO AUDIO YET**
+*One Word at a Time Originals* · 473 words · ~3:23 · `legends-the-rivers-name`
 
 On the maps, the river that runs between Upper Wend and Nether Wend has no name at all. The mapmakers were not careless. They asked, and this is the story they were told.
 
@@ -295,7 +293,7 @@ Those who tell this story will always add that of course it rained; it was nearl
 The bridge was built without any name on it. And to this day each child of either village is taken down to the bank at seven years old, alone, to whisper. So the river has some four thousand names, and answers to all of them, and belongs to nobody who cannot keep a secret.
 
 ### The Silent Tower
-*One Word at a Time Originals* · 487 words · ~3:29 · `legends-the-silent-tower` · **NO AUDIO YET**
+*One Word at a Time Originals* · 487 words · ~3:29 · `legends-the-silent-tower`
 
 In the market square of Marrow Cross stands a bell tower whose bell has not been heard for two hundred years. Visitors suppose it is broken. It is in perfect order. What it lacks is its clapper, and the clapper hangs on two iron hooks in the town hall, where anyone may see it.
 
@@ -323,7 +321,7 @@ And in Marrow Cross, if you are ill or in trouble, a neighbour will come to your
 ## Fairy Tales
 
 ### The Tailor and the Star
-*One Word at a Time Originals* · 662 words · ~4:44 · `fairy-tales-the-tailor-and-the-star` · **NO AUDIO YET**
+*One Word at a Time Originals* · 662 words · ~4:44 · `fairy-tales-the-tailor-and-the-star`
 
 Once there was a tailor so poor that he worked by the light of other people’s windows, and so skilled that no one could find his stitches afterwards. He could turn a collar, close a burn, and take in a coat until it fitted the grandson of the man it was made for. His shop was a single room under the eaves of a tall house, with a skylight he could not afford to curtain.
 
@@ -366,7 +364,7 @@ From that night on the tailor’s needle shone like a lit pin. He never lacked f
 He gave up mending for officers and made coats for children. In that town, it is said, no child was ever lost on the road home at night for as long as the tailor lived, and for one coat’s lifetime after.
 
 ### The Glass Orchard
-*One Word at a Time Originals* · 624 words · ~4:27 · `fairy-tales-the-glass-orchard` · **NO AUDIO YET**
+*One Word at a Time Originals* · 624 words · ~4:27 · `fairy-tales-the-glass-orchard`
 
 There was once a king who could not bear to lose things.
 
@@ -407,7 +405,7 @@ He planted that one himself.
 The glass trees were not broken up. They stand there still, with real ones growing in among them, and in winter the glass ones are the lovelier. In spring it is hard to tell them apart, until the wind blows. Then half the orchard rings, and the other half lets go.
 
 ### The Borrowed Crown
-*One Word at a Time Originals* · 603 words · ~4:18 · `fairy-tales-the-borrowed-crown` · **NO AUDIO YET**
+*One Word at a Time Originals* · 603 words · ~4:18 · `fairy-tales-the-borrowed-crown`
 
 In the small kingdom of Averell the crown has never belonged to the one who wears it. It is borrowed.
 
@@ -453,7 +451,7 @@ The smith laughed, the way a bellows laughs. She did not hammer the crown straig
 ## Mysteries
 
 ### The Missing Key
-*One Word at a Time Originals* · 776 words · ~5:33 · `mysteries-the-missing-key` · **NO AUDIO YET**
+*One Word at a Time Originals* · 776 words · ~5:33 · `mysteries-the-missing-key`
 
 On the Friday of the school play, a notice appeared on the door of Thornby village hall. It was typed on a half sheet of paper and fixed with a drawing pin, and it read:
 
@@ -502,7 +500,7 @@ Peter read it twice. He saw how many times that one small letter appeared.
 He pinned it up himself. At seven the hall was full, the roof stayed where it was, and the king forgot only one line, which the beggar whispered to him.
 
 ### Room Seven
-*One Word at a Time Originals* · 755 words · ~5:24 · `mysteries-room-seven` · **NO AUDIO YET**
+*One Word at a Time Originals* · 755 words · ~5:24 · `mysteries-room-seven`
 
 When Clara Penn bought the Heron Inn, she was given a ring of eight keys and a warning that the place was draughty. Seven of the keys were numbered: one to six, and then eight. The last was unmarked and fitted the cellar.
 
@@ -539,7 +537,7 @@ Clara sat down on the bed and understood the whole of it. The son had wanted eve
 Within a week the carpenter had cut a proper doorway, and a key numbered seven hung on the ring. Clara fixed the shutter and mended the bell wire. Then she opened the marbled book to its next clean line, and waited for the weather to turn bad.
 
 ### Three Minutes Past Midnight
-*One Word at a Time Originals* · 790 words · ~5:39 · `mysteries-three-minutes-past-midnight` · **NO AUDIO YET**
+*One Word at a Time Originals* · 790 words · ~5:39 · `mysteries-three-minutes-past-midnight`
 
 The entry in the night log of the Harbour Museum was written in pencil, in a careful hand:
 
@@ -595,7 +593,7 @@ Then she opened the glass of the clock and moved the minute hand back herself.
 ## Microfiction
 
 ### A Second Sunrise
-*One Word at a Time Originals* · 97 words · ~42 sec · `microfiction-a-second-sunrise` · **NO AUDIO YET**
+*One Word at a Time Originals* · 97 words · ~42 sec · `microfiction-a-second-sunrise`
 
 On my birthday, my father used to wake me in the dark. We watched the sun come up from the cliff top. Then he would swing me onto his shoulders and run down the hundred steps to the beach, in time to see it rise all over again out of the sea.
 
@@ -606,7 +604,7 @@ This morning his wheelchair is no use on steps. We watch the first sunrise from 
 “Two for one,” I tell him, and start down.
 
 ### The Receipt
-*One Word at a Time Originals* · 78 words · ~33 sec · `microfiction-the-receipt` · **audio: woman**
+*One Word at a Time Originals* · 78 words · ~33 sec · `microfiction-the-receipt`
 
 Clearing my mother’s kitchen, I found three receipts from the pet shop, pinned together at the back of a drawer.
 
@@ -621,7 +619,7 @@ I was six that year. I remember telling my whole class that Admiral was the clev
 I folded the receipts into my wallet, behind her photograph.
 
 ### One More Word
-*One Word at a Time Originals* · 87 words · ~37 sec · `microfiction-one-more-word` · **NO AUDIO YET**
+*One Word at a Time Originals* · 87 words · ~37 sec · `microfiction-one-more-word`
 
 “One more page,” she said.
 
@@ -650,7 +648,7 @@ Thirty years later, beside another bed, a small voice asked her for one more wor
 ## Tautasdziesmas
 
 ### Pūt, vējiņi
-*Latviešu tautasdziesma* · 39 words · ~17 sec · `lv-tautasdziesmas-put-vejini` · **NO AUDIO YET**
+*Latviešu tautasdziesma* · 39 words · ~17 sec · `lv-tautasdziesmas-put-vejini`
 
 Pūt, vējiņi, dzen laiviņu,
 Aizdzen mani Kurzemē.
@@ -668,7 +666,7 @@ Es bij' tēva arājiņš,
 Darbeniņa strādnieciņš.
 
 ### Kur tu teci, gailīti
-*Latviešu tautasdziesma* · 40 words · ~17 sec · `lv-tautasdziesmas-kur-tu-teci` · **NO AUDIO YET**
+*Latviešu tautasdziesma* · 40 words · ~17 sec · `lv-tautasdziesmas-kur-tu-teci`
 
 Kur tu teci, kur tu teci,
 Gailīti mans?
@@ -686,7 +684,7 @@ Tur atnāks, tur atnāks
 Lapsa viltniece.
 
 ### Aijā, žūžū
-*Latviešu tautasdziesma* · 26 words · ~11 sec · `lv-tautasdziesmas-aija-zuzu` · **NO AUDIO YET**
+*Latviešu tautasdziesma* · 26 words · ~11 sec · `lv-tautasdziesmas-aija-zuzu`
 
 Aijā, žūžū, lāča bērni,
 Pekainām kājiņām.
@@ -702,7 +700,7 @@ Pekainām kājiņām.
 ## Dainas
 
 ### Dziedot dzimu
-*Latviešu tautasdziesma* · 28 words · ~12 sec · `lv-dainas-dziedot-dzimu` · **NO AUDIO YET**
+*Latviešu tautasdziesma* · 28 words · ~12 sec · `lv-dainas-dziedot-dzimu`
 
 Dziedot dzimu, dziedot augu,
 Dziedot mūžu nodzīvoju;
@@ -715,7 +713,7 @@ Lai skanēja tā maliņa,
 Lai atskan līdz tautiņām.
 
 ### Vakara dziesmas
-*Latviešu tautasdziesma* · 26 words · ~11 sec · `lv-dainas-dabas-dziesmas` · **NO AUDIO YET**
+*Latviešu tautasdziesma* · 26 words · ~11 sec · `lv-dainas-dabas-dziesmas`
 
 Saulīt' vēlu vakarā
 Sēž' ābeļu dārziņā;
@@ -728,7 +726,7 @@ Tie bij' tēva arājiņi,
 Darbeniņus pabeiguši.
 
 ### Līgo dziesmas
-*Latviešu tautasdziesma* · 30 words · ~13 sec · `lv-dainas-ligo` · **NO AUDIO YET**
+*Latviešu tautasdziesma* · 30 words · ~13 sec · `lv-dainas-ligo`
 
 Līgo, līgo!
 Jāņu māte sieru sēja
@@ -752,7 +750,7 @@ Līgo, līgo!
 ## Поэзия
 
 ### Я вас любил
-*Александр Пушкин* · 50 words · ~21 sec · `ru-poeziya-pushkin-ya-vas-lyubil` · **NO AUDIO YET**
+*Александр Пушкин* · 50 words · ~21 sec · `ru-poeziya-pushkin-ya-vas-lyubil`
 
 Я вас любил: любовь ещё, быть может,
 В душе моей угасла не совсем;
@@ -765,7 +763,7 @@ Līgo, līgo!
 Как дай вам Бог любимой быть другим.
 
 ### Парус
-*Михаил Лермонтов* · 60 words · ~26 sec · `ru-poeziya-lermontov-parus` · **NO AUDIO YET**
+*Михаил Лермонтов* · 60 words · ~26 sec · `ru-poeziya-lermontov-parus`
 
 Белеет парус одинокой
 В тумане моря голубом!..
@@ -783,7 +781,7 @@ Līgo, līgo!
 Как будто в бурях есть покой!
 
 ### Весенняя гроза
-*Фёдор Тютчев* · 55 words · ~24 sec · `ru-poeziya-tyutchev-vesennyaya-groza` · **NO AUDIO YET**
+*Фёдор Тютчев* · 55 words · ~24 sec · `ru-poeziya-tyutchev-vesennyaya-groza`
 
 Люблю грозу в начале мая,
 Когда весенний, первый гром,
@@ -804,7 +802,7 @@ Līgo, līgo!
 ## Басни
 
 ### Лебедь, Щука и Рак
-*Иван Крылов* · 81 words · ~35 sec · `ru-basni-krylov-lebed-shchuka-rak` · **NO AUDIO YET**
+*Иван Крылов* · 81 words · ~35 sec · `ru-basni-krylov-lebed-shchuka-rak`
 
 Когда в товарищах согласья нет,
 На лад их дело не пойдёт,
@@ -822,7 +820,7 @@ Līgo, līgo!
 Да только воз и ныне там.
 
 ### Муравей и голубка
-*Лев Толстой* · 60 words · ~26 sec · `ru-basni-tolstoy-muravey-i-golubka` · **NO AUDIO YET**
+*Лев Толстой* · 60 words · ~26 sec · `ru-basni-tolstoy-muravey-i-golubka`
 
 Муравей спустился к ручью: захотел напиться. Волна захлестнула его и чуть не потопила.
 
@@ -831,45 +829,8 @@ Līgo, līgo!
 Потом охотник расставил сеть на голубку и хотел захлопнуть. Муравей подполз к охотнику и укусил его за ногу; охотник охнул и уронил сеть. Голубка вспорхнула и улетела.
 
 ### Лев и мышь
-*Лев Толстой* · 79 words · ~34 sec · `ru-basni-tolstoy-lev-i-mysh` · **NO AUDIO YET**
+*Лев Толстой* · 79 words · ~34 sec · `ru-basni-tolstoy-lev-i-mysh`
 
 Лев спал. Мышь пробежала по его телу. Он проснулся и поймал её. Мышь стала просить, чтобы он пустил её; она сказала: «Если ты меня пустишь, и я тебе добро сделаю». Лев засмеялся, что мышь обещает ему добро сделать, и пустил её.
 
 Потом охотники поймали льва и привязали верёвкой к дереву. Мышь услыхала львиный рёв, прибежала, перегрызла верёвку и сказала: «Помнишь, ты смеялся, не думал, чтобы я могла тебе добро сделать, а теперь видишь — бывает и от мыши добро».
-
-
----
-
-## Still needs a recording
-
-- **A Window in November** (Sonnets) — 117 words, ~50 sec — `sonnets-a-window-in-november`
-- **To the Sea at Dawn** (Sonnets) — 114 words, ~49 sec — `sonnets-to-the-sea-at-dawn`
-- **On Finding Time** (Sonnets) — 118 words, ~51 sec — `sonnets-on-finding-time`
-- **The Stone and the Stream** (Fables) — 279 words, ~1:60 — `fables-the-stone-and-the-stream`
-- **The Patient Sparrow** (Fables) — 265 words, ~1:54 — `fables-the-patient-sparrow`
-- **The Keeper of the Moon** (Myths) — 472 words, ~3:22 — `myths-the-keeper-of-the-moon`
-- **Where the Wind Sleeps** (Myths) — 495 words, ~3:32 — `myths-where-the-wind-sleeps`
-- **The First Ember** (Myths) — 435 words, ~3:06 — `myths-the-first-ember`
-- **The Lantern on the Hill** (Legends) — 429 words, ~3:04 — `legends-the-lantern-on-the-hill`
-- **The River’s Name** (Legends) — 473 words, ~3:23 — `legends-the-rivers-name`
-- **The Silent Tower** (Legends) — 487 words, ~3:29 — `legends-the-silent-tower`
-- **The Tailor and the Star** (Fairy Tales) — 662 words, ~4:44 — `fairy-tales-the-tailor-and-the-star`
-- **The Glass Orchard** (Fairy Tales) — 624 words, ~4:27 — `fairy-tales-the-glass-orchard`
-- **The Borrowed Crown** (Fairy Tales) — 603 words, ~4:18 — `fairy-tales-the-borrowed-crown`
-- **The Missing Key** (Mysteries) — 776 words, ~5:33 — `mysteries-the-missing-key`
-- **Room Seven** (Mysteries) — 755 words, ~5:24 — `mysteries-room-seven`
-- **Three Minutes Past Midnight** (Mysteries) — 790 words, ~5:39 — `mysteries-three-minutes-past-midnight`
-- **A Second Sunrise** (Microfiction) — 97 words, ~42 sec — `microfiction-a-second-sunrise`
-- **One More Word** (Microfiction) — 87 words, ~37 sec — `microfiction-one-more-word`
-- **Pūt, vējiņi** (Tautasdziesmas) — 39 words, ~17 sec — `lv-tautasdziesmas-put-vejini`
-- **Kur tu teci, gailīti** (Tautasdziesmas) — 40 words, ~17 sec — `lv-tautasdziesmas-kur-tu-teci`
-- **Aijā, žūžū** (Tautasdziesmas) — 26 words, ~11 sec — `lv-tautasdziesmas-aija-zuzu`
-- **Dziedot dzimu** (Dainas) — 28 words, ~12 sec — `lv-dainas-dziedot-dzimu`
-- **Vakara dziesmas** (Dainas) — 26 words, ~11 sec — `lv-dainas-dabas-dziesmas`
-- **Līgo dziesmas** (Dainas) — 30 words, ~13 sec — `lv-dainas-ligo`
-- **Я вас любил** (Поэзия) — 50 words, ~21 sec — `ru-poeziya-pushkin-ya-vas-lyubil`
-- **Парус** (Поэзия) — 60 words, ~26 sec — `ru-poeziya-lermontov-parus`
-- **Весенняя гроза** (Поэзия) — 55 words, ~24 sec — `ru-poeziya-tyutchev-vesennyaya-groza`
-- **Лебедь, Щука и Рак** (Басни) — 81 words, ~35 sec — `ru-basni-krylov-lebed-shchuka-rak`
-- **Муравей и голубка** (Басни) — 60 words, ~26 sec — `ru-basni-tolstoy-muravey-i-golubka`
-- **Лев и мышь** (Басни) — 79 words, ~34 sec — `ru-basni-tolstoy-lev-i-mysh`

@@ -119,7 +119,6 @@ Gentle, spring-based, never flashy.
 
 ## 7. Illustration & sound
 - **Illustration:** Lottie water/paper animations (ripples, waves, a paper boat, a bookmark splash). Keep them subtle and in-palette.
-- **Narration voice:** warm, unhurried human reading with natural pauses — the same calm as the visuals. (See `PROJECT.md` §6.)
 
 ## 8. Do / Don't
 - **Do** keep whitespace generous; let one idea breathe per screen.

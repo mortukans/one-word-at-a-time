@@ -1,6 +1,6 @@
 name: Store screenshots
 
-# Manual: captures the nine App Store screenshots from the real app on a 6.9" iPhone
+# Manual: captures the eight App Store screenshots (01, 03–09) from the real app on a 6.9" iPhone
 # (1320 × 2868) and uploads them as the "store-captures" artifact.
 
 on:

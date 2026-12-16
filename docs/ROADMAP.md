@@ -23,7 +23,6 @@ ideas we've discussed. Checkboxes: `[x]` done · `[ ]` planned.
 
 ## Now / next (agreed)
 
-- [ ] **More voiceovers.** Record the remaining texts (20 without audio), incl. **Paper Lanterns** (needs re-adding if narrated — it was in a removed genre). Owner records; each new mp3 is force-aligned, uploaded to the `audio-v*` release, added to `NarrationCatalog`. Goal: audio for the whole library.
 - [ ] **Latvian proofread.** Owner (native) reviews the Tautasdziesmas/Dainas starter texts and the LV UI translations; apply corrections.
 - [ ] **Finish localization.** Translate the last English-only strings: "How it works" detail paragraphs (`HowItWorksCopy`), editor error alerts (`TextEditorNotice`), library-row meta, and the reader's bottom status line (`ReaderFormat`).
 - [ ] **Re-enable Russian** once its content + translations are reviewed (flip `AppLanguage.selectable` back to include `.ru`).
@@ -49,9 +48,9 @@ ideas we've discussed. Checkboxes: `[x]` done · `[ ]` planned.
 - **Fraunces** display font isn't bundled yet — the app uses the system serif (New York). Bundling Fraunces later switches all display type with no code change.
 - **Sonnet sync** is partly **interpolated**: the aligner emits fewer words than the text for the three sonnets, so unmatched words are evenly spaced between anchors. Close, but less exact than the prose. A different aligner pass could tighten them if needed.
 - A few **strings remain English-only** in LV/RU (see "Finish localization").
-- **Dropped content** (Short Stories, Poems, Haikus, Philosophical Reflections, Parables + two narrated texts) is gone from the app but preserved in git history / `recordings-archive/` if we ever want it back.
+- **Dropped content** (Short Stories, Poems, Haikus, Philosophical Reflections, Parables + two narrated texts) is gone from the app but preserved in git history if we ever want it back.
 
 ## Operational notes
 - Builds ship from `main` via `testflight.yml` (manual). Build number = workflow run number.
-- Audio lives on GitHub Release `audio-v1`; bump `NarrationRemote.version` + publish `audio-vN` when an existing recording changes.
-- Full how-to for content, audio, localization and releases is in `docs/PROJECT.md`.
+- **Narration removed in 1.1** (2026-12-16): no audio, no network. Keep GitHub Release `audio-v1` online while v1.0 installs exist; history in git (`624a160`).
+- Full how-to for content, localization and releases is in `docs/PROJECT.md`.
