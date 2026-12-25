@@ -363,6 +363,30 @@ private struct SettingsReadingSection: View {
     }
 }
 
+/// A title with its value at the end of the line; under the title at accessibility text sizes,
+/// where sharing one line would squeeze the title into a column of single letters.
+private struct SettingsTitleAndValue: View {
+    let title: String
+    let value: String
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: TideSpace.xs) {
+                SettingsRowTitle(text: title)
+                SettingsRowValue(text: value)
+            }
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: TideSpace.s) {
+                SettingsRowTitle(text: title)
+                Spacer(minLength: TideSpace.s)
+                SettingsRowValue(text: value)
+            }
+        }
+    }
+}
+
 private struct SettingsSpeedRow: View {
     let prefs: Preferences
 
@@ -371,11 +395,7 @@ private struct SettingsSpeedRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TideSpace.s) {
-            HStack(alignment: .firstTextBaseline, spacing: TideSpace.s) {
-                SettingsRowTitle(text: loc("Default speed"))
-                Spacer(minLength: TideSpace.s)
-                SettingsRowValue(text: "\(prefs.wpm) \(loc("WPM"))")
-            }
+            SettingsTitleAndValue(title: loc("Default speed"), value: "\(prefs.wpm) \(loc("WPM"))")
             .accessibilityHidden(true)
             slider
         }
@@ -422,11 +442,7 @@ private struct SettingsWordsRow: View {
 
     var body: some View {
         Stepper(value: $prefs.groupSize, in: ReaderLimits.groupRange) {
-            HStack(alignment: .firstTextBaseline, spacing: TideSpace.s) {
-                SettingsRowTitle(text: loc("Words on screen"))
-                Spacer(minLength: TideSpace.s)
-                SettingsRowValue(text: "\(prefs.groupSize)")
-            }
+            SettingsTitleAndValue(title: loc("Words on screen"), value: "\(prefs.groupSize)")
         }
         .modifier(SettingsRowFrame())
         .accessibilityLabel(Text(verbatim: loc("Words on screen")))

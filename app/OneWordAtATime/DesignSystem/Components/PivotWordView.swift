@@ -13,6 +13,19 @@ import UIKit
 // MARK: - Pivot rule
 
 enum Pivot {
+    /// Arabic, Hebrew and other right-to-left words must stay in one piece: cut into three runs
+    /// and laid out left to right, their letters lose their joins and come out in reverse order.
+    static func canSplit(_ word: String) -> Bool {
+        return !word.unicodeScalars.contains { (scalar: Unicode.Scalar) -> Bool in
+            switch scalar.value {
+            case 0x0590...0x08FF, 0xFB1D...0xFDFF, 0xFE70...0xFEFE:
+                return true
+            default:
+                return false
+            }
+        }
+    }
+
     /// Pivot index = 0, 1, 2, 3 for words of 1, 2–5, 6–9, 10+ characters.
     /// Counts Swift `Character`s (grapheme clusters); punctuation is part of the word.
     static func index(for word: String) -> Int {
@@ -120,11 +133,12 @@ struct PivotLayout: Layout {
 // MARK: - Fitting long words
 
 enum PivotFit {
-    /// The smallest scale a very long word may shrink to.
-    static let minimumScale: CGFloat = 0.5
+    /// The smallest scale a very long word may shrink to: enough for `Tokenizer.maxTokenCharacters`
+    /// letters at the largest reader size on a 375 pt wide iPhone.
+    static let minimumScale: CGFloat = 0.25
 
     /// The font size at which `word` fits `width` with its pivot centre at `pivotFraction`:
-    /// `baseSize` for ordinary words, down to half of it for very long ones.
+    /// `baseSize` for ordinary words, less for long ones: a word cut off at the edge is unreadable.
     static func fontSize(
         for word: String,
         baseSize: CGFloat,
@@ -156,8 +170,7 @@ enum PivotFit {
             // A hair of safety: SwiftUI and UIKit measure text almost, not exactly, alike.
             scale *= 0.98
         }
-        scale = max(scale, minimumScale)
-        return (baseSize * scale).rounded(.down)
+        return max((baseSize * scale).rounded(.down), baseSize * minimumScale)
     }
 
     private static func measure(_ text: String, font: UIFont) -> CGFloat {
@@ -276,14 +289,19 @@ private struct PivotTick: View {
 // MARK: - Two to five words
 
 /// A phrase of 2–5 words: no pivot, no ticks, centred, 40 pt medium, at most three lines
-/// (more at accessibility Dynamic Type sizes). `fontSize` is accepted for symmetry with
-/// `PivotWordView`; the spec fixes the group size at 40 for every setting.
+/// (more at accessibility Dynamic Type sizes). The spec fixes the group size at 40 for every
+/// `fontSize`. Also shows a single right-to-left word, which has no pivot.
 struct WordGroupView: View {
     private let words: [String]
     private let fontSize: ReaderFontSize
 
     @Environment(\.tide) private var tide
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// A single word that cannot carry a pivot keeps the reader's own S / M / L size.
+    private var font: Font {
+        return words.count == 1 ? TideFont.readerWord(fontSize) : TideFont.readerGroup
+    }
 
     init(words: [String], fontSize: ReaderFontSize) {
         self.words = words
@@ -300,11 +318,11 @@ struct WordGroupView: View {
 
     var body: some View {
         Text(verbatim: phrase)
-            .font(TideFont.readerGroup)
+            .font(font)
             .lineSpacing(0)
             .multilineTextAlignment(.center)
             .lineLimit(lineLimit)
-            .minimumScaleFactor(0.5)
+            .minimumScaleFactor(0.35)
             .foregroundStyle(tide.primaryText)
             .padding(.horizontal, TideSpace.screenMargin)
             .frame(maxWidth: .infinity)
@@ -348,7 +366,7 @@ private struct ReaderWordContent: View {
             if words.isEmpty {
                 Color.clear
                     .frame(height: 1)
-            } else if words.count == 1 {
+            } else if words.count == 1 && Pivot.canSplit(words[0]) {
                 PivotWordView(word: words[0], fontSize: fontSize)
             } else {
                 WordGroupView(words: words, fontSize: fontSize)

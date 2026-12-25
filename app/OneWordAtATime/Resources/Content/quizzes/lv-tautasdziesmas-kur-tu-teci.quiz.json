@@ -20,7 +20,7 @@
     },
     {
       "id": "q3", "set": 1, "position": "end",
-      "question": "Kāpēc gailītim nevajag vēl dzert?",
+      "question": "Kāpēc gailītim vēl nevajag dzert?",
       "answers": ["Tur atnāks viltīgā lapsa", "Ūdens ir netīrs", "Nāk lietus", "Avots izžuvis"],
       "correctIndex": 0,
       "quote": "Lapsa viltniece.",

@@ -21,10 +21,17 @@ struct LibraryHeaderView: View {
                     addButton
                 }
             } else {
-                HStack(alignment: .center, spacing: TideSpace.m) {
-                    TideHeadline(loc("Your library"))
-                    Spacer(minLength: TideSpace.s)
-                    addButton
+                // The Latvian headline and button do not fit side by side on a small iPhone.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: TideSpace.m) {
+                        TideHeadline(loc("Your library"))
+                        Spacer(minLength: TideSpace.s)
+                        addButton
+                    }
+                    VStack(alignment: .leading, spacing: TideSpace.m) {
+                        TideHeadline(loc("Your library"))
+                        addButton
+                    }
                 }
             }
         }
@@ -72,6 +79,7 @@ struct LibraryCardView: View {
 
     @Environment(\.tide) private var tide
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         TideCard(padding: TideSpace.l) {
@@ -117,7 +125,7 @@ struct LibraryCardView: View {
     }
 
     private var stateText: some View {
-        Text(verbatim: row.stateLabel)
+        Text(verbatim: loc(row.stateLabel))
             .font(Font.caption.weight(.bold))
             .foregroundStyle(tide.accentText)
             .monospacedDigit()

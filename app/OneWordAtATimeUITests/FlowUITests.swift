@@ -73,6 +73,18 @@ final class FlowUITests: XCTestCase {
         }
     }
 
+    /// Types into a field and puts the keyboard away. The keyboard of a fresh simulator slides in
+    /// late and moves the form, so wait for it instead of tapping where a control used to be.
+    private func enter(_ text: String, into id: String) {
+        sleep(1)
+        tap(id)
+        sleep(1)
+        app.typeText(text)
+        sleep(1)
+        if element("editor.done").exists { tap("editor.done") }
+        sleep(1)
+    }
+
     // MARK: journeys
 
     /// J1: first launch → welcome → Discover → detail → reader plays, pauses, saves, resumes.
@@ -109,6 +121,19 @@ final class FlowUITests: XCTestCase {
         XCTAssertNotEqual(before, after, "Reader did not advance while playing")
         shot("08-reader-paused-midway")
 
+        // Leaving the app while it plays pauses and keeps the place; nothing plays on by itself.
+        tap("reader.playPause")
+        sleep(2)
+        XCUIDevice.shared.press(.home)
+        sleep(4)
+        app.activate()
+        waitFor("reader.playPause")
+        sleep(1)
+        XCTAssertEqual(element("reader.playPause").label, "Play")
+        let returned: String = waitFor("reader.status").label
+        sleep(2)
+        XCTAssertEqual(element("reader.status").label, returned, "Reading went on after coming back")
+
         tap("reader.done")
         XCTAssertFalse(element("reader.done").waitForExistence(timeout: 2), "Done did not close the reader")
         waitFor("discover.continue")
@@ -116,7 +141,7 @@ final class FlowUITests: XCTestCase {
         tap("discover.continue")
         waitFor("reader.playPause")
         let resumed: String = waitFor("reader.status").label
-        XCTAssertEqual(resumed, after, "Resume position differs from where reading stopped")
+        XCTAssertEqual(resumed, returned, "Resume position differs from where reading stopped")
         tap("reader.done")
     }
 
@@ -187,6 +212,14 @@ final class FlowUITests: XCTestCase {
         tap("completion.back")
         waitFor("detail.start")
         shot("19-detail-completed")
+        XCTAssertEqual(element("detail.start").label, "Read again")
+
+        // Opening a finished piece and leaving without playing keeps it finished.
+        tap("detail.start")
+        waitFor("reader.playPause")
+        tap("reader.done")
+        XCTAssertFalse(element("reader.done").waitForExistence(timeout: 2), "Done did not close the reader")
+        XCTAssertEqual(waitFor("detail.start").label, "Read again", "Looking into a finished piece lost its Read mark")
     }
 
     /// J6: finish a short piece, then take the "What was it about?" quiz end to end.
@@ -234,10 +267,8 @@ final class FlowUITests: XCTestCase {
         if element("library.empty.add").exists { tap("library.empty.add") } else { tap("library.add") }
         waitFor("editor.title")
         shot("21-editor-empty")
-        tap("editor.title")
-        app.typeText("My article")
-        tap("editor.body")
-        app.typeText("The tide comes in slowly. One word, then another, and the shore keeps its patience. Read me again tomorrow.")
+        enter("My article", into: "editor.title")
+        enter("The tide comes in slowly. One word, then another, and the shore keeps its patience. Read me again tomorrow.", into: "editor.body")
         shot("22-editor-filled")
         tap("editor.saveRead")
         // A "Saved." notice may appear first.

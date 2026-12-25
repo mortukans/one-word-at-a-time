@@ -330,7 +330,7 @@ private struct ReaderWordsStepper: View {
 
     var body: some View {
         ReaderStepper(
-            valueText: ReaderFormat.wordsShort(groupSize),
+            valueText: "\(groupSize) " + loc.wordsUnit(groupSize),
             spokenValue: loc.wordsOnScreenSpoken(groupSize),
             valueMinWidth: 60,
             minusLabel: loc("Fewer words"),
@@ -450,6 +450,7 @@ private struct ReaderStatusRow: View {
     let progress: Double
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: TideSpace.m) {
@@ -458,7 +459,7 @@ private struct ReaderStatusRow: View {
                 .truncationMode(.tail)
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
-            Text(verbatim: ReaderFormat.status(completed: completedWords, total: tokenCount, progress: progress))
+            Text(verbatim: ReaderFormat.status(completed: completedWords, total: tokenCount, progress: progress, unit: loc.wordsUnit(tokenCount)))
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()

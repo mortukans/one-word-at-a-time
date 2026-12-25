@@ -171,6 +171,68 @@ final class TokenizerTests: XCTestCase {
         XCTAssertEqual(tokens.last?.paragraphEnd, true)
     }
 
+    // MARK: Runs that would not fit on the screen
+
+    func testChineseAndJapaneseAreCutIntoWordsWithNothingLost() {
+        let samples: [String] = [
+            "今天天气很好，我们一起去公园散步吧。",
+            "吾輩は猫である。名前はまだ無い。どこで生れたかとんと見当がつかぬ。"
+        ]
+        for sample in samples {
+            let tokens = Tokenizer.tokenize(sample)
+            XCTAssertGreaterThan(tokens.count, 5, sample)
+            XCTAssertEqual(tokens.map { $0.text }.joined(), sample)
+            XCTAssertLessThanOrEqual(tokens.map { $0.text.count }.max() ?? 0, 8, sample)
+            XCTAssertEqual(tokens.last?.pause, .sentence)
+            XCTAssertEqual(tokens.filter { $0.paragraphEnd }.count, 1)
+            XCTAssertEqual(tokens.last?.paragraphEnd, true)
+        }
+        XCTAssertTrue(Tokenizer.tokenize(samples[0]).contains { $0.text.hasSuffix("，") && $0.pause == .clause })
+    }
+
+    func testThaiIsCutIntoWords() {
+        let sample = "วันนี้อากาศดีมากเราไปเดินเล่นที่สวนกันเถอะ"
+        let tokens = Tokenizer.tokenize(sample)
+        XCTAssertGreaterThan(tokens.count, 3)
+        XCTAssertEqual(tokens.map { $0.text }.joined(), sample)
+    }
+
+    func testSpacedScriptsAreLeftAlone() {
+        XCTAssertEqual(texts("안녕하세요 세계 مرحبا بالعالم שלום"), ["안녕하세요", "세계", "مرحبا", "بالعالم", "שלום"])
+    }
+
+    func testLongRealWordsStayWhole() {
+        XCTAssertEqual(texts("pretpulksteņrādītājvirziens internationalization"),
+                       ["pretpulksteņrādītājvirziens", "internationalization"])
+    }
+
+    func testWebAddressIsCutAtNaturalBreaks() {
+        let address = "https://example.com/articles/2026/12/a-very-long-address-that-never-ends?page=2"
+        let tokens = Tokenizer.tokenize("See \(address) now.")
+        XCTAssertEqual(tokens.first?.text, "See")
+        XCTAssertEqual(tokens.last?.text, "now.")
+        let pieces = tokens.dropFirst().dropLast()
+        XCTAssertEqual(pieces.map { $0.text }.joined(), address)
+        XCTAssertEqual(pieces.first?.text, "https://example.com/articles/")
+        XCTAssertTrue(pieces.allSatisfy { $0.pause == .none })
+    }
+
+    func testEndlessRunNeverExceedsTheLimit() {
+        let run = String(repeating: "x", count: 20_000)
+        let tokens = Tokenizer.tokenize(run)
+        XCTAssertEqual(tokens.map { $0.text }.joined(), run)
+        XCTAssertLessThanOrEqual(tokens.map { $0.text.count }.max() ?? 0, Tokenizer.maxTokenCharacters)
+        XCTAssertEqual(tokens.filter { $0.paragraphEnd }.count, 1)
+    }
+
+    func testDividersDoNotFloodTheScreen() {
+        let line = String(repeating: "-", count: 80)
+        XCTAssertEqual(texts("end. \(line) next"), ["end.---", "next"])
+        XCTAssertEqual(texts("end.\n\n\(line)\n\nnext"), ["end.", "---", "next"])
+        let stars = Tokenizer.tokenize("end" + String(repeating: " *", count: 60) + " next")
+        XCTAssertEqual(stars.map { $0.text }, ["end********", "next"])
+    }
+
     // MARK: wordCount
 
     func testWordCountMatchesTokenizeCount() {
@@ -189,7 +251,8 @@ final class TokenizerTests: XCTestCase {
             "I \u{1F44D}\u{1F3FD} it",
             "trailing dash \u{2014}",
             "\n\n- \n\n- x",
-            "\u{FEFF}first\u{200B}second"
+            "\u{FEFF}first\u{200B}second",
+            "今天天气很好。 ok"
         ]
         for sample in samples {
             XCTAssertEqual(Tokenizer.wordCount(sample), Tokenizer.tokenize(sample).count, "sample: \(sample)")

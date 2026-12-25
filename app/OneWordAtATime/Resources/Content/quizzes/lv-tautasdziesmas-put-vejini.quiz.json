@@ -4,7 +4,7 @@
   "questions": [
     {
       "id": "q1", "set": 1, "position": "beginning",
-      "question": "Kurp vējiņam lai aizdzen laiviņu?",
+      "question": "Kurp vējiņam jāaizdzen laiviņa?",
       "answers": ["Uz Kurzemi", "Uz Vidzemi", "Uz jūru", "Uz mājām"],
       "correctIndex": 0,
       "quote": "Aizdzen mani Kurzemē.",

@@ -28,6 +28,7 @@ struct ReaderGestureLayer: View {
     static let peekHoldSeconds: Double = 0.32
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(Localization.self) private var loc
 
     @State private var interpreter: ReaderDragInterpreter = ReaderDragInterpreter()
     @State private var rippleTrigger: Int = 0
@@ -54,8 +55,8 @@ struct ReaderGestureLayer: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: spokenWords))
-            .accessibilityValue(Text(verbatim: isPlaying ? "Playing" : "Paused"))
-            .accessibilityHint(Text(verbatim: "Double tap to play or pause"))
+            .accessibilityValue(Text(verbatim: loc(isPlaying ? "Playing" : "Paused")))
+            .accessibilityHint(Text(verbatim: loc("Double tap to play or pause")))
             .accessibilityAddTraits(AccessibilityTraits.isButton)
             .accessibilityAction {
                 onTap()

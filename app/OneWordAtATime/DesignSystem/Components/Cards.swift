@@ -88,6 +88,8 @@ struct GenreTile: View {
     private let tintIndex: Int
     private let action: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     init(name: String, count: Int, initial: String, tintIndex: Int, action: @escaping () -> Void) {
         self.name = name
         self.count = count
@@ -105,7 +107,7 @@ struct GenreTile: View {
     }
 
     private var countText: String {
-        return count == 1 ? "1 piece" : "\(count) pieces"
+        return "\(count) " + loc.piecesUnit(count)
     }
 }
 
@@ -135,9 +137,12 @@ private struct GenreTileFace: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: TideSpace.s) {
+            // The name takes the room it needs; a long one slides over the pale initial.
             labels
-            Spacer(minLength: 0)
+                .layoutPriority(1)
+                .zIndex(1)
             symbol
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.leading, TideSpace.l)
         .padding(.trailing, TideSpace.s)
@@ -156,7 +161,9 @@ private struct GenreTileFace: View {
                 .font(TideFont.label)
                 .foregroundStyle(tide.primaryText)
                 .multilineTextAlignment(.leading)
-                .lineLimit(2)
+                // A single long word ("Tautasdziesmas") shrinks a little instead of breaking.
+                .lineLimit(name.contains(" ") ? 2 : 1)
+                .minimumScaleFactor(0.7)
             Text(verbatim: countText)
                 .font(Font.caption)
                 .foregroundStyle(tide.secondaryText)
@@ -184,6 +191,7 @@ struct ProgressRowStatus: View {
     private let isBookmarked: Bool
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     init(progress: ReadingProgress?, isBookmarked: Bool) {
         self.progress = progress
@@ -237,7 +245,7 @@ struct ProgressRowStatus: View {
                 ProgressRowBar(fraction: fraction, percent: ProgressRowStatus.percent(for: fraction))
             case .read:
                 Label {
-                    Text(verbatim: "Read")
+                    Text(verbatim: loc("Read"))
                 } icon: {
                     Image(systemName: "checkmark")
                 }
@@ -256,10 +264,10 @@ struct ProgressRowStatus: View {
         case .inProgress(let fraction):
             parts.append("\(ProgressRowStatus.percent(for: fraction)) percent read")
         case .read:
-            parts.append("Read")
+            parts.append(loc("Read"))
         }
         if isBookmarked {
-            parts.append("Saved")
+            parts.append(loc("Saved"))
         }
         return parts.joined(separator: ", ")
     }
