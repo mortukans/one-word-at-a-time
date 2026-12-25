@@ -109,6 +109,19 @@ final class FlowUITests: XCTestCase {
         XCTAssertNotEqual(before, after, "Reader did not advance while playing")
         shot("08-reader-paused-midway")
 
+        // Leaving the app while it plays pauses and keeps the place; nothing plays on by itself.
+        tap("reader.playPause")
+        sleep(2)
+        XCUIDevice.shared.press(.home)
+        sleep(4)
+        app.activate()
+        waitFor("reader.playPause")
+        sleep(1)
+        XCTAssertEqual(element("reader.playPause").label, "Play")
+        let returned: String = waitFor("reader.status").label
+        sleep(2)
+        XCTAssertEqual(element("reader.status").label, returned, "Reading went on after coming back")
+
         tap("reader.done")
         XCTAssertFalse(element("reader.done").waitForExistence(timeout: 2), "Done did not close the reader")
         waitFor("discover.continue")
@@ -116,7 +129,7 @@ final class FlowUITests: XCTestCase {
         tap("discover.continue")
         waitFor("reader.playPause")
         let resumed: String = waitFor("reader.status").label
-        XCTAssertEqual(resumed, after, "Resume position differs from where reading stopped")
+        XCTAssertEqual(resumed, returned, "Resume position differs from where reading stopped")
         tap("reader.done")
     }
 

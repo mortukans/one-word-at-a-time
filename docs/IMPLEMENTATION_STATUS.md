@@ -30,7 +30,6 @@ States are kept separate on purpose: written, compiled, simulator-tested, signed
 - Landscape layout exists but has no screenshot coverage.
 - .txt import is covered by unit tests; the Files picker itself is not automated.
 - Strings are inline English, not yet extracted to a string catalog.
-- "Read again" then leaving keeps cumulative elapsed time.
 
 ## Build 2 / 2026-12-05
 
