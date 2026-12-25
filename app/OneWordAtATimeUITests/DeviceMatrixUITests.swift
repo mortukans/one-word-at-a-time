@@ -136,7 +136,7 @@ final class DeviceMatrixUITests: XCTestCase {
         for sample in samples {
             app.buttons[isLatvian ? "Mana bibliotēka" : "My Library"].firstMatch.tap()
             sleep(1)
-            if element("library.empty.add").exists { tap("library.empty.add") } else { tap("library.add") }
+            tap("library.add")
             tap("editor.body")
             app.typeText(sample.text)
             tap("editor.saveRead")
