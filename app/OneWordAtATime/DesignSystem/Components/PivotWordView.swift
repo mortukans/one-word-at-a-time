@@ -170,8 +170,7 @@ enum PivotFit {
             // A hair of safety: SwiftUI and UIKit measure text almost, not exactly, alike.
             scale *= 0.98
         }
-        scale = max(scale, minimumScale)
-        return (baseSize * scale).rounded(.down)
+        return max((baseSize * scale).rounded(.down), baseSize * minimumScale)
     }
 
     private static func measure(_ text: String, font: UIFont) -> CGFloat {
