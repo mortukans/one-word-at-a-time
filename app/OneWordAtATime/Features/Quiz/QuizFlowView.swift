@@ -484,7 +484,7 @@ private struct StepDroplets: View {
             ForEach(0..<attempt.total, id: \.self) { i in
                 Circle()
                     .fill(fill(for: i))
-                    .overlay(Circle().stroke(tide.primaryText, lineWidth: fill(for: i) == Color.clear ? 2 : 0))
+                    .overlay(Circle().stroke(tide.primaryText, lineWidth: 2))
                     .frame(width: attempt.total > 6 ? 10 : 14, height: attempt.total > 6 ? 10 : 14)
             }
         }
