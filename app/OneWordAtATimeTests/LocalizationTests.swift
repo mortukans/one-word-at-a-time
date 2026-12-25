@@ -123,7 +123,8 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(label(try day(2026, 12, 24)), "atvērts vakar")
         XCTAssertEqual(label(try day(2026, 12, 22)), "atvērts otrdien")
         XCTAssertEqual(label(try day(2026, 12, 20)), "atvērts svētdien")
-        XCTAssertTrue(label(try day(2026, 11, 28)).hasPrefix("atvērts 28. nov"), label(try day(2026, 11, 28)))
+        let november: String = label(try day(2026, 11, 28))
+        XCTAssertTrue(november.hasPrefix("atvērts 28. nov"), november)
         XCTAssertEqual(label(try day(2025, 11, 28)), "atvērts 28.11.2025.")
     }
 }
