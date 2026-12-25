@@ -529,6 +529,24 @@ final class ReaderSessionTests: XCTestCase {
         XCTAssertTrue(again)
     }
 
+    func testReadAgainCountsOnlyTheNewReading() async {
+        let clock = FakeClock(permits: ReaderSessionTests.unlimited)
+        let sink = RecordingSink()
+        let session = makeSession(body: "one two three", clock: clock, sink: sink, priorReadSeconds: 40)
+        session.play()
+        let finished = await waitUntil { session.state == .completed }
+        XCTAssertTrue(finished)
+        XCTAssertEqual(session.elapsedReadSeconds, 41.0, accuracy: 1e-6)
+
+        session.restart()
+        XCTAssertEqual(session.elapsedReadSeconds, 0)
+        session.play()
+        let again = await waitUntil { session.state == .completed }
+        XCTAssertTrue(again)
+        XCTAssertEqual(session.elapsedReadSeconds, 1.0, accuracy: 1e-6)
+        XCTAssertEqual(sink.saved.last?.accumulatedReadSeconds ?? -1, 1.0, accuracy: 1e-6)
+    }
+
     func testTogglePlaySwitchesBetweenPlayingAndPaused() {
         let clock = FakeClock(permits: 0)
         let session = makeSession(body: numberedBody(4), clock: clock, sink: nil)

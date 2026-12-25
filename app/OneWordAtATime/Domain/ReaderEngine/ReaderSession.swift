@@ -26,7 +26,7 @@ final class ReaderSession {
     private(set) var groupSize: Int
     /// First token index of the visible group (for the hold-to-peek passage).
     private(set) var headIndex: Int
-    /// Total time spent playing, including `priorReadSeconds`.
+    /// Time spent playing since the first word, including `priorReadSeconds`. Zero after `restart`.
     private(set) var elapsedReadSeconds: Double
 
     @ObservationIgnored private var core: ReaderCore
@@ -162,11 +162,11 @@ final class ReaderSession {
         rescheduleIfPlaying()
     }
 
+    /// Back to the first word, paused. The read time starts over too, so "Read in 3 min" on the
+    /// completion screen is about this reading and not the sum of every earlier one.
     func restart() {
-        if core.state == .playing {
-            accrueReadTime(now: clock())
-        }
         playMark = nil
+        elapsedReadSeconds = 0
         cancelLoop()
         core.restart()
         advancesSinceSave = 0
