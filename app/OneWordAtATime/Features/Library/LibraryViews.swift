@@ -21,10 +21,17 @@ struct LibraryHeaderView: View {
                     addButton
                 }
             } else {
-                HStack(alignment: .center, spacing: TideSpace.m) {
-                    TideHeadline(loc("Your library"))
-                    Spacer(minLength: TideSpace.s)
-                    addButton
+                // The Latvian headline and button do not fit side by side on a small iPhone.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: TideSpace.m) {
+                        TideHeadline(loc("Your library"))
+                        Spacer(minLength: TideSpace.s)
+                        addButton
+                    }
+                    VStack(alignment: .leading, spacing: TideSpace.m) {
+                        TideHeadline(loc("Your library"))
+                        addButton
+                    }
                 }
             }
         }

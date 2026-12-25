@@ -73,6 +73,18 @@ final class FlowUITests: XCTestCase {
         }
     }
 
+    /// Types into a field and puts the keyboard away. The keyboard of a fresh simulator slides in
+    /// late and moves the form, so wait for it instead of tapping where a control used to be.
+    private func enter(_ text: String, into id: String) {
+        sleep(1)
+        tap(id)
+        sleep(1)
+        app.typeText(text)
+        sleep(1)
+        if element("editor.done").exists { tap("editor.done") }
+        sleep(1)
+    }
+
     // MARK: journeys
 
     /// J1: first launch → welcome → Discover → detail → reader plays, pauses, saves, resumes.
@@ -255,10 +267,8 @@ final class FlowUITests: XCTestCase {
         if element("library.empty.add").exists { tap("library.empty.add") } else { tap("library.add") }
         waitFor("editor.title")
         shot("21-editor-empty")
-        tap("editor.title")
-        app.typeText("My article")
-        tap("editor.body")
-        app.typeText("The tide comes in slowly. One word, then another, and the shore keeps its patience. Read me again tomorrow.")
+        enter("My article", into: "editor.title")
+        enter("The tide comes in slowly. One word, then another, and the shore keeps its patience. Read me again tomorrow.", into: "editor.body")
         shot("22-editor-filled")
         tap("editor.saveRead")
         // A "Saved." notice may appear first.

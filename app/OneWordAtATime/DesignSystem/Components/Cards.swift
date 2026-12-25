@@ -158,7 +158,9 @@ private struct GenreTileFace: View {
                 .font(TideFont.label)
                 .foregroundStyle(tide.primaryText)
                 .multilineTextAlignment(.leading)
-                .lineLimit(2)
+                // A single long word ("Tautasdziesmas") shrinks a little instead of breaking.
+                .lineLimit(name.contains(" ") ? 2 : 1)
+                .minimumScaleFactor(0.7)
             Text(verbatim: countText)
                 .font(Font.caption)
                 .foregroundStyle(tide.secondaryText)

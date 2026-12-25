@@ -27,12 +27,14 @@ t() { # name, test id
   TEST_RUNNER_SCREENSHOT_DIR="$OUT/$1" xcodebuild test-without-building "${XC[@]}" -destination "id=$UDID" -parallel-testing-enabled NO "-only-testing:$2" > "$OUT/$1.txt" 2>&1 || RC=1
   grep -E "Test [Cc]ase.*(passed|failed|skipped)|error:|Executed" "$OUT/$1.txt" | tee "$OUT/$1-summary.txt"
   for p in "$OUT/$1"/*.png; do [ -f "$p" ] && sips -Z 1400 -s format jpeg -s formatOptions 80 "$p" --out "${p%.png}.jpg" >/dev/null 2>&1 && rm "$p"; done; }
-matrix() { TEST_RUNNER_MATRIX=1 t "$1" OneWordAtATimeUITests/DeviceMatrixUITests; }
+matrix() { TEST_RUNNER_MATRIX=1 t "$1" "OneWordAtATimeUITests/DeviceMatrixUITests${2:-}"; }
 SE="iPhone-SE-3rd-generation"; PRO="iPhone-17-Pro iPhone-16-Pro"; MAX="iPhone-17-Pro-Max iPhone-16-Pro-Max"
 has unit && { newsim unit $PRO; t unit OneWordAtATimeTests; }
 has flow && { newsim flow $PRO; t flow OneWordAtATimeUITests/FlowUITests; }
 has small && { newsim small $SE; matrix small; }
 has large && { newsim large $MAX; xcrun simctl ui "$UDID" appearance dark; matrix large; }
-has xxl && { newsim xxl $SE; xcrun simctl ui "$UDID" content_size accessibility-extra-extra-extra-large; matrix xxl; }
+has xxl && { newsim xxl $SE; xcrun simctl ui "$UDID" content_size accessibility-extra-extra-extra-large
+  # Two walks: the third is about odd words, which do not follow the text size.
+  matrix xxl /testReadFinishAndQuiz; matrix xxl-screens /testLibraryEditorAndSettings; }
 has latvian && { newsim latvian $SE; TEST_RUNNER_MATRIX_LANGUAGE=lv matrix latvian; }
 stamp "end $RC"; exit $RC

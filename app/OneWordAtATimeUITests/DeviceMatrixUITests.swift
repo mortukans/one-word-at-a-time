@@ -60,6 +60,18 @@ final class DeviceMatrixUITests: XCTestCase {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: url.appendingPathComponent(name + ".png"))
     }
 
+    /// Types into a field and puts the keyboard away. The keyboard of a fresh simulator slides in
+    /// late and moves the form, so wait for it instead of tapping where a control used to be.
+    private func enter(_ text: String, into id: String) {
+        sleep(1)
+        tap(id)
+        sleep(1)
+        app.typeText(text)
+        sleep(1)
+        if element("editor.done").exists { tap("editor.done") }
+        sleep(1)
+    }
+
     // MARK: walks
 
     func testReadFinishAndQuiz() {
@@ -114,6 +126,11 @@ final class DeviceMatrixUITests: XCTestCase {
         app.buttons[isLatvian ? "Mana bibliotēka" : "My Library"].firstMatch.tap()
         sleep(1)
         shot("20-library")
+        tap("library.add")
+        sleep(1)
+        shot("24-editor")
+        tap("editor.back")
+        sleep(1)
         app.buttons[isLatvian ? "Iestatījumi" : "Settings"].firstMatch.tap()
         sleep(1)
         shot("21-settings")
@@ -137,8 +154,7 @@ final class DeviceMatrixUITests: XCTestCase {
             app.buttons[isLatvian ? "Mana bibliotēka" : "My Library"].firstMatch.tap()
             sleep(1)
             tap("library.add")
-            tap("editor.body")
-            app.typeText(sample.text)
+            enter(sample.text, into: "editor.body")
             tap("editor.saveRead")
             XCTAssertTrue(element("reader.playPause").waitForExistence(timeout: 10))
             if element("reader.hintDismiss").exists { tap("reader.hintDismiss") }
