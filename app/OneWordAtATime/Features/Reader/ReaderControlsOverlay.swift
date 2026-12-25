@@ -464,7 +464,7 @@ private struct ReaderStatusRow: View {
                 .lineLimit(1)
                 .fixedSize()
                 .accessibilityLabel(
-                    Text(verbatim: ReaderFormat.statusSpoken(completed: completedWords, total: tokenCount, progress: progress))
+                    Text(verbatim: loc.statusSpoken(completed: completedWords, total: tokenCount, progress: progress))
                 )
                 .accessibilityIdentifier("reader.status")
         }

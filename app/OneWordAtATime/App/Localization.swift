@@ -140,6 +140,71 @@ final class Localization {
         }
     }
 
+    /// "1,204" in English, "1 204" (with a no-break space) in Latvian and Russian.
+    func number(_ n: Int) -> String {
+        let formatter: NumberFormatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.numberStyle = .decimal
+        formatter.groupingSeparator = language == .en ? "," : "\u{00A0}"
+        return formatter.string(from: NSNumber(value: n)) ?? String(n)
+    }
+
+    /// "1,204 words"
+    func wordsLabel(_ n: Int) -> String {
+        return number(n) + " " + wordsUnit(n)
+    }
+
+    /// "42 percent read", for VoiceOver.
+    func percentRead(_ n: Int) -> String {
+        switch language {
+        case .en: return "\(n) percent read"
+        case .lv: return Localization.lvPlural(n, one: "izlasīts \(n) procents", other: "izlasīti \(n) procenti")
+        case .ru: return "прочитано \(n) " + Localization.ruPlural(n, one: "процент", few: "процента", many: "процентов")
+        }
+    }
+
+    /// "42 of 310 words, 14 percent", for VoiceOver.
+    func statusSpoken(completed: Int, total: Int, progress: Double) -> String {
+        let percent: Int = ReaderFormat.percent(progress)
+        switch language {
+        case .en:
+            return ReaderFormat.statusSpoken(completed: completed, total: total, progress: progress)
+        case .lv:
+            return "\(completed) no \(total) " + Localization.lvPlural(total, one: "vārda", other: "vārdiem")
+                + ", \(percent) " + Localization.lvPlural(percent, one: "procents", other: "procenti")
+        case .ru:
+            return "\(completed) из \(total) " + Localization.ruPlural(total, one: "слова", few: "слов", many: "слов")
+                + ", \(percent) " + Localization.ruPlural(percent, one: "процент", few: "процента", many: "процентов")
+        }
+    }
+
+    /// "Read in 3 min 20 s"; nil when too short to be worth showing.
+    func readIn(seconds: Double) -> String? {
+        guard let english: String = ReaderFormat.elapsedLabel(seconds: seconds) else { return nil }
+        let time: String = String(english.dropFirst("Read in ".count))
+        switch language {
+        case .en: return english
+        case .lv: return "Izlasīts \(time) laikā"
+        case .ru: return "Прочитано за " + time.replacingOccurrences(of: "min", with: "мин").replacingOccurrences(of: "s", with: "с")
+        }
+    }
+
+    /// The line under the editor's counter.
+    func editorHelper(_ helper: TextEditorModel.Helper) -> String {
+        switch (language, helper) {
+        case (.en, _), (_, .emptyBody), (_, .nearLimit):
+            return string(helper.english)
+        case (.lv, .bodyOver(let n)):
+            return "Tekstā ir \(number(n)) " + Localization.lvPlural(n, one: "rakstzīme", other: "rakstzīmes") + " par daudz. Saīsini to, lai saglabātu."
+        case (.lv, .titleOver(let n)):
+            return "Nosaukumā ir \(number(n)) " + Localization.lvPlural(n, one: "rakstzīme", other: "rakstzīmes") + " par daudz. Drīkst būt līdz 100."
+        case (.ru, .bodyOver(let n)):
+            return "Лишних символов в тексте: \(number(n)). Сократите его, чтобы сохранить."
+        case (.ru, .titleOver(let n)):
+            return "Лишних символов в названии: \(number(n)). Допустимо до 100."
+        }
+    }
+
     /// Reading-time estimate, localized. `short` gives the narrow "< 1 min" tile form.
     func readingTimeLabel(wordCount: Int, wpm: Int, short: Bool = false) -> String {
         let seconds: Double = ReaderTiming.estimatedSeconds(wordCount: wordCount, wpm: wpm)

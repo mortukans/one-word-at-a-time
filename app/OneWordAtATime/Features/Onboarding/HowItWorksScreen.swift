@@ -272,23 +272,23 @@ private struct HowItWorksDetails: View {
 
             HowItWorksParagraph(
                 title: loc("What words per minute means"),
-                message: HowItWorksCopy.wpm
+                message: HowItWorksCopy.wpm(loc)
             )
             HowItWorksParagraph(
                 title: loc("Two gestures, and a button for each"),
-                message: HowItWorksCopy.gestures
+                message: HowItWorksCopy.gestures(loc)
             )
             HowItWorksParagraph(
                 title: loc("Your own text"),
-                message: HowItWorksCopy.limit
+                message: HowItWorksCopy.limit(loc)
             )
             HowItWorksParagraph(
                 title: loc("Everything stays on this iPhone"),
-                message: HowItWorksCopy.privacy
+                message: HowItWorksCopy.privacy(loc)
             )
             HowItWorksParagraph(
                 title: loc("An honest note"),
-                message: HowItWorksCopy.disclaimer
+                message: HowItWorksCopy.disclaimer(loc)
             )
         }
     }
@@ -317,38 +317,31 @@ private struct HowItWorksParagraph: View {
     }
 }
 
+/// The long paragraphs. Whole strings, because each one is a key of the translation tables.
+@MainActor
 private enum HowItWorksCopy {
-    static var wpm: String {
-        let low: Int = ReaderLimits.wpmRange.lowerBound
-        let high: Int = ReaderLimits.wpmRange.upperBound
-        return "Words per minute (WPM) is how many words pass the fixed point in one minute. "
-            + "At \(ReaderLimits.wpmDefault) WPM, a 500-word story takes about two minutes. "
-            + "You can choose any speed from \(low) to \(high), in steps of \(ReaderLimits.wpmStep)."
+    static func wpm(_ loc: Localization) -> String {
+        let range: ClosedRange<Int> = ReaderLimits.wpmRange
+        return loc.fmt("Words per minute (WPM) is how many words pass the fixed point in one minute. At %d WPM, a 500-word story takes about two minutes. You can choose any speed from %d to %d, in steps of %d.",
+                       ReaderLimits.wpmDefault, range.lowerBound, range.upperBound, ReaderLimits.wpmStep)
     }
 
-    static var gestures: String {
-        let low: Int = ReaderLimits.groupRange.lowerBound
-        let high: Int = ReaderLimits.groupRange.upperBound
-        return "Swipe sideways to change the speed: left is faster and right is slower, "
-            + "and you can flip that in Settings. Swipe up or down to show more or fewer words at once, "
-            + "from \(low) to \(high). Neither gesture is required: the speed stepper, the words control "
-            + "and the sliders under “Adjust reading” do exactly the same."
+    static func gestures(_ loc: Localization) -> String {
+        let range: ClosedRange<Int> = ReaderLimits.groupRange
+        return loc.fmt("Swipe sideways to change the speed: left is faster and right is slower, and you can flip that in Settings. Swipe up or down to show more or fewer words at once, from %d to %d. Neither gesture is required: the speed stepper, the words control and the sliders under “Adjust reading” do exactly the same.",
+                       range.lowerBound, range.upperBound)
     }
 
-    static var limit: String {
-        let limit: String = ReaderLimits.maxTextCharacters.formatted()
-        return "Paste or import plain text of up to \(limit) characters. "
-            + "Longer text is never cut silently; you are asked to shorten it first."
+    static func limit(_ loc: Localization) -> String {
+        return loc.fmt("Paste or import plain text of up to %@ characters. Longer text is never cut silently; you are asked to shorten it first.",
+                       loc.number(ReaderLimits.maxTextCharacters))
     }
 
-    static var privacy: String {
-        return "Your texts, bookmarks and reading progress are stored only on this device. "
-            + "There is no account and no tracking, and nothing you read or write is uploaded."
+    static func privacy(_ loc: Localization) -> String {
+        return loc("Your texts, bookmarks and reading progress are stored only on this device. There is no account and no tracking, and nothing you read or write is uploaded.")
     }
 
-    static var disclaimer: String {
-        return "Faster is not the same as better. Reading one word at a time can feel effortless, "
-            + "but a higher speed does not necessarily mean better comprehension. "
-            + "Choose the pace at which you still understand and enjoy the text."
+    static func disclaimer(_ loc: Localization) -> String {
+        return loc("Faster is not the same as better. Reading one word at a time can feel effortless, but a higher speed does not necessarily mean better comprehension. Choose the pace at which you still understand and enjoy the text.")
     }
 }

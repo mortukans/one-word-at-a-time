@@ -138,6 +138,13 @@ final class DeviceMatrixUITests: XCTestCase {
         shot("22-settings-2")
         app.swipeUp()
         shot("23-settings-3")
+        scrollTo("settings.howItWorks")
+        tap("settings.howItWorks")
+        sleep(1)
+        app.swipeUp()
+        shot("25-how-it-works")
+        app.swipeUp()
+        shot("26-how-it-works-2")
     }
 
     /// The words of a pasted text that an ordinary one-word reader gets wrong.
@@ -163,5 +170,9 @@ final class DeviceMatrixUITests: XCTestCase {
             tap("reader.done")
             sleep(1)
         }
+        shot("31-library-rows")
+        tap("library.add")
+        enter("Pa vienam", into: "editor.body")
+        shot("32-editor-counter")
     }
 }

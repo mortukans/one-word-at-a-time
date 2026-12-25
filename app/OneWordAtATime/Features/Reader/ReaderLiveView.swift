@@ -149,7 +149,7 @@ struct ReaderLiveView: View {
     private var completionLayer: some View {
         ReaderCompletionView(
             title: session.content.title,
-            elapsedLabel: ReaderFormat.elapsedLabel(seconds: session.elapsedReadSeconds),
+            elapsedLabel: loc.readIn(seconds: session.elapsedReadSeconds),
             onReadAgain: { readAgain() },
             onBack: { close() },
             onQuiz: quizFile != nil ? { showsQuiz = true } : nil

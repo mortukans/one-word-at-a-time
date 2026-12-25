@@ -76,35 +76,40 @@ enum LibraryFormat {
         return cut + "…"
     }
 
-    /// "1 word", "1,204 words" (en_US grouping, like the character counter).
-    static func wordsLabel(_ count: Int) -> String {
-        let safe: Int = max(count, 0)
-        if safe == 1 {
-            return "1 word"
-        }
-        return "\(grouped(safe)) words"
-    }
-
     /// "opened today", "opened yesterday", "opened Tuesday", "opened 28 Nov", "opened 28 Nov 2025";
     /// "not opened yet" for nil.
-    static func lastOpenedLabel(_ date: Date?, now: Date = Date(), calendar: Calendar = Calendar.current) -> String {
+    static func lastOpenedLabel(_ date: Date?, now: Date = Date(), calendar: Calendar = Calendar.current,
+                                language: AppLanguage = .en) -> String {
         guard let date: Date = date else {
-            return "not opened yet"
+            return language == .en ? "not opened yet" : language == .lv ? "vēl nav atvērts" : "ещё не открыт"
         }
         let startOfNow: Date = calendar.startOfDay(for: now)
         let startOfDate: Date = calendar.startOfDay(for: date)
         let days: Int = calendar.dateComponents([.day], from: startOfDate, to: startOfNow).day ?? 0
         if days <= 0 {
-            return "opened today"
+            return language == .en ? "opened today" : language == .lv ? "atvērts šodien" : "открыт сегодня"
         }
         if days == 1 {
-            return "opened yesterday"
+            return language == .en ? "opened yesterday" : language == .lv ? "atvērts vakar" : "открыт вчера"
         }
 
         let formatter: DateFormatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
+        formatter.locale = Locale(identifier: language == .en ? "en_US" : language.rawValue)
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
+        if language != .en {
+            let opened: String = language == .lv ? "atvērts " : "открыт "
+            if days < 7 {
+                // Sunday first, as in `Calendar`. "On Tuesday" is a form of its own in both languages.
+                let names: [String] = language == .lv
+                    ? ["svētdien", "pirmdien", "otrdien", "trešdien", "ceturtdien", "piektdien", "sestdien"]
+                    : ["в воскресенье", "в понедельник", "во вторник", "в среду", "в четверг", "в пятницу", "в субботу"]
+                return opened + names[(calendar.component(.weekday, from: date) - 1) % 7]
+            }
+            let sameYear: Bool = calendar.component(.year, from: date) == calendar.component(.year, from: now)
+            formatter.dateFormat = sameYear ? (language == .lv ? "d. MMM" : "d MMM") : (language == .lv ? "dd.MM.yyyy." : "dd.MM.yyyy")
+            return opened + formatter.string(from: date)
+        }
         if days < 7 {
             formatter.dateFormat = "EEEE"
         } else if calendar.component(.year, from: date) == calendar.component(.year, from: now) {
@@ -113,13 +118,6 @@ enum LibraryFormat {
             formatter.dateFormat = "d MMM yyyy"
         }
         return "opened " + formatter.string(from: date)
-    }
-
-    /// "2 min left" / "under 1 min left" for the unread part of a text.
-    static func timeLeftLabel(wordCount: Int, fraction: Double, wpm: Int) -> String {
-        let clamped: Double = min(max(fraction, 0), 1)
-        let remaining: Int = Int((Double(max(wordCount, 0)) * (1 - clamped)).rounded())
-        return ReaderTiming.readingTimeLabel(wordCount: remaining, wpm: wpm) + " left"
     }
 
     /// The state shown next to the capsule. `fallback` is used when nothing has been read yet.
@@ -135,17 +133,6 @@ enum LibraryFormat {
             return (label: "\(percent)%", fraction: progress.fraction, spoken: "\(percent) percent read")
         }
         return (label: fallback, fraction: 0, spoken: fallback)
-    }
-
-    private static func grouped(_ value: Int) -> String {
-        let formatter: NumberFormatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.numberStyle = .decimal
-        formatter.usesGroupingSeparator = true
-        formatter.groupingSeparator = ","
-        formatter.groupingSize = 3
-        formatter.maximumFractionDigits = 0
-        return formatter.string(from: NSNumber(value: value)) ?? String(value)
     }
 }
 
@@ -171,6 +158,16 @@ final class LibraryWordCountCache {
 
 @MainActor
 enum LibraryRowBuilder {
+    /// "2 min left" / "under 1 min left" for the unread part.
+    private static func timeLeft(words: Int, fraction: Double, wpm: Int, loc: Localization) -> String {
+        let remaining: Int = Int((Double(max(words, 0)) * (1 - min(max(fraction, 0), 1))).rounded())
+        return loc.fmt("%@ left", loc.readingTimeLabel(wordCount: remaining, wpm: wpm))
+    }
+
+    private static func spoken(_ state: (label: String, fraction: Double, spoken: String), loc: Localization) -> String {
+        return state.label.hasSuffix("%") ? loc.percentRead(ProgressRowStatus.percent(for: state.fraction)) : loc(state.spoken)
+    }
+
     /// A personal text. `showTimeLeft` swaps "2 min · opened today" for "1 min left" (In progress).
     static func userRow(_ text: UserText, model: AppModel, cache: LibraryWordCountCache, showTimeLeft: Bool) -> LibraryRowModel {
         let key: String = ContentKey.user(text.id)
@@ -178,13 +175,14 @@ enum LibraryRowBuilder {
         let state: (label: String, fraction: Double, spoken: String) = LibraryFormat.state(for: progress, fallback: "New")
         let words: Int = cache.wordCount(for: text)
         let wpm: Int = model.preferences.wpm
+        let loc: Localization = model.localization
 
-        var metaParts: [String] = [LibraryFormat.wordsLabel(words)]
+        var metaParts: [String] = [loc.wordsLabel(words)]
         if showTimeLeft {
-            metaParts.append(LibraryFormat.timeLeftLabel(wordCount: words, fraction: state.fraction, wpm: wpm))
+            metaParts.append(timeLeft(words: words, fraction: state.fraction, wpm: wpm, loc: loc))
         } else {
-            metaParts.append(ReaderTiming.readingTimeLabel(wordCount: words, wpm: wpm))
-            metaParts.append(LibraryFormat.lastOpenedLabel(text.lastOpenedAt))
+            metaParts.append(loc.readingTimeLabel(wordCount: words, wpm: wpm))
+            metaParts.append(LibraryFormat.lastOpenedLabel(text.lastOpenedAt, language: loc.language))
         }
 
         return LibraryRowModel(
@@ -195,7 +193,7 @@ enum LibraryRowBuilder {
             meta: metaParts.joined(separator: " · "),
             stateLabel: state.label,
             fraction: state.fraction,
-            spokenState: state.spoken
+            spokenState: spoken(state, loc: loc)
         )
     }
 
@@ -206,12 +204,13 @@ enum LibraryRowBuilder {
         let state: (label: String, fraction: Double, spoken: String) = LibraryFormat.state(for: progress, fallback: "Saved")
         let words: Int = model.catalog.wordCount(for: item)
         let wpm: Int = model.preferences.wpm
+        let loc: Localization = model.localization
 
-        var metaParts: [String] = [LibraryFormat.wordsLabel(words)]
+        var metaParts: [String] = [loc.wordsLabel(words)]
         if showTimeLeft {
-            metaParts.append(LibraryFormat.timeLeftLabel(wordCount: words, fraction: state.fraction, wpm: wpm))
+            metaParts.append(timeLeft(words: words, fraction: state.fraction, wpm: wpm, loc: loc))
         } else {
-            metaParts.append(ReaderTiming.readingTimeLabel(wordCount: words, wpm: wpm))
+            metaParts.append(loc.readingTimeLabel(wordCount: words, wpm: wpm))
         }
 
         var previewParts: [String] = []
@@ -228,7 +227,7 @@ enum LibraryRowBuilder {
             meta: metaParts.joined(separator: " · "),
             stateLabel: state.label,
             fraction: state.fraction,
-            spokenState: state.spoken
+            spokenState: spoken(state, loc: loc)
         )
     }
 

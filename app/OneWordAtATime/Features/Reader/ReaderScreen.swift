@@ -81,12 +81,14 @@ private struct ReaderStage: View {
 private struct ReaderEmptyView: View {
     let onClose: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     var body: some View {
         EmptyStateView(
             lottie: nil,
-            title: "Nothing to read here.",
-            message: "This piece has no words. Go back and choose another.",
-            buttonTitle: "Done",
+            title: loc("Nothing to read here."),
+            message: loc("This piece has no words. Go back and choose another."),
+            buttonTitle: loc("Done"),
             action: onClose
         )
     }

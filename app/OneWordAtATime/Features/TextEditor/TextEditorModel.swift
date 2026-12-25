@@ -136,23 +136,44 @@ struct TextEditorModel: Equatable {
         return min(max(fraction, 0), 1)
     }
 
+    /// What the line under the counter is about.
+    enum Helper: Equatable {
+        case emptyBody
+        case nearLimit
+        case bodyOver(Int)
+        case titleOver(Int)
+
+        var english: String {
+            switch self {
+            case .emptyBody: return TextEditorModel.emptyBodyMessage
+            case .nearLimit: return TextEditorModel.nearLimitMessage
+            case .bodyOver(let count): return TextEditorModel.overLimitMessage(by: count)
+            case .titleOver(let count): return TextEditorModel.titleTooLongMessage(by: count)
+            }
+        }
+    }
+
+    var helperMessage: String? {
+        return helper?.english
+    }
+
     /// One line under the counter: the first blocking issue, or the near-limit warning.
     /// Nil when there is nothing to say.
-    var helperMessage: String? {
+    var helper: Helper? {
         if let first: TextValidationIssue = issues.first {
             switch first {
             case .emptyTitle:
                 return nil
             case .titleTooLong:
-                return TextEditorModel.titleTooLongMessage(by: titleOverLimitBy)
+                return .titleOver(titleOverLimitBy)
             case .emptyBody:
-                return TextEditorModel.emptyBodyMessage
+                return .emptyBody
             case .bodyTooLong:
-                return TextEditorModel.overLimitMessage(by: overLimitBy)
+                return .bodyOver(overLimitBy)
             }
         }
         if isNearLimit {
-            return TextEditorModel.nearLimitMessage
+            return .nearLimit
         }
         return nil
     }

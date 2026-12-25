@@ -262,7 +262,7 @@ struct ProgressRowStatus: View {
         case .nothing:
             break
         case .inProgress(let fraction):
-            parts.append("\(ProgressRowStatus.percent(for: fraction)) percent read")
+            parts.append(loc.percentRead(ProgressRowStatus.percent(for: fraction)))
         case .read:
             parts.append(loc("Read"))
         }

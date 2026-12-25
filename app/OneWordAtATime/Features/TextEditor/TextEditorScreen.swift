@@ -221,7 +221,7 @@ private struct TextEditorForm: View {
     private var withDialogs: some View {
         withImporter
             .alert(
-                Text(verbatim: notice?.title ?? ""),
+                Text(verbatim: loc(notice?.title ?? "")),
                 isPresented: $showNotice,
                 actions: {
                     Button(loc("OK")) {
@@ -229,7 +229,7 @@ private struct TextEditorForm: View {
                     }
                 },
                 message: {
-                    Text(verbatim: notice?.message ?? "")
+                    Text(verbatim: loc(notice?.message ?? ""))
                 }
             )
             .confirmationDialog(
@@ -279,7 +279,7 @@ private struct TextEditorForm: View {
         if editor.canSave {
             return loc("Save them before you go, or discard them.")
         }
-        let reason: String = editor.helperMessage ?? loc("This text can't be saved yet.")
+        let reason: String = editor.helper.map { loc.editorHelper($0) } ?? loc("This text can't be saved yet.")
         return loc.fmt("%@ You can keep editing or discard the changes.", reason)
     }
 
@@ -397,9 +397,10 @@ private struct TextEditorForm: View {
             return
         }
         focus = nil
+        let title: String = TextValidation.normalizedTitle(editor.title).isEmpty ? loc("Untitled text") : editor.title
         do {
             if let id: UUID = existingID {
-                let progressReset: Bool = try model.library.updateText(id: id, title: editor.title, body: editor.body)
+                let progressReset: Bool = try model.library.updateText(id: id, title: title, body: editor.body)
                 editor.markSaved()
                 if progressReset {
                     let after: TextEditorNotice.After = thenRead ? TextEditorNotice.After.leaveAndRead(id) : TextEditorNotice.After.leave
@@ -409,7 +410,7 @@ private struct TextEditorForm: View {
                 }
             } else {
                 let saved: UserText = try model.library.addText(
-                    title: editor.title,
+                    title: title,
                     body: editor.body,
                     sourceFileName: editor.sourceFileName
                 )
@@ -668,7 +669,7 @@ private struct TextEditorBottomBar: View {
             HStack(alignment: .center, spacing: TideSpace.m) {
                 TextEditorCounterBar(
                     fraction: editor.counterFraction,
-                    label: editor.counterLabel,
+                    label: loc.fmt("%@ / %@ characters", loc.number(editor.bodyCharacterCount), loc.number(ReaderLimits.maxTextCharacters)),
                     isWarning: editor.isNearLimit
                 )
                 doneButton
@@ -715,8 +716,8 @@ private struct TextEditorBottomBar: View {
 
     @ViewBuilder
     private var helper: some View {
-        if let message: String = editor.helperMessage {
-            TextEditorHelperLine(message: message, isError: editor.helperIsError)
+        if let helper: TextEditorModel.Helper = editor.helper {
+            TextEditorHelperLine(message: loc.editorHelper(helper), isError: editor.helperIsError)
                 .padding(.top, 6)
         }
     }
