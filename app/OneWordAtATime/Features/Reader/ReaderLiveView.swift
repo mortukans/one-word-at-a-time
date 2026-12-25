@@ -44,8 +44,9 @@ struct ReaderLiveView: View {
     @State private var transient: ReaderTransientOverlay = ReaderTransientOverlay.none
     @State private var transientDismissToken: Int = 0
     @State private var hintVisible: Bool = false
-    /// True after "Read again" until the reader is played or moved: leaving in that state must
-    /// not overwrite the saved "completed" record with an empty one.
+    /// True when a finished piece is open at its first word (opened again, or "Read again") until
+    /// the reader is played or moved: leaving in that state must not overwrite the saved
+    /// "completed" record with an empty one.
     @State private var keepsCompletionRecord: Bool = false
     /// Non-nil while the hold-to-peek passage is on screen.
     @State private var peekPassage: PeekPassage? = nil
@@ -550,6 +551,7 @@ struct ReaderLiveView: View {
     private func handleAppear() {
         hintVisible = !preferences.readerHintSeen
         controlsVisible = true
+        keepsCompletionRecord = model.progress(for: session.content)?.isCompleted ?? false
         updateIdleTimer()
     }
 

@@ -187,6 +187,14 @@ final class FlowUITests: XCTestCase {
         tap("completion.back")
         waitFor("detail.start")
         shot("19-detail-completed")
+        XCTAssertEqual(element("detail.start").label, "Read again")
+
+        // Opening a finished piece and leaving without playing keeps it finished.
+        tap("detail.start")
+        waitFor("reader.playPause")
+        tap("reader.done")
+        XCTAssertFalse(element("reader.done").waitForExistence(timeout: 2), "Done did not close the reader")
+        XCTAssertEqual(waitFor("detail.start").label, "Read again", "Looking into a finished piece lost its Read mark")
     }
 
     /// J6: finish a short piece, then take the "What was it about?" quiz end to end.
