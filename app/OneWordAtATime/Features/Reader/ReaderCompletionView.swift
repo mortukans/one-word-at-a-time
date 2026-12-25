@@ -272,19 +272,28 @@ private struct ReaderCompletionLayout: View {
         .frame(width: size.width, height: size.height)
     }
 
+    /// iPhone SE height: three buttons and a two-line headline at full size do not fit.
+    private var isShort: Bool {
+        return size.height < 700
+    }
+
     private var regularLayout: some View {
         VStack(spacing: 0) {
+            // Gives way when large type needs the room, so the buttons never leave the screen.
             Color.clear
-                .frame(height: textTop)
+                .frame(minHeight: 0, maxHeight: textTop)
+                .layoutPriority(1)
             ReaderCompletionText(
                 title: title,
                 elapsedLabel: elapsedLabel,
-                headlineSize: 52,
+                headlineSize: isShort ? 40 : 52,
                 alignment: HorizontalAlignment.center
             )
+            .layoutPriority(2)
             Spacer(minLength: TideSpace.s)
             ReaderCompletionButtons(isCompact: false, onReadAgain: onReadAgain, onBack: onBack, onQuiz: onQuiz)
                 .padding(.bottom, TideSpace.s)
+                .layoutPriority(2)
         }
         .padding(.horizontal, TideSpace.screenMargin)
     }
