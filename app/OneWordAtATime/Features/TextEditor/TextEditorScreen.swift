@@ -685,6 +685,8 @@ private struct TextEditorBottomBar: View {
         .padding(.top, showsDone ? TideSpace.s : TideSpace.m)
         .padding(.bottom, showsDone ? TideSpace.s : TideSpace.m)
         .background(tide.background.ignoresSafeArea(edges: .bottom))
+        // Like the reader's controls: at the largest sizes the bar would leave no room for the text.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// Hides the keyboard. A 44 pt target drawn as a 32 pt pill (the negative padding lets the
@@ -815,7 +817,9 @@ private struct TextEditorSaveButtons: View {
                 }
             } else {
                 HStack(spacing: 10) {
+                    // "Saglabāt un lasīt" needs more than half of a small iPhone.
                     saveButton
+                        .frame(maxWidth: loc.language == .en ? .infinity : 124)
                     saveAndReadButton
                 }
             }

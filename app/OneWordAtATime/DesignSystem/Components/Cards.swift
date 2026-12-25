@@ -137,9 +137,12 @@ private struct GenreTileFace: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: TideSpace.s) {
+            // The name takes the room it needs; a long one slides over the pale initial.
             labels
-            Spacer(minLength: 0)
+                .layoutPriority(1)
+                .zIndex(1)
             symbol
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.leading, TideSpace.l)
         .padding(.trailing, TideSpace.s)
