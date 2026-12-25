@@ -460,4 +460,36 @@ final class LibraryStoreTests: XCTestCase {
 
         XCTAssertThrowsError(try store.deleteEverything())
     }
+
+    // MARK: Places saved by 1.1
+
+    /// 1.1 counted a web address or a whole Chinese sentence as one word; 1.1.1 shows it in
+    /// several steps. A place saved before the update must stay at the same word.
+    func testPlaceSavedBeforeLongRunsWereCutStaysAtTheSameWord() throws {
+        let directory: URL = makeDirectory()
+        defer { removeDirectory(directory) }
+        let store = LibraryStore(directory: directory)
+        let model = AppModel(library: store)
+        let body: String = "Intro words here. https://example.com/articles/2026/12/a-very-long-address-that-never-ends?page=2 "
+            + "今天天气很好，我们一起去公园散步吧。 After these comes the rest."
+        let content: ReadableContent = store.readable(try store.addText(title: "Old", body: body, sourceFileName: nil))
+        let tokens: [String] = Tokenizer.tokenize(body).map { $0.text }
+
+        func place(_ index: Int, of count: Int) -> Int {
+            store.saveProgress(ReadingProgress(contentKey: content.key, contentRevision: content.revision, resumeWordIndex: index,
+                                               tokenCountAtSave: count, isCompleted: false, lastReadAt: Date(), accumulatedReadSeconds: 9))
+            return model.resumeIndex(for: content)
+        }
+        XCTAssertEqual(tokens[place(1, of: 10)], "words")
+        XCTAssertEqual(tokens[place(3, of: 10)], "https://example.com/articles/")
+        XCTAssertEqual(tokens[place(5, of: 10)], "After")
+        XCTAssertEqual(tokens[place(9, of: 10)], "rest.")
+        // Saved by this version: used as it is.
+        XCTAssertEqual(place(5, of: tokens.count), 5)
+
+        store.saveProgress(ReadingProgress(contentKey: content.key, contentRevision: content.revision, resumeWordIndex: 0,
+                                           tokenCountAtSave: 10, isCompleted: true, lastReadAt: Date(), accumulatedReadSeconds: 9))
+        XCTAssertEqual(model.progress(for: content)?.isCompleted, true)
+        XCTAssertEqual(LibraryStore(directory: directory).progress(for: content.key, revision: content.revision)?.isCompleted, true)
+    }
 }

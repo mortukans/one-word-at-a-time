@@ -65,7 +65,7 @@ final class AppModel {
         if saved.isCompleted {
             return 0
         }
-        return max(0, saved.resumeWordIndex)
+        return Tokenizer.currentIndex(max(0, saved.resumeWordIndex), savedCount: saved.tokenCountAtSave, in: content.body)
     }
 
     func progress(for content: ReadableContent) -> ReadingProgress? {

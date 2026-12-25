@@ -34,6 +34,39 @@ enum Tokenizer {
     // MARK: Public
 
     static func tokenize(_ text: String) -> [ReaderToken] {
+        let runs: (texts: [String], paragraphEnds: [Bool]) = spacedRuns(text)
+        let tokenizer: NLTokenizer = NLTokenizer(unit: .word)
+        var tokens: [ReaderToken] = []
+        tokens.reserveCapacity(runs.texts.count)
+        for (index, run) in runs.texts.enumerated() {
+            let words: [[String]] = pieces(of: run, tokenizer)
+            for (wordIndex, word) in words.enumerated() {
+                for (pieceIndex, piece) in word.enumerated() {
+                    // A cut inside a word or an address is not the end of a sentence.
+                    let endsWord: Bool = pieceIndex == word.count - 1
+                    tokens.append(ReaderToken(text: piece,
+                                              pause: endsWord ? pauseKind(for: piece) : PauseKind.none,
+                                              paragraphEnd: endsWord && wordIndex == words.count - 1 && runs.paragraphEnds[index]))
+                }
+            }
+        }
+        return tokens
+    }
+
+    /// Where a place saved as `index` of `savedCount` words is in `tokenize(text)`. Version 1.1
+    /// counted every run between spaces as one word, also a web address or a whole Chinese
+    /// sentence; such a place becomes the first piece of the same run.
+    static func currentIndex(_ index: Int, savedCount: Int, in text: String) -> Int {
+        let runs: [String] = spacedRuns(text).texts
+        guard savedCount == runs.count, index > 0 else { return index }
+        let tokenizer: NLTokenizer = NLTokenizer(unit: .word)
+        return runs.prefix(index).reduce(0) { (sum: Int, run: String) -> Int in
+            return sum + pieces(of: run, tokenizer).reduce(0) { $0 + $1.count }
+        }
+    }
+
+    /// The runs between spaces, with lone punctuation merged onto the run before it.
+    private static func spacedRuns(_ text: String) -> (texts: [String], paragraphEnds: [Bool]) {
         var texts: [String] = []
         var paragraphEnds: [Bool] = []
 
@@ -75,24 +108,14 @@ enum Tokenizer {
             paragraphEnds[paragraphEnds.count - 1] = true
         }
 
-        var tokens: [ReaderToken] = []
-        tokens.reserveCapacity(texts.count)
-        var index: Int = 0
-        while index < texts.count {
-            let words: [String] = isUnspaced(texts[index]) ? unspacedWords(texts[index]) : [texts[index]]
-            for (wordIndex, word) in words.enumerated() {
-                let pieces: [String] = readablePieces(word)
-                for (pieceIndex, piece) in pieces.enumerated() {
-                    // A cut inside a word or an address is not the end of a sentence.
-                    let endsWord: Bool = pieceIndex == pieces.count - 1
-                    tokens.append(ReaderToken(text: piece,
-                                              pause: endsWord ? pauseKind(for: piece) : PauseKind.none,
-                                              paragraphEnd: endsWord && wordIndex == words.count - 1 && paragraphEnds[index]))
-                }
-            }
-            index += 1
-        }
-        return tokens
+        return (texts: texts, paragraphEnds: paragraphEnds)
+    }
+
+    /// The words of one run, each in pieces that fit on the screen.
+    /// `tokenizer` is shared by the runs of one text: making one for each run is slow.
+    private static func pieces(of run: String, _ tokenizer: NLTokenizer) -> [[String]] {
+        let words: [String] = isUnspaced(run) ? unspacedWords(run, tokenizer) : [run]
+        return words.map { readablePieces($0) }
     }
 
     /// The number of reading steps in `text`: always `tokenize(text).count`.
@@ -211,30 +234,35 @@ enum Tokenizer {
     }
 
     /// The words of an unspaced run, punctuation attached. Joined, they are the run again.
-    private static func unspacedWords(_ run: String) -> [String] {
-        let tokenizer: NLTokenizer = NLTokenizer(unit: .word)
+    /// Counted in whole `Character`s: in mixed scripts NLTokenizer may start a word inside one
+    /// (between a letter and its combining mark), and an index there is not safe to step from.
+    private static func unspacedWords(_ run: String, _ tokenizer: NLTokenizer) -> [String] {
+        let characters: [Character] = Array(run)
+        guard characters.count > 1 else { return [run] }
         tokenizer.string = run
-        var starts: [String.Index] = []
+        var starts: [Int] = []
+        var offset: Int = 0
+        var next: String.Index = run.index(after: run.startIndex)
         for range in tokenizer.tokens(for: run.startIndex..<run.endIndex) {
-            var start: String.Index = range.lowerBound
-            while start > (starts.last ?? run.startIndex) {
-                let before: String.Index = run.index(before: start)
-                guard before > (starts.last ?? run.startIndex) || starts.isEmpty,
-                      openingMarks.contains(run[before]) else { break }
-                start = before
+            while offset < characters.count - 1 && next <= range.lowerBound {
+                offset += 1
+                next = run.index(after: next)
             }
-            starts.append(start)
+            let earliest: Int = (starts.last ?? -1) + 1
+            var start: Int = offset
+            while start > earliest && openingMarks.contains(characters[start - 1]) {
+                start -= 1
+            }
+            if start >= earliest {
+                starts.append(start)
+            }
         }
         guard starts.count > 1 else { return [run] }
-        starts[0] = run.startIndex
-        var words: [String] = []
-        for (index, start) in starts.enumerated() {
-            let end: String.Index = index + 1 < starts.count ? starts[index + 1] : run.endIndex
-            if start < end {
-                words.append(String(run[start..<end]))
-            }
+        starts[0] = 0
+        return starts.enumerated().map { (index: Int, start: Int) -> String in
+            let end: Int = index + 1 < starts.count ? starts[index + 1] : characters.count
+            return String(characters[start..<end])
         }
-        return words
     }
 
     /// `word` itself, or pieces of at most `maxTokenCharacters` when it is longer.

@@ -233,6 +233,88 @@ final class TokenizerTests: XCTestCase {
         XCTAssertEqual(stars.map { $0.text }, ["end********", "next"])
     }
 
+    // MARK: Nothing lost, doubled or reordered
+
+    /// xorshift: the same "random" texts on every run.
+    private struct Dice: RandomNumberGenerator {
+        var state: UInt64
+        mutating func next() -> UInt64 {
+            state ^= state << 13
+            state ^= state >> 7
+            state ^= state << 17
+            return state
+        }
+    }
+
+    private static let runs: [String] = [
+        "a", "word", "pretpulksteņrādītājvirziens", "cafe\u{0301}", "ķ\u{0327}", "Straße", "don’t", "3.14", "&", "#tag",
+        "https://example.com/a-b/", "?q=1&r=2", "_", "/", "今天天气很好", "我们", "，", "。", "「猫」", "（注）",
+        "吾輩は猫である", "カタカナ", "か\u{3099}", "안녕하세요", "วันนี้อากาศดีมาก", "ที่", "ພາສາລາວ", "မြန်မာ", "ភាសាខ្មែរ",
+        "مرحبا", "بِالْعَالَمِ", "שָׁלוֹם", "नमस्ते", "👍🏽", "👨‍👩‍👧", "🇱🇻", "❤️", "𠮷", "x\u{200D}y", "“", "”", "(", ")", "—", "-", "…", "!", "\""
+    ]
+
+    private static func randomText(_ dice: inout Dice) -> String {
+        var text: String = ""
+        for _ in 0..<Int.random(in: 1...60, using: &dice) {
+            // Long rows of marks are shortened on purpose (testDividersDoNotFloodTheScreen).
+            let marks: Int = text.filter { !$0.isWhitespace }.reversed().prefix(while: { $0.isPunctuation }).count
+            text += marks < 5 ? runs.randomElement(using: &dice)! : "word"
+            switch Int.random(in: 0..<12, using: &dice) {
+            case 0, 1, 2: text += " "
+            case 3: text += "\n"
+            case 4: text += "\r\n\r\n"
+            default: break
+            }
+        }
+        return text
+    }
+
+    private static func scalars(_ text: String) -> [Unicode.Scalar] {
+        return text.unicodeScalars.filter { !$0.properties.isWhitespace }
+    }
+
+    func testPiecesOfRandomTextsJoinToTheSameText() {
+        var dice: Dice = Dice(state: 20_261_225)
+        for round in 0..<3_000 {
+            let text: String = Self.randomText(&dice)
+            let tokens: [ReaderToken] = Tokenizer.tokenize(text)
+            let joined: String = tokens.map { $0.text }.joined()
+            guard Self.scalars(joined) == Self.scalars(text) else {
+                return XCTFail("round \(round): \(text.debugDescription) came out as \(joined.debugDescription)")
+            }
+            let letters: Int = text.filter { !$0.isWhitespace }.count
+            let shown: Int = tokens.reduce(0) { $0 + $1.text.count }
+            XCTAssertEqual(shown, letters, "a letter was cut in two: \(text.debugDescription)")
+            XCTAssertTrue(tokens.allSatisfy { !$0.text.isEmpty && $0.text.count <= Tokenizer.maxTokenCharacters + 8 }, text)
+        }
+    }
+
+    func testLargestTextsAreCutQuickly() {
+        let limit: Int = ReaderLimits.maxTextCharacters
+        let samples: [(name: String, text: String)] = [
+            ("english", String(repeating: "The quick brown fox. ", count: limit / 21)),
+            ("chinese", String(repeating: "今天天气很好，我们去公园。", count: limit / 13)),
+            ("chinese, one letter at a time", String(repeating: "猫 ", count: limit / 2)),
+            ("chinese, two letters at a time", String(repeating: "今天 ", count: limit / 3)),
+            ("thai", String(repeating: "วันนี้อากาศดีมาก", count: limit / 12)),
+            ("one run", String(repeating: "x", count: limit))
+        ]
+        for sample in samples {
+            let start: Double = ProcessInfo.processInfo.systemUptime
+            let count: Int = Tokenizer.wordCount(sample.text)
+            let seconds: Double = ProcessInfo.processInfo.systemUptime - start
+            print("TIMING \(sample.name): \(count) steps, \(seconds) s")
+            XCTAssertLessThan(seconds, 2, sample.name)
+        }
+        // A whole book in the editor: everything one redraw asks of the model.
+        var model: TextEditorModel = TextEditorModel()
+        model.applyPaste(String(repeating: "Vecais zvejnieks lēni gāja gar jūru. ", count: 27_000))
+        let start: Double = ProcessInfo.processInfo.systemUptime
+        _ = (model.canSave, model.helperMessage, model.helperIsError, model.isNearLimit, model.counterLabel, model.counterFraction)
+        print("TIMING book in the editor: \(ProcessInfo.processInfo.systemUptime - start) s")
+        XCTAssertFalse(model.canSave)
+    }
+
     // MARK: wordCount
 
     func testWordCountMatchesTokenizeCount() {
