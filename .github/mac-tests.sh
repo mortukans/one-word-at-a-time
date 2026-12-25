@@ -4,7 +4,7 @@
 # Only simulators this script creates are touched (by ID), and they are deleted at the end.
 set -uo pipefail
 cd "$(dirname "$0")/../app" || exit 1
-PART="+$(awk 'NR==1{print $1}' ../.github/mac-part.txt)+"; OUT="$RESULTS_DIR"; mkdir -p "$OUT"
+PART="+${MAC_PART:-$(awk 'NR==1{print $1}' ../.github/mac-part.txt)}+"; OUT="$RESULTS_DIR"; mkdir -p "$OUT"
 has() { case "$PART" in *"+$1+"*) return 0;; *) return 1;; esac; }
 stamp() { echo "== $(date -u '+%H:%M:%S') $*" | tee -a "$OUT/timeline.txt"; }
 { git rev-parse HEAD; xcodebuild -version; sw_vers; } > "$OUT/BUILD-INFO.txt"
@@ -19,7 +19,7 @@ python3 ../scripts/validate_catalog.py | tee "$OUT/catalog.txt" || RC=1
 xcodegen generate >/dev/null || exit 1
 XC=(-project OneWordAtATime.xcodeproj -scheme OneWordAtATime -derivedDataPath "$DERIVED_DATA" -clonedSourcePackagesDirPath "$PACKAGES_DIR" CODE_SIGNING_ALLOWED=NO)
 stamp build
-xcodebuild build-for-testing "${XC[@]}" -destination "id=$SIMULATOR_ID" > "$OUT/build.txt" 2>&1
+xcodebuild build-for-testing "${XC[@]}" -destination "generic/platform=iOS Simulator" > "$OUT/build.txt" 2>&1
 grep -E "error:|warning:" "$OUT/build.txt" | sort -u > "$OUT/problems.txt"
 grep -qF "** TEST BUILD SUCCEEDED **" "$OUT/build.txt" || { grep "error:" "$OUT/problems.txt" | head -60; exit 1; }
 t() { # name, test id
