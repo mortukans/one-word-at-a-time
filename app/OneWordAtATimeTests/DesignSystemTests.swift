@@ -1,5 +1,6 @@
 import XCTest
 import SwiftUI
+import UIKit
 @testable import OneWordAtATime
 
 final class DesignSystemTests: XCTestCase {
@@ -217,7 +218,25 @@ final class DesignSystemTests: XCTestCase {
         XCTAssertEqual(TideFont.readerGroupSize, 40)
     }
 
-    func testLongWordsShrinkButNeverBelowHalf() {
+    func testLongestTokenFitsTheNarrowestPhoneAtEverySize() {
+        for size in ReaderFontSize.allCases {
+            for word in ["pretpulksteņrādītājvirziens", "Donaudampfschifffahrtsgesellsc"] {
+                let points = PivotFit.fontSize(for: word, baseSize: TideFont.readerWordSize(size), width: 375)
+                let suffix = Pivot.split(word).suffix as NSString
+                let width = suffix.size(withAttributes: [.font: TideFont.uiDisplay(points, weight: .medium)]).width
+                XCTAssertLessThan(width, 375 * (1 - TideReaderMetrics.pivotX), "\(word) at \(size)")
+            }
+        }
+    }
+
+    func testRightToLeftWordsAreNotCutAtThePivot() {
+        XCTAssertFalse(Pivot.canSplit("مرحبا"))
+        XCTAssertFalse(Pivot.canSplit("שלום"))
+        XCTAssertTrue(Pivot.canSplit("vējiņi"))
+        XCTAssertTrue(Pivot.canSplit("天气"))
+    }
+
+    func testLongWordsShrinkButStayAboveTheMinimum() {
         let base: CGFloat = 50
         let short: CGFloat = PivotFit.fontSize(for: "between", baseSize: base, width: 390)
         XCTAssertEqual(short, base)
