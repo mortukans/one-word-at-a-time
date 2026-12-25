@@ -88,6 +88,8 @@ struct GenreTile: View {
     private let tintIndex: Int
     private let action: () -> Void
 
+    @Environment(Localization.self) private var loc
+
     init(name: String, count: Int, initial: String, tintIndex: Int, action: @escaping () -> Void) {
         self.name = name
         self.count = count
@@ -105,7 +107,7 @@ struct GenreTile: View {
     }
 
     private var countText: String {
-        return count == 1 ? "1 piece" : "\(count) pieces"
+        return "\(count) " + loc.piecesUnit(count)
     }
 }
 
@@ -184,6 +186,7 @@ struct ProgressRowStatus: View {
     private let isBookmarked: Bool
 
     @Environment(\.tide) private var tide
+    @Environment(Localization.self) private var loc
 
     init(progress: ReadingProgress?, isBookmarked: Bool) {
         self.progress = progress
@@ -237,7 +240,7 @@ struct ProgressRowStatus: View {
                 ProgressRowBar(fraction: fraction, percent: ProgressRowStatus.percent(for: fraction))
             case .read:
                 Label {
-                    Text(verbatim: "Read")
+                    Text(verbatim: loc("Read"))
                 } icon: {
                     Image(systemName: "checkmark")
                 }
@@ -256,10 +259,10 @@ struct ProgressRowStatus: View {
         case .inProgress(let fraction):
             parts.append("\(ProgressRowStatus.percent(for: fraction)) percent read")
         case .read:
-            parts.append("Read")
+            parts.append(loc("Read"))
         }
         if isBookmarked {
-            parts.append("Saved")
+            parts.append(loc("Saved"))
         }
         return parts.joined(separator: ", ")
     }

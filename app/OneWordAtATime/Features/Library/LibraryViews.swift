@@ -72,6 +72,7 @@ struct LibraryCardView: View {
 
     @Environment(\.tide) private var tide
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(Localization.self) private var loc
 
     var body: some View {
         TideCard(padding: TideSpace.l) {
@@ -117,7 +118,7 @@ struct LibraryCardView: View {
     }
 
     private var stateText: some View {
-        Text(verbatim: row.stateLabel)
+        Text(verbatim: loc(row.stateLabel))
             .font(Font.caption.weight(.bold))
             .foregroundStyle(tide.accentText)
             .monospacedDigit()

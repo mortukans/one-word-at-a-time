@@ -10,7 +10,7 @@ enum CatalogFormat {
     /// "4 min" / "under 1 min" at the user's current WPM.
     static func readingTime(for item: CatalogItem, model: AppModel) -> String {
         let words: Int = model.catalog.wordCount(for: item)
-        return ReaderTiming.readingTimeLabel(wordCount: words, wpm: model.preferences.wpm)
+        return model.localization.readingTimeLabel(wordCount: words, wpm: model.preferences.wpm)
     }
 
     /// "612 words" / "1 word".

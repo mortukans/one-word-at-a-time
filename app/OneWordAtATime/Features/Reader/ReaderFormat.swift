@@ -31,8 +31,8 @@ enum ReaderFormat {
     }
 
     /// "42 / 310 words · 14%"
-    static func status(completed: Int, total: Int, progress: Double) -> String {
-        return "\(completed) / \(total) words · \(percent(progress))%"
+    static func status(completed: Int, total: Int, progress: Double, unit: String = "words") -> String {
+        return "\(completed) / \(total) \(unit) · \(percent(progress))%"
     }
 
     /// "42 of 310 words, 14 percent"
